@@ -1,9 +1,10 @@
 name: Leaderboard submission check
-# Checks the score files a pull request adds under submissions/ and comments the result.
+# Checks the files of the submissions a pull request adds under submissions/ (score files and the
+# trajectory archives beside them) and comments the result.
 #
 # It runs on pull_request_target, so that the workflow and the scripts are those of
 # the base branch and a pull request cannot change its own check. Nothing a pull
-# request brings is executed: its score files are read as data through the API
+# request brings is executed: its files are read as data through the API
 # (scripts/read_pull_request.py), and the base branch is checked out, never the head.
 on:
   pull_request_target:
@@ -41,7 +42,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Read the score files of the pull request
+      - name: Read the files of the pull request
         run: |
           python3 scripts/read_pull_request.py --repository "$GITHUB_REPOSITORY" --number "$PULL_REQUEST" \
             --out "$WORK/candidates" --list "$WORK/files.txt" --report "$WORK/report.md"

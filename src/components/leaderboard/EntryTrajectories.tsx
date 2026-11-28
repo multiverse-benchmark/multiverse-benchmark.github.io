@@ -10,8 +10,9 @@ import { useRunIndex } from "@/lib/runs";
  * run viewer. Such an entry has a column in the result explorer, and every
  * cell of it opens that run in the "Trajectories" tab of its task: the line
  * links to the result explorer. A submitted entry whose archive could not be
- * fetched or converted at that time is not in the viewer: the line then links
- * to the archive its submitter published. An entry with neither has no line.
+ * converted at that time is not in the viewer: the line then links to the
+ * archive, which lies beside the entry's score file in the site's repository.
+ * An entry with neither has no line.
  *
  * The run index is the one the explorers read, requested once per visit.
  */

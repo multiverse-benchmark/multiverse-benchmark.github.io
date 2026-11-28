@@ -1,13 +1,14 @@
 # Leaderboard submissions
 
-This folder holds the submitted entries of the validation set leaderboard. An entry is one model under one harness, evaluated on the 400 validation tasks of a release. Each entry is one score file:
+This folder holds the submitted entries of the validation set leaderboard. An entry is one model under one harness, evaluated on the 400 validation tasks of a release. Each entry is two files, side by side:
 
 ```text
-submissions/<release>/<entry>.json        for example submissions/v1.1.0/my_model-bare.json
-submissions/reference/<release>.validation.json   what a score file is checked against
+submissions/<release>/<entry>.json                     the score file, for example submissions/v1.1.0/my_model-bare.json
+submissions/<release>/<entry>.trajectories.tar.gz      the trajectory archive: the trajectory and the verifier votes of every task
+submissions/reference/<release>.validation.json        what a score file is checked against
 ```
 
-The leaderboard on the site is the baselines of the paper plus the score files in this folder. Every entry names who ran its evaluation: the baselines, and any other entry the maintainers add themselves, carry the submitter "MultiVerse admin". `scripts/build_board.py` puts them together whenever the site is built, so merging a score file is all it takes to add an entry.
+The score file names its archive by sha256 and size. The leaderboard on the site is the baselines of the paper plus the score files in this folder. Every entry names who ran its evaluation: the baselines, and any other entry the maintainers add themselves, carry the submitter "MultiVerse admin". `scripts/build_board.py` puts them together whenever the site is built, so merging a submission's pull request is all it takes to add an entry.
 
 ## How to submit
 
@@ -15,7 +16,7 @@ Submissions are made with the `multiverse submit` command of the [code repositor
 
 1. Evaluate the model on the four task settings of the validation set (ST, IF, MT, MTIF) with `multiverse eval`, with the default user simulator, verifier, and limit on model calls, from committed code.
 2. Run `multiverse submit` on the four finished evaluations. It checks them and writes two files: the score file, and a trajectory archive with the trajectory and the verifier votes of every task.
-3. Run it again with `--publish`. It uploads the trajectory archive, or takes the public address you uploaded it to, and opens a pull request here that adds the score file.
+3. Run it again with `--publish`. It opens a pull request here that adds the two files. It needs a GitHub token and nothing else.
 
 The pull request is checked automatically and the result is posted as a comment. A maintainer then merges it, and the site is rebuilt with the new entry. Its trajectories are then in the task explorer like those of the baselines: the entry has a column in the result explorer, and the "Trajectories" tab of every validation task shows its run with the verifier results.
 
@@ -23,13 +24,13 @@ The pull request is checked automatically and the result is posted as a comment.
 
 The same checks run in `multiverse submit` and on the pull request (`scripts/check_submission.py`, with the format in `scripts/submission_format.py`):
 
-- The pull request adds or changes score files only, each named after its entry.
+- The pull request adds or changes only the files of submissions: score files, each named after its entry, and the trajectory archives beside them. An archive changes only together with its score file.
 - The run used the released task files of the release (by their sha256), the API version, the user simulator, the verifier with three votes, and the limit on model calls that the baselines used, and came from committed code.
 - The limit on one model request is a setting of `multiverse eval` (240 seconds by default; a slow self-hosted model may need more). It is not fixed for a submission: the score file lists the limits its cases ran under, the check confirms them against the trajectories, and the comment on the pull request shows them.
 - The score file has a result for each of the 400 validation tasks and for no other task, with the task's own setting.
 - Every check that applies to a task has a verdict. Which checks apply is a property of the task, so a failed check cannot be reported as not applicable.
 - A task counts as passed exactly when the final assertion and the DB-level check pass and no other applicable check fails. The summary equals the counts of the task results.
-- The trajectory archive at the given address is the file the score file names by sha256. For every task, the verifier votes in the archive give the verdicts in the score file.
+- The trajectory archive beside the score file is the file the score file names by sha256 and size, and is at most 95 MB. For every task, the verifier votes in the archive give the verdicts in the score file.
 - Every trajectory in the archive can be converted for the task explorer. This part runs on the pull request only.
 - The entry does not collide with a baseline or with another submission.
 
@@ -47,8 +48,9 @@ The scores are the submitter's own: the run is not repeated. The checks establis
 
 - Read the comment of the check on the pull request. It lists the entry, its success rates, and the paths in which the code of the run differs from the public code. A submission of a new model normally differs by its model configuration only.
 - Merge the pull request when the check passes and the entry is in order. The merge starts the deployment (`.github/workflows/deploy.yml`), which checks every score file again and rebuilds the leaderboard.
-- The deployment also fetches the trajectory archive of every entry and converts it into the run files of the task explorer (`scripts/export_submission_runs.py`). The run files are part of the built site only, not of this repository. An entry whose archive cannot be fetched, is no longer the file its score file names, or cannot be converted stays on the leaderboard without trajectories in the explorer, and its run details link to the archive. The deployment goes on and shows a warning on its workflow run.
-- To withdraw an entry, remove its score file. To correct one, the submitter runs `multiverse submit --publish` again: the pull request then changes the existing file.
-- `python3 scripts/check_submission.py` checks every committed score file, including its trajectory archive; `npm run validate:submissions` checks them without the download and builds the board.
+- The deployment also converts the trajectory archive of every entry into the run files of the task explorer (`scripts/export_submission_runs.py`). The run files are part of the built site only, not of this repository. An entry whose archive is missing, is not the file its score file names, or cannot be converted stays on the leaderboard without trajectories in the explorer, and its run details link to the archive. The deployment goes on and shows a warning on its workflow run.
+- An archive is about 14 MB for a run under the bare harness, and it stays in the history of this repository. Keep that in mind before asking a submitter for a correction that changes the archive.
+- To withdraw an entry, remove its two files. To correct one, the submitter runs `multiverse submit --publish` again: the pull request then changes the existing files.
+- `python3 scripts/check_submission.py` checks every committed score file with its trajectory archive; `npm run validate:submissions` checks the score files alone and builds the board.
 
 `submissions/reference/<release>.validation.json` is written by `scripts/export_submission_reference.py` from the exported tasks and the runs of the baselines. The code repository ships a copy of it and of `scripts/submission_format.py`; the two copies of each file must stay identical.

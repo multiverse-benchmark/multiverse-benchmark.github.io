@@ -71,8 +71,8 @@ works on a built site, never on `public/`:
 python3 scripts/export_submission_runs.py --site dist
 ```
 
-For every score file under `submissions/v1.1.0/` it fetches the trajectory
-archive the score file names, checks it against the score file, converts every
+For every score file under `submissions/v1.1.0/` it reads the trajectory
+archive beside it, checks it against the score file, converts every
 trajectory to a run file at `<site>/data/v1.1.0/runs/<entry.id>/<taskId>.json.gz`,
 and replaces the site's index with the baselines' index plus one object entry
 and one column per submitted entry, after the baselines and in the order of the
@@ -81,13 +81,14 @@ files are written with the functions of `scripts/export_runs.py`, so a
 submitted run has the fields of a baseline's run. The differences are its
 `harness` and a `termination` that need not be one the baselines ended with.
 
-- An archive that cannot be fetched leaves its entry out of the index and is
-  not a failure. The entry stays on the leaderboard, and its run details link
-  to the archive instead of the result explorer.
-- An archive that was fetched and fails a check is a failure, and the site is
-  left as it was.
+- An archive that is missing, is not the file its score file names, fails a
+  check, or cannot be converted is a failure, and the site is left as it was.
+- With `--keep-going`, which the deployment uses, the entry of such an archive
+  is left out of the index instead, with a warning. The entry stays on the
+  leaderboard, and its run details link to the archive instead of the result
+  explorer.
 - With no score file the script does nothing.
-- `--archive <entry.id>=<file>` reads the archive of an entry from a local
+- `--archive <entry.id>=<file>` reads the archive of an entry from another
   file, which must have the size and the sha256 the score file names. It is
   for previews and tests.
 

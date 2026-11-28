@@ -21,7 +21,7 @@ run index and compared with the committed ones, which shows that the random
 number generator of this machine gives the same draws.
 
 Every score file is checked first (scripts/check_submission.py, without the
-download of its trajectory archive); a file that fails stops the build.
+trajectory archive beside it); a file that fails stops the build.
 
 With no submissions the output is the baselines' result set and NumPy is not
 needed. With submissions the intervals need NumPy.
@@ -52,6 +52,8 @@ RUN_INDEX = ROOT / "public" / "data" / RELEASE / "runs" / "index.json"
 RUN_DETAILS = ROOT / "src" / "data" / f"leaderboard.{RELEASE}.run-details.json"
 MODEL_LINKS = ROOT / "src" / "data" / "model-links.json"
 OUT = ROOT / "src" / "data" / f"leaderboard.{RELEASE}.{SPLIT}.json"
+# This repository on GitHub, for the address of a file in it.
+REPOSITORY = "multiverse-benchmark/multiverse-benchmark.github.io"
 METRIC_SEVERAL_HARNESSES = "Success rate (%) for one scored trajectory per model, harness and task"
 
 
@@ -59,7 +61,7 @@ def read_submissions() -> list[tuple[str, dict]]:
     """Every committed score file of the release, checked. Stops on a file that fails."""
     accepted, failures = [], []
     for relative in check_submission.committed_score_files(RELEASE):
-        document, errors = check_submission.check_file(relative, ROOT, download=False)
+        document, errors = check_submission.check_file(relative, ROOT, archive=False)
         if errors:
             failures += [f"{relative}: {error}" for error in errors]
         else:
@@ -114,12 +116,13 @@ def cells_of(document: dict, task_counts: dict[str, int]) -> dict[str, dict]:
 
 def entry_info(relative: str, document: dict) -> dict:
     """What the page shows about a submitted entry besides its numbers."""
-    entry, trajectories = document["entry"], document["trajectories"]
+    entry = document["entry"]
     info = {
         "id": entry["id"],
         "submitter": entry["submitter"]["name"],
         "submittedOn": entry["submitted_on"],
-        "trajectories": trajectories["url"],
+        # The trajectory archive, which lies beside the score file in this repository.
+        "trajectories": f"https://github.com/{REPOSITORY}/raw/main/{fmt.archive_path(document['release'], entry['id'])}",
         "scoreFile": relative,
         # Tasks with more than one attempt that reached a score, as the submitter counted them.
         "rerunTasks": fmt.attempt_totals(document["tasks"])["rerun_after_score"],

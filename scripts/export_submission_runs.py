@@ -5,10 +5,11 @@ The task explorer shows, in the "Trajectories" tab of a validation task, the
 run of every entry of the leaderboard on that task: the verdict of each
 verifier and the trajectory. The runs of the baselines are part of this
 repository (public/data/v1.1.0/runs, written by scripts/export_runs.py). A
-submitted entry brings its runs as a trajectory archive, which its score file
-names by address and sha256 (submissions/v1.1.0/<entry>.json). This script
-converts each archive to the run files the viewer reads and adds the entry to
-the run index, so that a submitted entry can be browsed like a baseline.
+submitted entry brings its runs as a trajectory archive, which lies beside
+its score file (submissions/v1.1.0/<entry>.trajectories.tar.gz) and which the
+score file names by sha256 and size. This script converts each archive to
+the run files the viewer reads and adds the entry to the run index, so that a
+submitted entry can be browsed like a baseline.
 
 It writes into a built site, never into public/:
 
@@ -22,30 +23,27 @@ is written beside the old one and then takes its place.
 
 For every committed score file of the release:
   1. The score file is checked (scripts/check_submission.py).
-  2. Its trajectory archive is fetched from the address the score file gives,
-     or read from a local file given with --archive. Either way the file must
-     have the size and the sha256 the score file names.
+  2. Its trajectory archive is read from its place beside the score file, or
+     from a file given with --archive. Either way the file must have the size
+     and the sha256 the score file names.
   3. The archive is checked against the score file (scripts/submission_format.py),
      and every trajectory is converted with the functions that write the runs
      of the baselines (scripts/export_runs.py). The cell of each run in the
      index is the verdicts of the score file.
 
-An archive that cannot be fetched is reported and its entry is left out: the
-entry stays on the leaderboard, and its row links to the archive instead of
-the explorer. That is not a failure of the script, so a host that is down
-does not stop a deployment. An archive that was fetched and fails a check
-stops the script with a failure, as does an index that fails its checks, and
-the site is left as it was. With no committed score file the script does
-nothing. In a workflow, what it prints is also written to the summary of the
-step.
+An archive that is missing, is not the file its score file names, fails a
+check, or cannot be converted stops the script with a failure, as does an
+index that fails its checks, and the site is left as it was. With no
+committed score file the script does nothing. In a workflow, what it prints
+is also written to the summary of the step.
 
-The deployment runs it with --keep-going: an entry whose archive is no longer
-the file its score file names, fails a check, or cannot be converted is then
-left out in the same way, with a warning on the workflow run, and nothing
-about a submitted entry's trajectories stops the site from being deployed.
-The check of a submission pull request converts the archive too
-(scripts/check_submission.py), so such a problem shows before the entry is
-merged.
+The deployment runs it with --keep-going: the entry of such an archive is
+then left out, with a warning on the workflow run, and nothing about a
+submitted entry's trajectories stops the site from being deployed. The entry
+stays on the leaderboard, and its run details link to the archive instead of
+the explorer. The check of a submission pull request converts the archive
+too (scripts/check_submission.py), so such a problem shows before the entry
+is merged.
 
 It needs the Python standard library only, and is meant to run right after
 the site is built.
@@ -62,7 +60,6 @@ from __future__ import annotations
 import argparse
 import copy
 import gzip
-import hashlib
 import json
 import os
 import re
@@ -71,7 +68,6 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Callable
 
 import check_submission
 import export_runs
@@ -89,9 +85,6 @@ VERDICT = {fmt.PASS: True, fmt.FAIL: False, fmt.NOT_APPLICABLE: None}
 # A cut-off model output can end in half of a character pair, which UTF-8 cannot hold.
 LONE_SURROGATE = re.compile("[\ud800-\udfff]")
 CELL = re.compile(r"[PF][pfn]{4}")
-
-Fetch = Callable[[str, int, str, object], "str | None"]
-
 
 def check_name(dimension: str | None) -> str:
     """The check of a score file behind a verifier of export_runs.VERIFIERS."""
@@ -178,19 +171,6 @@ def convert_archive(document: dict, archive, reference: dict, canaries: dict[str
     return codes, size, errors + [problem for problem in problems if problem.split(":", 1)[0] not in reported]
 
 
-def local_archive_problem(path: Path, size: int, sha256: str) -> str | None:
-    """Why a local file is not the archive a score file names, or None."""
-    if not path.is_file():
-        return f"{path} is not a file"
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        while chunk := stream.read(1 << 20):
-            digest.update(chunk)
-    if path.stat().st_size != size or digest.hexdigest() != sha256:
-        return f"{path} is not the archive the score file names (size or sha256 differs)"
-    return None
-
-
 def index_with(base: dict, entries: list[dict]) -> dict:
     """The baselines' index with one more column per converted entry, in the given order."""
     index = copy.deepcopy(base)
@@ -245,12 +225,13 @@ def validate(index: dict, base: dict, entries: list[dict], reference: dict, stag
 
 def export(
     site: Path, submissions: list[tuple[str, dict]], archives: dict[str, Path], *,
-    fetch: Fetch = check_submission.download_archive, say=print, keep_going: bool = False,
+    say=print, keep_going: bool = False,
 ) -> dict | None:
     """Convert the archives of the given checked score files into `site`. Returns what was done, or None with no submissions.
 
-    Exits with the problems of an archive that was fetched and fails a check; the site is then as it was.
-    With `keep_going`, such an entry is left out like one whose archive cannot be fetched, and nothing stops the export.
+    The archive of an entry is the file beside its score file in this repository, or the file `archives` gives for it.
+    Exits with the problems of an archive that is missing, is not the named file, or fails a check; the site is then
+    as it was. With `keep_going`, the entry of such an archive is left out instead, and nothing stops the export.
     """
     if not submissions:
         say(NO_ENTRIES)
@@ -286,24 +267,16 @@ def export(
             started = time.monotonic()
             folder = staging / entry["id"]
             folder.mkdir()
-            with tempfile.TemporaryFile() as fetched:
-                local = archives.get(entry["id"])
-                if local is not None:
-                    problem = local_archive_problem(local, trajectories["bytes"], trajectories["sha256"])
-                else:
-                    problem = fetch(trajectories["url"], trajectories["bytes"], trajectories["sha256"], fetched)
-                if problem and (keep_going or (local is None and problem.startswith(check_submission.UNREACHABLE))):
-                    leave_out(entry["id"], [problem])
-                    continue
-                if problem:
-                    failures.append(f"{entry['id']}: {problem}")
-                    continue
-                if local is not None:
-                    with local.open("rb") as archive:
-                        codes, size, problems = convert_archive(document, archive, reference, canaries, folder)
-                else:
-                    fetched.seek(0)
-                    codes, size, problems = convert_archive(document, fetched, reference, canaries, folder)
+            path = archives.get(entry["id"]) or ROOT / fmt.archive_path(RELEASE, entry["id"])
+            problem = check_submission.archive_problem(path, trajectories["bytes"], trajectories["sha256"])
+            if problem and keep_going:
+                leave_out(entry["id"], [problem])
+                continue
+            if problem:
+                failures.append(f"{entry['id']}: {problem}")
+                continue
+            with path.open("rb") as archive:
+                codes, size, problems = convert_archive(document, archive, reference, canaries, folder)
             if problems and keep_going:
                 leave_out(entry["id"], problems)
                 continue
@@ -355,7 +328,7 @@ def read_submissions() -> list[tuple[str, dict]]:
     """Every committed score file of the release, checked. Stops on a file that fails."""
     accepted, failures = [], []
     for relative in check_submission.committed_score_files(RELEASE):
-        document, errors = check_submission.check_file(relative, ROOT, download=False)
+        document, errors = check_submission.check_file(relative, ROOT, archive=False)
         if errors:
             failures += [f"{relative}: {error}" for error in errors]
         else:
@@ -380,7 +353,7 @@ def main() -> None:
     parser.add_argument("--site", type=Path, required=True, help="the built site to add the runs to, for example dist")
     parser.add_argument(
         "--archive", action="append", default=[], metavar="ENTRY=FILE",
-        help="read the trajectory archive of an entry from a local file instead of its address (may be repeated)",
+        help="read the trajectory archive of an entry from this file instead of the one beside its score file (may be repeated)",
     )
     parser.add_argument(
         "--keep-going", action="store_true",

@@ -1,27 +1,31 @@
 #!/usr/bin/env python3
-"""Check leaderboard submissions: the score files under submissions/<release>/.
+"""Check leaderboard submissions: the files under submissions/<release>/.
 
-A submission is one score file, written by `multiverse submit` of the code
-repository and added by a pull request (submissions/README.md). This script
-decides whether a score file can go on the leaderboard:
+A submission is two files, written by `multiverse submit` of the code
+repository and added by one pull request (submissions/README.md): the score
+file <entry id>.json and, beside it, the trajectory archive
+<entry id>.trajectories.tar.gz, which the score file names by sha256 and
+size. This script decides whether a submission can go on the leaderboard:
 
-  1. the file is where its entry says: submissions/<release>/<entry id>.json;
+  1. the score file is where its entry says: submissions/<release>/<entry id>.json;
   2. the format checks of scripts/submission_format.py pass against the
      reference of the release (submissions/reference/): the 400 validation
      tasks with their settings and applicable checks, the released task
      files, the run settings of the baselines, and the pass rule;
   3. the entry does not collide with a baseline or with another submission;
-  4. the trajectory archive behind `trajectories.url` is the file the score
-     file names, and the verifier votes in it give the verdicts of the score
-     file. Skipped with --no-download.
+  4. the trajectory archive beside the score file is the file the score file
+     names, the verifier votes in it give the verdicts of the score file, and
+     every trajectory in it can be converted for the task explorer. Skipped
+     with --no-archive.
 
 The pull request workflow runs it on the files a pull request adds, read as
 data from --candidates, with the scripts of the base branch. The site build
-runs it on every committed submission without the download.
+runs it on every committed submission without the archive, which the
+deployment reads when it converts the trajectories.
 
 Usage:
-  python3 scripts/check_submission.py                       # all committed files, with the download
-  python3 scripts/check_submission.py --no-download
+  python3 scripts/check_submission.py                       # all committed submissions, with their archives
+  python3 scripts/check_submission.py --no-archive
   python3 scripts/check_submission.py --candidates DIR submissions/v1.1.0/<entry>.json
 """
 from __future__ import annotations
@@ -33,8 +37,6 @@ import os
 import re
 import sys
 import tempfile
-import urllib.error
-import urllib.request
 from pathlib import Path
 
 import submission_format as fmt
@@ -42,6 +44,8 @@ import submission_format as fmt
 ROOT = Path(__file__).resolve().parents[1]
 SUBMISSIONS = ROOT / "submissions"
 SCORE_FILE = re.compile(r"submissions/(?P<release>v\d+\.\d+\.\d+)/(?P<entry>[a-z0-9_]+-[a-z]+)\.json")
+# The trajectory archive of an entry, beside its score file.
+ARCHIVE_FILE = re.compile(r"submissions/(?P<release>v\d+\.\d+\.\d+)/(?P<entry>[a-z0-9_]+-[a-z]+)" + re.escape(fmt.ARCHIVE_SUFFIX))
 BASELINES = {"v1.1.0": ROOT / "src" / "data" / "leaderboard.v1.1.0.json"}
 # The submitter of the baselines and of every other entry the maintainers add themselves.
 BASELINE_SUBMITTER = "MultiVerse admin"
@@ -106,33 +110,34 @@ def board_errors(document: dict, baselines: dict[str, dict], others: list[dict])
     return errors
 
 
-# How the problem of an archive that could not be fetched begins. Any other problem is about a file that was fetched.
-UNREACHABLE = "the trajectory archive cannot be downloaded without signing in"
-
-
-def download_archive(url: str, size: int, sha256: str, target) -> str | None:
-    """Stream the archive into `target`; return why it is not the named file, or None."""
-    request = urllib.request.Request(url, headers={"User-Agent": "multiverse-leaderboard-check"})
-    digest, received = hashlib.sha256(), 0
-    try:
-        with urllib.request.urlopen(request, timeout=180) as response:
-            if not response.geturl().startswith("https://"):
-                return "the address of the trajectory archive leaves https"
-            while chunk := response.read(1 << 20):
-                received += len(chunk)
-                if received > size:
-                    return "the file at trajectories.url is larger than trajectories.bytes"
-                digest.update(chunk)
-                target.write(chunk)
-    except (urllib.error.URLError, OSError, ValueError) as error:
-        return f"{UNREACHABLE} ({type(error).__name__})"
-    if received != size or digest.hexdigest() != sha256:
-        return "the file at trajectories.url is not the archive the score file names (size or sha256 differs)"
+def archive_problem(path: Path, size: int, sha256: str) -> str | None:
+    """Why the file is not the archive a score file names, or None."""
+    if not path.is_file():
+        return "the trajectory archive is missing"
+    if path.stat().st_size != size:
+        return "the trajectory archive is not the file the score file names (its size differs)"
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        while chunk := stream.read(1 << 20):
+            digest.update(chunk)
+    if digest.hexdigest() != sha256:
+        return "the trajectory archive is not the file the score file names (its sha256 differs)"
     return None
 
 
-def check_file(relative: str, candidates: Path, *, download: bool) -> tuple[dict | None, list[str]]:
-    """Check one score file; `relative` is its path in the repository, read from `candidates`."""
+def archive_file(release: str, entry: str, candidates: Path) -> Path:
+    """Where to read the archive of an entry: among the files of a pull request, or else in this repository."""
+    relative = fmt.archive_path(release, entry)
+    return candidates / relative if (candidates / relative).is_file() else ROOT / relative
+
+
+def check_file(relative: str, candidates: Path, *, archive: bool) -> tuple[dict | None, list[str]]:
+    """Check one score file, and with `archive` the trajectory archive beside it.
+
+    `relative` is the path of the score file in the repository. The files are read from
+    `candidates`; an archive that is not there is the one this repository has, so that a pull
+    request can correct a score file and leave the archive as it is.
+    """
     match = SCORE_FILE.fullmatch(relative)
     if match is None:
         return None, ["a score file must be submissions/<release>/<entry id>.json"]
@@ -154,19 +159,19 @@ def check_file(relative: str, candidates: Path, *, download: bool) -> tuple[dict
             if other is not None and isinstance(other.get("entry"), dict) and isinstance(other["entry"].get("model"), dict):
                 others.append(other)
     errors = board_errors(document, baseline_models(match["release"]), others)
-    if errors or not download:
+    if errors or not archive:
         return document, errors
     trajectories = document["trajectories"]
-    with tempfile.TemporaryFile() as archive:
-        problem = download_archive(trajectories["url"], trajectories["bytes"], trajectories["sha256"], archive)
-        if problem:
-            return document, [problem]
-        archive.seek(0)
-        return document, archive_errors(document, archive, reference)
+    path = archive_file(match["release"], match["entry"], candidates)
+    problem = archive_problem(path, trajectories["bytes"], trajectories["sha256"])
+    if problem:
+        return document, [f"{fmt.archive_path(match['release'], match['entry'])}: {problem}"]
+    with path.open("rb") as stream:
+        return document, archive_errors(document, stream, reference)
 
 
 def archive_errors(document: dict, archive, reference: dict) -> list[str]:
-    """Check a fetched archive against its score file, and that the task explorer can show every trajectory in it.
+    """Check an archive against its score file, and that the task explorer can show every trajectory in it.
 
     The deployment converts the archive of a merged entry into the run files of the task explorer
     (scripts/export_submission_runs.py). The same conversion runs here, into a folder that is
@@ -184,7 +189,7 @@ def archive_errors(document: dict, archive, reference: dict) -> list[str]:
     return problems
 
 
-def report_of(relative: str, document: dict | None, errors: list[str], downloaded: bool) -> str:
+def report_of(relative: str, document: dict | None, errors: list[str], archived: bool) -> str:
     """The result of one file in Markdown. Text from the file stays inside code blocks."""
     safe = lambda text: str(text).replace("`", "'")
     lines = [f"### `{safe(relative)}`", ""]
@@ -196,7 +201,7 @@ def report_of(relative: str, document: dict | None, errors: list[str], downloade
     rate = lambda cell: f"{100 * cell['passed'] / cell['scored']:.1f}"
     names = ("Average", *fmt.SETTINGS)
     lines += [
-        "**All checks passed.**" if downloaded else "**The score file passed. The trajectory archive was not downloaded.**",
+        "**All checks passed.**" if archived else "**The score file passed. The trajectory archive was not checked.**",
         "",
         "```text",
         f"model      {safe(entry['model']['name'])} ({safe(entry['model']['developer'])}, {entry['model']['access']})",
@@ -227,15 +232,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("files", nargs="*", help="score files as paths in the repository; default: every committed one")
     parser.add_argument("--candidates", type=Path, default=ROOT, help="folder to read the named files from (default: this repository)")
-    parser.add_argument("--no-download", action="store_true", help="do not download and check the trajectory archives")
+    parser.add_argument("--no-archive", action="store_true", help="check the score files only, not the trajectory archives beside them")
     parser.add_argument("--report", type=Path, help="also write the result as Markdown to this file")
     args = parser.parse_args()
     files = args.files or committed_score_files()
     reports, failed = [], 0
     for relative in files:
-        document, errors = check_file(relative, args.candidates, download=not args.no_download)
+        document, errors = check_file(relative, args.candidates, archive=not args.no_archive)
         failed += bool(errors)
-        reports.append(report_of(relative, document, errors, downloaded=not args.no_download))
+        reports.append(report_of(relative, document, errors, archived=not args.no_archive))
         print(f"{'FAILED' if errors else 'ok':7s}{relative}")
         for error in errors:
             print(f"         - {error}")

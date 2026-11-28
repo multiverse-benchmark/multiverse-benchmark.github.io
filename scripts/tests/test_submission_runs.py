@@ -143,41 +143,46 @@ class SubmissionRunsTests(unittest.TestCase):
         other.write_bytes(archive.read_bytes() + b"\0")
         with self.assertRaises(SystemExit) as stopped:
             runs.export(self.site, [("submissions/v1.1.0/trial_model-bare.json", document)], {"trial_model-bare": other}, say=quiet)
-        self.assertIn("is not the archive the score file names", str(stopped.exception))
+        self.assertIn("trial_model-bare: the trajectory archive is not the file the score file names", str(stopped.exception))
         self.assert_site_untouched()
 
-    def test_a_fetched_file_that_is_not_the_named_archive_stops_the_export(self):
+    def test_an_entry_without_its_archive_stops_the_export(self):
         document, _, _ = entry_like("kimi_k3", self.folder)
-        differs = lambda url, size, sha256, target: "the file at trajectories.url is not the archive the score file names (size or sha256 differs)"
         with self.assertRaises(SystemExit) as stopped:
-            runs.export(self.site, [("submissions/v1.1.0/trial_model-bare.json", document)], {}, fetch=differs, say=quiet)
-        self.assertIn("trial_model-bare: the file at trajectories.url is not the archive", str(stopped.exception))
+            runs.export(self.site, [("submissions/v1.1.0/trial_model-bare.json", document)], {}, say=quiet)
+        self.assertIn("trial_model-bare: the trajectory archive is missing", str(stopped.exception))
         self.assert_site_untouched()
 
-    def test_a_fetched_archive_that_disagrees_with_its_score_file_stops_the_export(self):
+    def test_the_archive_is_read_from_its_place_beside_the_score_file(self):
+        document, archive, _ = entry_like("kimi_k3", self.folder)
+        repository = self.folder / "repository"
+        beside = repository / fmt.archive_path("v1.1.0", "trial_model-bare")
+        beside.parent.mkdir(parents=True)
+        shutil.copyfile(archive, beside)
+        with mock.patch.object(runs, "ROOT", repository):
+            done = runs.export(self.site, [("submissions/v1.1.0/trial_model-bare.json", document)], {}, say=quiet)
+        self.assertEqual(done, {"entries": ["trial_model-bare"], "skipped": []})
+        self.assertEqual(column(self.index(), "trial_model-bare"), column(BASE, "kimi_k3"))
+
+    def test_an_archive_that_disagrees_with_its_score_file_stops_the_export(self):
         document, _, members = entry_like("kimi_k3", self.folder)
         task = next(iter(members))
         record = json.loads(members[task])
         record["final_response_text"] = "Another response."
         members[task] = fmt.canonical_json(record)
-        data = pack(document, members, self.folder).read_bytes()
+        archive = pack(document, members, self.folder)
         self.assertEqual(fmt.check_submission(document, REFERENCE), [])
-
-        def fetch(url, size, sha256, target):
-            target.write(data)
-
         with self.assertRaises(SystemExit) as stopped:
-            runs.export(self.site, [("submissions/v1.1.0/trial_model-bare.json", document)], {}, fetch=fetch, say=quiet)
+            runs.export(self.site, [("submissions/v1.1.0/trial_model-bare.json", document)], {"trial_model-bare": archive}, say=quiet)
         self.assertIn(f"trial_model-bare: {task}: the trajectory is not the one the score file names", str(stopped.exception))
         self.assert_site_untouched()
 
-    def test_for_a_deployment_a_fetched_file_that_is_not_the_named_archive_leaves_its_entry_out(self):
+    def test_for_a_deployment_an_entry_without_its_archive_is_left_out(self):
         document, _, _ = entry_like("kimi_k3", self.folder)
-        differs = lambda url, size, sha256, target: "the file at trajectories.url is not the archive the score file names (size or sha256 differs)"
         said = []
-        done = runs.export(self.site, [("submissions/v1.1.0/trial_model-bare.json", document)], {}, fetch=differs, say=said.append, keep_going=True)
+        done = runs.export(self.site, [("submissions/v1.1.0/trial_model-bare.json", document)], {}, say=said.append, keep_going=True)
         self.assertEqual(done["entries"], [])
-        self.assertIn("is not the archive the score file names", done["skipped"][0]["reason"])
+        self.assertEqual(done["skipped"], [{"id": "trial_model-bare", "reason": "the trajectory archive is missing"}])
         self.assertIn("trial_model-bare: left out", " ".join(said))
         self.assert_site_untouched()
 
@@ -230,21 +235,6 @@ class SubmissionRunsTests(unittest.TestCase):
         self.assertIn("The runs of the submitted entries were not added: RuntimeError: unexpected", summary)
         self.assertEqual(os.stat(self.runs / "index.json").st_ino, os.stat(self.source).st_ino)
 
-    def test_an_archive_that_cannot_be_fetched_leaves_its_entry_out(self):
-        document, _, _ = entry_like("kimi_k3", self.folder)
-        unreachable = lambda url, size, sha256, target: f"{check_submission.UNREACHABLE} (HTTPError)"
-        said = []
-        done = runs.export(self.site, [("submissions/v1.1.0/trial_model-bare.json", document)], {}, fetch=unreachable, say=said.append)
-        self.assertEqual(done["entries"], [])
-        self.assertEqual([entry["id"] for entry in done["skipped"]], ["trial_model-bare"])
-        self.assertIn("trial_model-bare: left out", " ".join(said))
-        self.assert_site_untouched()
-
-    def test_the_download_reports_an_unreachable_archive_under_the_shared_name(self):
-        with mock.patch("urllib.request.urlopen", side_effect=OSError("no route")), tempfile.TemporaryFile() as target:
-            problem = check_submission.download_archive("https://example.org/a.tar.gz", 1, "0" * 64, target)
-        self.assertTrue(problem.startswith(check_submission.UNREACHABLE))
-
     def command(self, document: dict, *arguments: str, printed: list | None = None) -> str:
         """Run the script as a step of a workflow does, with one committed score file; returns the summary of the step."""
         summary = self.folder / "summary.md"
@@ -258,12 +248,11 @@ class SubmissionRunsTests(unittest.TestCase):
                 self.summary = summary.read_text() if summary.exists() else ""
         return self.summary
 
-    def test_as_a_step_an_unreachable_archive_is_reported_and_is_no_failure(self):
+    def test_as_a_step_of_the_deployment_an_entry_without_its_archive_is_reported_and_is_no_failure(self):
         document, _, _ = entry_like("kimi_k3", self.folder)
-        with mock.patch("urllib.request.urlopen", side_effect=OSError("no route")):
-            summary = self.command(document)
+        summary = self.command(document, "--keep-going")
         self.assertIn("## Runs of the submitted entries in the task explorer", summary)
-        self.assertIn("trial_model-bare: left out, the trajectory archive cannot be downloaded", summary)
+        self.assertIn("trial_model-bare: left out, the trajectory archive is missing", summary)
         self.assert_site_untouched()
 
     def test_as_a_step_a_converted_entry_is_reported(self):
@@ -278,7 +267,7 @@ class SubmissionRunsTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as stopped:
             self.command(document, "--archive", f"trial_model-bare={archive}")
         self.assertIsInstance(stopped.exception.code, str)
-        self.assertIn("is not the archive the score file names", self.summary)
+        self.assertIn("is not the file the score file names", self.summary)
         self.assert_site_untouched()
 
     def test_as_a_step_no_submission_writes_no_summary(self):
@@ -293,9 +282,8 @@ class SubmissionRunsTests(unittest.TestCase):
     def test_an_entry_left_out_does_not_shift_the_columns_of_the_others(self):
         first, _, _ = entry_like("kimi_k3", self.folder)
         second, archive, _ = entry_like("glm_5_3", self.folder, model_id="other_model", name="Other Model", harness="hermes")
-        unreachable = lambda url, size, sha256, target: f"{check_submission.UNREACHABLE} (URLError)"
         submissions = [("submissions/v1.1.0/trial_model-bare.json", first), ("submissions/v1.1.0/other_model-hermes.json", second)]
-        done = runs.export(self.site, submissions, {"other_model-hermes": archive}, fetch=unreachable, say=quiet)
+        done = runs.export(self.site, submissions, {"other_model-hermes": archive}, say=quiet, keep_going=True)
         self.assertEqual((done["entries"], [entry["id"] for entry in done["skipped"]]), (["other_model-hermes"], ["trial_model-bare"]))
         index = self.index()
         self.assertEqual(index["models"], BASE["models"] + [{"id": "other_model-hermes", "modelId": "other_model", "harness": "hermes", "name": "Other Model"}])

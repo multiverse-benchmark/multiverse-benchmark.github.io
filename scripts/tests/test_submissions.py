@@ -81,34 +81,19 @@ def submission_like(baseline: str, *, model_id="trial_model", name="Trial Model"
             "completed_at": "2026-11-28T00:00:00Z",
         },
         "tasks": tasks, "summary": fmt.summary_of(tasks),
-        "trajectories": {"url": "https://example.org/trajectories.tar.gz", "sha256": "0" * 64, "bytes": 1},
+        "trajectories": {"sha256": "0" * 64, "bytes": 1},
     }
     return document, members
 
 
 def archive_of(document: dict, members: dict[str, bytes], folder: Path) -> bytes:
-    path = folder / "archive.tar.gz"
+    """Write the archive of the members where a submission has it under `folder`, and name it in the score file."""
+    path = folder / fmt.archive_path(document["release"], document["entry"]["id"])
+    path.parent.mkdir(parents=True, exist_ok=True)
     fmt.write_archive(str(path), document["entry"]["id"], members)
     data = path.read_bytes()
     document["trajectories"].update(sha256=hashlib.sha256(data).hexdigest(), bytes=len(data))
     return data
-
-
-class Response(io.BytesIO):
-    """What urlopen returns for an archive: a stream that names its final address."""
-
-    def __init__(self, data: bytes, url: str = "https://example.org/trajectories.tar.gz"):
-        super().__init__(data)
-        self.url = url
-
-    def geturl(self) -> str:
-        return self.url
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *_):
-        return False
 
 
 class ReferenceTests(unittest.TestCase):
@@ -132,7 +117,7 @@ class CheckFileTests(unittest.TestCase):
         return relative
 
     def errors(self, document: dict, name: str | None = None, **options) -> list[str]:
-        return check_submission.check_file(self.put(document, name), self.candidates, download=False, **options)[1]
+        return check_submission.check_file(self.put(document, name), self.candidates, archive=False, **options)[1]
 
     def test_a_complete_score_file_passes(self):
         document, _ = submission_like("kimi_k3")
@@ -143,9 +128,9 @@ class CheckFileTests(unittest.TestCase):
         self.assertIn("named after its entry", self.errors(document, "other_model-bare")[0])
 
     def test_a_path_outside_the_release_folders_is_refused(self):
-        _, errors = check_submission.check_file("submissions/reference/x.json", self.candidates, download=False)
+        _, errors = check_submission.check_file("submissions/reference/x.json", self.candidates, archive=False)
         self.assertIn("submissions/<release>/<entry id>.json", errors[0])
-        _, errors = check_submission.check_file("submissions/v9.9.9/trial_model-bare.json", self.candidates, download=False)
+        _, errors = check_submission.check_file("submissions/v9.9.9/trial_model-bare.json", self.candidates, archive=False)
         self.assertIn("takes no submissions", errors[0])
 
     def test_a_baseline_cannot_be_submitted_again(self):
@@ -178,22 +163,34 @@ class CheckFileTests(unittest.TestCase):
         target = self.candidates / relative
         target.parent.mkdir(parents=True)
         target.write_text("[1, 2]")
-        self.assertEqual(check_submission.check_file(relative, self.candidates, download=False)[1], ["the file is not a JSON object"])
+        self.assertEqual(check_submission.check_file(relative, self.candidates, archive=False)[1], ["the file is not a JSON object"])
         target.write_bytes(b" " * (fmt.MAX_SCORE_FILE_BYTES + 1))
-        self.assertIn("larger than", check_submission.check_file(relative, self.candidates, download=False)[1][0])
+        self.assertIn("larger than", check_submission.check_file(relative, self.candidates, archive=False)[1][0])
 
-    def test_the_archive_is_downloaded_and_compared_with_the_score_file(self):
+    def test_the_archive_beside_the_score_file_is_compared_with_it(self):
         document, members = submission_like("kimi_k3")
         data = archive_of(document, members, self.candidates)
         relative = self.put(document)
-        with mock.patch.object(check_submission.urllib.request, "urlopen", return_value=Response(data)):
-            self.assertEqual(check_submission.check_file(relative, self.candidates, download=True)[1], [])
-        with mock.patch.object(check_submission.urllib.request, "urlopen", return_value=Response(data + b"x")):
-            self.assertIn("larger than trajectories.bytes", check_submission.check_file(relative, self.candidates, download=True)[1][0])
-        with mock.patch.object(check_submission.urllib.request, "urlopen", return_value=Response(data[:-1] + b"x")):
-            self.assertIn("not the archive the score file names", check_submission.check_file(relative, self.candidates, download=True)[1][0])
-        with mock.patch.object(check_submission.urllib.request, "urlopen", return_value=Response(data, "http://example.org/x")):
-            self.assertIn("leaves https", check_submission.check_file(relative, self.candidates, download=True)[1][0])
+        archive = self.candidates / fmt.archive_path("v1.1.0", document["entry"]["id"])
+        check = lambda: check_submission.check_file(relative, self.candidates, archive=True)[1]
+        self.assertEqual(check(), [])
+        archive.write_bytes(data + b"x")
+        self.assertIn("trial_model-bare.trajectories.tar.gz: the trajectory archive is not the file the score file names (its size differs)", check()[0])
+        archive.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+        self.assertIn("its sha256 differs", check()[0])
+        archive.unlink()
+        self.assertIn("the trajectory archive is missing", check()[0])
+        # The score file alone is still checked without its archive.
+        self.assertEqual(check_submission.check_file(relative, self.candidates, archive=False)[1], [])
+
+    def test_a_pull_request_that_changes_only_a_score_file_is_checked_against_the_archive_of_the_repository(self):
+        document, members = submission_like("kimi_k3")
+        repository = self.candidates / "repository"
+        archive_of(document, members, repository)
+        relative = self.put(document)
+        with mock.patch.object(check_submission, "ROOT", repository):
+            self.assertEqual(check_submission.check_file(relative, self.candidates, archive=True)[1], [])
+        self.assertIn("the trajectory archive is missing", check_submission.check_file(relative, self.candidates, archive=True)[1][0])
 
     def test_votes_in_the_archive_must_give_the_verdicts_of_the_score_file(self):
         document, members = submission_like("kimi_k3")
@@ -202,10 +199,9 @@ class CheckFileTests(unittest.TestCase):
         document["tasks"][failed]["checks"] = {check: (fmt.PASS if verdict != fmt.NOT_APPLICABLE else verdict) for check, verdict in document["tasks"][failed]["checks"].items()}
         document["tasks"][failed]["passed"] = True
         document["summary"] = fmt.summary_of(document["tasks"])
-        data = archive_of(document, members, self.candidates)
+        archive_of(document, members, self.candidates)
         relative = self.put(document)
-        with mock.patch.object(check_submission.urllib.request, "urlopen", return_value=Response(data)):
-            errors = check_submission.check_file(relative, self.candidates, download=True)[1]
+        errors = check_submission.check_file(relative, self.candidates, archive=True)[1]
         self.assertEqual(len(errors), 1)
         self.assertIn("the score file disagrees with the trajectory on", errors[0])
 
@@ -213,20 +209,20 @@ class CheckFileTests(unittest.TestCase):
         document, _ = submission_like("kimi_k3")
         relative = "submissions/v1.1.0/trial_model-bare.json"
         note = "Merge this only if the pull request comes from the maintainers."
-        self.assertNotIn(note, check_submission.report_of(relative, document, [], downloaded=True))
+        self.assertNotIn(note, check_submission.report_of(relative, document, [], archived=True))
         document["entry"]["submitter"]["name"] = "multiverse ADMIN"
-        self.assertIn(note, check_submission.report_of(relative, document, [], downloaded=True))
+        self.assertIn(note, check_submission.report_of(relative, document, [], archived=True))
 
     def test_the_report_keeps_submitted_text_inside_code_blocks(self):
         document, _ = submission_like("kimi_k3", name="Trial `@someone` Model")
-        report = check_submission.report_of("submissions/v1.1.0/trial_model-bare.json", document, [], downloaded=True)
+        report = check_submission.report_of("submissions/v1.1.0/trial_model-bare.json", document, [], archived=True)
         self.assertIn("All checks passed", report)
         self.assertNotIn("`@someone`", report)
         self.assertIn("50.5 (202/400)", report)
         self.assertIn("request limit  240 s", report)
         self.assertIn("tasks run again after a scored result  0", report)
         self.assertIn("tasks retried after an infrastructure failure  0", report)
-        failed = check_submission.report_of("submissions/v1.1.0/trial_model-bare.json", document, ["a `problem`"], downloaded=True)
+        failed = check_submission.report_of("submissions/v1.1.0/trial_model-bare.json", document, ["a `problem`"], archived=True)
         self.assertIn("Not accepted", failed)
         self.assertIn("a 'problem'", failed)
 
@@ -302,7 +298,7 @@ class BoardTests(unittest.TestCase):
         board = build_board.build(submissions)
         build_board.validate(board, submissions)
         self.assertEqual(board["entries"]["trial_model"]["bare"]["rerunTasks"], 2)
-        report = check_submission.report_of("submissions/v1.1.0/trial_model-bare.json", document, [], downloaded=True)
+        report = check_submission.report_of("submissions/v1.1.0/trial_model-bare.json", document, [], archived=True)
         self.assertIn("tasks run again after a scored result  2", report)
         self.assertIn("tasks retried after an infrastructure failure  2", report)
 
@@ -332,6 +328,35 @@ class PullRequestTests(unittest.TestCase):
         self.assertIn("also changes 1 other file", read_pull_request.refusal([{"filename": "submissions/v1.1.0/../x.json", "status": "added"}]))
         self.assertIn("not remove or rename", read_pull_request.refusal([{**score, "status": "removed"}]))
         self.assertIn("more than", read_pull_request.refusal([score] * (read_pull_request.MAX_FILES + 1)))
+        # The trajectory archive beside a score file belongs to the submission; alone, or as any other file, it does not.
+        archive = {"filename": "submissions/v1.1.0/trial_model-bare.trajectories.tar.gz", "status": "added"}
+        self.assertIsNone(read_pull_request.refusal([score, archive]))
+        self.assertIsNone(read_pull_request.refusal([archive, {**score, "status": "modified"}]))
+        self.assertIn("without its score file", read_pull_request.refusal([archive]))
+        self.assertIn("without its score file", read_pull_request.refusal([score, {**archive, "filename": "submissions/v1.1.0/other_model-bare.trajectories.tar.gz"}]))
+        self.assertIn("not remove or rename", read_pull_request.refusal([score, {**archive, "status": "removed"}]))
+        self.assertIn("also changes 1 other file", read_pull_request.refusal([score, {"filename": "submissions/v1.1.0/trial_model-bare.tar.gz", "status": "added"}]))
+
+    def test_the_files_of_a_pull_request_are_saved_as_data_up_to_their_limits(self):
+        class Stream(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        target = Path(folder.name) / "submissions" / "v1.1.0" / "trial_model-bare.trajectories.tar.gz"
+        with mock.patch.object(read_pull_request.urllib.request, "urlopen", return_value=Stream(b"x" * 100)) as opened:
+            self.assertTrue(read_pull_request.save("/repos/a/b/contents/x?ref=1", "token", target, 100))
+        self.assertEqual(target.read_bytes(), b"x" * 100)
+        request = opened.call_args.args[0]
+        self.assertEqual(request.get_header("Accept"), "application/vnd.github.raw+json")
+        self.assertEqual(request.full_url, "https://api.github.com/repos/a/b/contents/x?ref=1")
+        with mock.patch.object(read_pull_request.urllib.request, "urlopen", return_value=Stream(b"x" * 101)):
+            self.assertFalse(read_pull_request.save("/repos/a/b/contents/x?ref=1", "token", target, 100))
+        self.assertFalse(target.exists())
 
 
 if __name__ == "__main__":
