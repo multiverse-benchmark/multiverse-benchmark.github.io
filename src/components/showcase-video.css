@@ -5,12 +5,17 @@
 /* The button that plays something stands out from the links around it. */
 .paper-links .paper-button--video {
   border: 0;
-  background: var(--mv-purple);
+  background: #000;
   color: #fff;
   cursor: pointer;
   font-family: inherit;
 }
-.paper-links .paper-button--video:hover { background: color-mix(in srgb, var(--mv-purple) 86%, #000); }
+.paper-links .paper-button--video:hover { background: #2a2a33; }
+/* On the dark page a black button keeps an outline, so that it does not disappear into the page. */
+:root[data-theme='dark'] .paper-links .paper-button--video { box-shadow: inset 0 0 0 1px var(--mv-line-strong); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .paper-links .paper-button--video { box-shadow: inset 0 0 0 1px var(--mv-line-strong); }
+}
 
 /*
  * The player: the video as large as the window allows, on a dimmed page. The
