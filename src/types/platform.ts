@@ -90,6 +90,8 @@ export interface RunDetails {
   completedOn?: string;
   rerunTasks?: number;
   retriedTasks?: number;
+  /** A submitted entry: the commits of the benchmark's code that its cases ran from. */
+  codeCommits?: string[];
 }
 
 export interface MultiverseModel {

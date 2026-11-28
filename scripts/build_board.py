@@ -176,6 +176,8 @@ def build(submissions: list[tuple[str, dict]]) -> dict:
             document["run"], len(document["tasks"]),
             completedOn=document["run"]["completed_at"][:10],
             rerunTasks=attempts["rerun_after_score"], retriedTasks=attempts["retried_after_skip"],
+            # The commits of the benchmark's code that the cases ran from.
+            codeCommits=document["run"]["code"]["commits"],
         )
 
     # The harnesses in the paper's order; the models by their average under the first harness they have.

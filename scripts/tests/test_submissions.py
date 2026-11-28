@@ -284,6 +284,7 @@ class BoardTests(unittest.TestCase):
             "modelCallLimit": 320,
             "requestLimitsSeconds": [240],
             "completedOn": "2026-11-28",
+            "codeCommits": ["0" * 40],
             "rerunTasks": 0,
             "retriedTasks": 0,
         })

@@ -105,7 +105,7 @@ export const DEFAULT_INSTRUCTION_PLACEMENT = 'system';
 export function runWarnings(details: RunDetails): string[] {
   const warnings: string[] = [];
   const rerun = details.rerunTasks ?? 0;
-  if (rerun > 0) warnings.push(`${tasksText(rerun)} ${rerun === 1 ? 'was' : 'were'} run again after a scored result; the newest result counts.`);
+  if (rerun > 0) warnings.push(`${tasksText(rerun)} ${rerun === 1 ? 'was' : 'were'} run again after a scored result.`);
   if (details.instructionPlacement && details.instructionPlacement !== DEFAULT_INSTRUCTION_PLACEMENT) {
     warnings.push(`The developer instructions were placed in the ${details.instructionPlacement} message; the default is the ${DEFAULT_INSTRUCTION_PLACEMENT} message.`);
   }
@@ -155,5 +155,9 @@ export function runDetailLines(details: RunDetails): RunDetailLine[] {
     });
   }
   if (details.completedOn) lines.push({ key: 'evaluated', label: 'Evaluated', values: [details.completedOn] });
+  // The commits of the benchmark's code that the cases of a submitted entry ran from, by their short hashes.
+  if (details.codeCommits?.length) {
+    lines.push({ key: 'code', label: details.codeCommits.length === 1 ? 'Code commit' : 'Code commits', values: details.codeCommits.map(commit => commit.slice(0, 10)) });
+  }
   return lines;
 }

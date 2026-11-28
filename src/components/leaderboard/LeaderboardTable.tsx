@@ -244,6 +244,8 @@ export function LeaderboardTable({
     const detailsOpen = Boolean(runDetails) && openDetails === row.key;
     const detailsId = `${captionId}-details-${row.key.replace(/[^A-Za-z0-9_-]/g, "-")}`;
     const warnings = runDetails ? runWarnings(runDetails) : [];
+    // The entry in the run viewer: a submitted entry by its id, a baseline under the bare harness by its model.
+    const runEntryId = submission?.id ?? (shown.harnessType ? undefined : shown.modelKey?.split("/")[1]);
     const toggleDetails = (event: { stopPropagation: () => void }) => {
       event.stopPropagation();
       setOpenDetails(detailsOpen ? null : row.key);
@@ -452,15 +454,9 @@ export function LeaderboardTable({
                   </dd>
                 </div>
               )}
-              {submission && (
-                <div data-lb-run-line="trajectories">
-                  <dt>Trajectories</dt>
-                  <dd>
-                    {/* In the result explorer once the entry's runs are in the run viewer; the archive until then. */}
-                    <EntryTrajectories entryId={submission.id} archiveUrl={submission.trajectories} />
-                  </dd>
-                </div>
-              )}
+              {/* In the result explorer when the entry's runs are in the run viewer, as those of the baselines are;
+                  for a submitted entry whose archive could not be converted, the archive. */}
+              {runEntryId && <EntryTrajectories entryId={runEntryId} archiveUrl={submission?.trajectories} />}
             </dl>
           </div>
         </td>

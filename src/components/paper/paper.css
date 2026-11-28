@@ -94,11 +94,12 @@
   --mv-partial-tint: #fbf1d8;
 
   /* model groups: proprietary (closed) vs open-weight (open) */
-  --mv-closed: #5b4b8a;
+  /* Open-weight models take the accent, so that their positions stand out; proprietary models a muted purple. */
+  --mv-closed: #8577b0;
   --mv-closed-tint: #f2eff9;
-  --mv-open: #1492d6;
-  --mv-open-tint: #e3f2fc;
-  --mv-open-ink: #0b5e91;
+  --mv-open: var(--mv-purple);
+  --mv-open-tint: var(--mv-purple-tint);
+  --mv-open-ink: var(--mv-purple-dark);
 
   /* type: one family for headings, text, and columns of numbers (loaded in index.css) */
   --mv-display: 'Google Sans Flex', Arial, Helvetica, sans-serif;
@@ -188,9 +189,9 @@
 
   --mv-closed: #7a68b8;
   --mv-closed-tint: #1f1b30;
-  --mv-open: #30a8e8;
-  --mv-open-tint: #0f2533;
-  --mv-open-ink: #8fd3f5;
+  --mv-open: var(--mv-purple);
+  --mv-open-tint: var(--mv-purple-tint);
+  --mv-open-ink: var(--mv-purple-dark);
 
   --mv-shadow: 0 10px 30px -16px #000000cc;
 }
