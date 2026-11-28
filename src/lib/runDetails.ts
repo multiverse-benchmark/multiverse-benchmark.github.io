@@ -81,14 +81,36 @@ function reasoningText(settings: ModelSettings): string {
   return parts.length ? parts.join(', ') : settings.supports_thinking ? 'on' : NOT_RECORDED;
 }
 
-/** One value where every case ran under the same setting; otherwise each value with its number of tasks. */
+/** The settings that no two records hold with different values, each with the value the records that hold it give. */
+function agreedSettings(details: RunDetails): ModelSettings {
+  const agreed: Record<string, unknown> = {};
+  const differing = new Set<string>();
+  for (const group of details.modelSettings) {
+    for (const [key, value] of Object.entries(group.settings)) {
+      if (key in agreed && JSON.stringify(agreed[key]) !== JSON.stringify(value)) differing.add(key);
+      else agreed[key] = value;
+    }
+  }
+  differing.forEach(key => delete agreed[key]);
+  return agreed as ModelSettings;
+}
+
+/**
+ * One value where every case ran under the same setting; otherwise each value with its number of tasks.
+ * A record that lacks a setting the other records agree on is read with it: such a record differs in
+ * what it holds (an earlier invocation did not record the details of the server), not in how its tasks ran.
+ */
 function spread(details: RunDetails, read: (settings: ModelSettings) => string): string[] {
-  const texts = details.modelSettings.map(group => read(group.settings));
+  const agreed = agreedSettings(details);
+  const texts = details.modelSettings.map(group => read({ ...agreed, ...group.settings }));
   if (new Set(texts).size <= 1) return texts.slice(0, 1);
   const tasks = new Map<string, number>();
   details.modelSettings.forEach((group, at) => tasks.set(texts[at], (tasks.get(texts[at]) ?? 0) + group.tasks));
   return [...tasks].map(([text, count]) => `${text} (${tasksText(count)})`);
 }
+
+/** The day the public history of the code repository begins. */
+export const CODE_COMMITS_SINCE = '2026-11-30';
 
 /** The message that carried the developer instructions in the runs of the leaderboard's baselines. */
 export const DEFAULT_INSTRUCTION_PLACEMENT = 'system';
@@ -113,19 +135,23 @@ const nonDefaultPlacement = (details: RunDetails): boolean =>
  * line of the run details names the default. The limit on one model request
  * is a line of the run details and raises no warning: a slow self-hosted
  * model needs a longer one.
+ *
+ * A reason that a note of the maintainers accounts for (`explained`) is left
+ * out: the maintainers have examined it, and the run details show their note.
  */
 export function runWarnings(details: RunDetails): string[] {
   const warnings: string[] = [];
+  const explained = new Set(details.explained ?? []);
   const rerun = details.rerunTasks ?? 0;
-  if (rerun > 0) warnings.push(`${tasksText(rerun)} ${rerun === 1 ? 'was' : 'were'} run again after a scored result.`);
+  if (rerun > 0 && !explained.has('rerun_after_score')) warnings.push(`${tasksText(rerun)} ${rerun === 1 ? 'was' : 'were'} run again after a scored result.`);
   // One sentence for any run setting that is not at its default; the line of that setting names the default.
-  if (nonDefaultPlacement(details)) warnings.push('The tasks ran under a different setting than the default.');
+  if (nonDefaultPlacement(details) && !explained.has('developer_instruction_placement')) warnings.push('The tasks ran under a different setting than the default.');
   // The settings records are listed with the most frequent first. The tasks of a record that
   // disagrees with it on a setting ran under different settings; a record that only holds
   // more or fewer settings (a detail of the server that an earlier invocation did not record) did not.
   const [most, ...others] = details.modelSettings;
   const differing = others.filter(group => disagree(group.settings, most.settings)).reduce((sum, group) => sum + group.tasks, 0);
-  if (differing > 0) {
+  if (differing > 0 && !explained.has('action_model_behavior')) {
     warnings.push(`${tasksText(differing)} ran under different model settings than the other ${details.tasks - differing}; each value below has its number of tasks.`);
   }
   return warnings;
@@ -135,7 +161,8 @@ export function runDetailLines(details: RunDetails): RunDetailLine[] {
   const lines: RunDetailLine[] = [
     { key: 'model', label: 'Model', values: spread(details, modelText) },
     { key: 'provider', label: 'Provider', values: spread(details, providerText) },
-    { key: 'context', label: 'Context window', values: spread(details, windowText) },
+    // The window the entry stands for where a note of the maintainers states it; the note says how the tasks ran.
+    { key: 'context', label: 'Context window', values: details.statedContextWindow != null ? [tokens(details.statedContextWindow)] : spread(details, windowText) },
     { key: 'output', label: 'Output limit', values: spread(details, outputText) },
     { key: 'temperature', label: 'Temperature', values: spread(details, temperatureText) },
     { key: 'reasoning', label: 'Reasoning effort', values: spread(details, reasoningText) },
@@ -165,12 +192,17 @@ export function runDetailLines(details: RunDetails): RunDetailLine[] {
     lines.push({
       key: 'attempts',
       label: 'Tasks run again',
-      values: [`${details.rerunTasks} after a scored result`, `${details.retriedTasks} after an infrastructure failure`],
+      // Where a note of the maintainers accounts for the tasks run again after a result, the note states them.
+      values: [
+        ...(details.explained?.includes('rerun_after_score') ? [] : [`${details.rerunTasks} after a scored result`]),
+        `${details.retriedTasks} after an infrastructure failure`,
+      ],
     });
   }
   if (details.completedOn) lines.push({ key: 'evaluated', label: 'Evaluated', values: [details.completedOn] });
   // The commits of the benchmark's code that the cases of a submitted entry ran from, by their short hashes.
-  if (details.codeCommits?.length) {
+  // Shown for a run evaluated since the public history of the code repository began: a commit of an earlier run is not in it.
+  if (details.codeCommits?.length && (details.completedOn ?? '') >= CODE_COMMITS_SINCE) {
     lines.push({ key: 'code', label: details.codeCommits.length === 1 ? 'Code commit' : 'Code commits', values: details.codeCommits.map(commit => commit.slice(0, 10)) });
   }
   return lines;

@@ -972,6 +972,20 @@
   list-style: none;
 }
 
+/* What the maintainers note about how an entry was run. */
+.lb-run-note {
+  max-width: 78ch;
+  margin: 0 0 10px;
+  color: var(--mv-ink-2, var(--mv-ink));
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.lb-run-note strong {
+  color: var(--mv-ink);
+  font-weight: 600;
+}
+
 .lb-run a {
   border-radius: 3px;
   color: var(--mv-green-dark);

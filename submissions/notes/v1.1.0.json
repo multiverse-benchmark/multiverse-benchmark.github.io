@@ -1,0 +1,10 @@
+{
+ "about": "Notes of the maintainers on submitted entries of the v1.1.0 validation leaderboard. A note is shown in the run details of its entry. `explains` names the reasons for a warning mark that the maintainers have examined and that the note accounts for (rerun_after_score, developer_instruction_placement, action_model_behavior); the mark is then not shown for them. `context_window` states the context window the entry stands for, which must be one a task of the entry ran under. See submissions/README.md.",
+ "entries": {
+  "inkling_2_mini-bare": {
+   "note": "17 tasks reached the 262,144-token limit of the server in a first attempt and were run with a 1,048,576-token window. No other task reached a limit.",
+   "explains": ["rerun_after_score", "action_model_behavior"],
+   "context_window": 1048576
+  }
+ }
+}

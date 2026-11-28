@@ -51,6 +51,9 @@ PAPER = ROOT / "src" / "data" / "paper" / "leaderboard.json"
 RUN_INDEX = ROOT / "public" / "data" / RELEASE / "runs" / "index.json"
 RUN_DETAILS = ROOT / "src" / "data" / f"leaderboard.{RELEASE}.run-details.json"
 MODEL_LINKS = ROOT / "src" / "data" / "model-links.json"
+# What the maintainers note about a submitted entry, and the reasons for a warning mark that a note can account for.
+NOTES = ROOT / "submissions" / "notes" / f"{RELEASE}.json"
+WARNING_REASONS = ("rerun_after_score", "developer_instruction_placement", "action_model_behavior")
 OUT = ROOT / "src" / "data" / f"leaderboard.{RELEASE}.{SPLIT}.json"
 # This repository on GitHub, for the address of a file in it.
 REPOSITORY = "multiverse-benchmark/multiverse-benchmark.github.io"
@@ -146,7 +149,40 @@ def run_details(run: dict, tasks: int, **more) -> dict:
     return {name: value for name, value in details.items() if value is not None}
 
 
-def build(submissions: list[tuple[str, dict]]) -> dict:
+def committed_notes() -> dict[str, dict]:
+    """The notes of the maintainers as committed, by entry."""
+    return json.loads(NOTES.read_text())["entries"] if NOTES.exists() else {}
+
+
+def maintainers_notes(submissions: list[tuple[str, dict]], notes: dict[str, dict] | None = None) -> dict[str, dict]:
+    """The notes of the maintainers on the submitted entries, checked, as what the page shows of each.
+
+    A note is a sentence of the maintainers about how an entry was run. It can name the reasons for a
+    warning mark that the maintainers have examined and that the sentence accounts for; the page then
+    shows the note in place of those reasons. It can also state the context window the entry stands
+    for, which must be a window that a task of the entry ran under. `notes` defaults to the committed
+    ones. A note of an entry that is not among `submissions` is left aside here; the site build refuses it.
+    """
+    entries = {document["entry"]["id"]: document for _, document in submissions}
+    shown = {}
+    for entry_id, note in (committed_notes() if notes is None else notes).items():
+        if entry_id not in entries:
+            continue
+        assert set(note) <= {"note", "explains", "context_window"}, f"{NOTES.name}: {entry_id} has unknown keys"
+        text = note.get("note")
+        assert isinstance(text, str) and 0 < len(text) <= 400 and "\n" not in text, f"{NOTES.name}: the note of {entry_id} is one sentence or two"
+        explains = note.get("explains", [])
+        assert isinstance(explains, list) and set(explains) <= set(WARNING_REASONS), f"{NOTES.name}: {entry_id} explains an unknown reason"
+        details = {"maintainersNote": text, "explained": explains}
+        if "context_window" in note:
+            windows = {group["settings"].get("context_window") for group in entries[entry_id]["run"]["action_model_behavior"]}
+            assert note["context_window"] in windows, f"{NOTES.name}: no task of {entry_id} ran under a context window of {note['context_window']}"
+            details["statedContextWindow"] = note["context_window"]
+        shown[entry_id] = details
+    return shown
+
+
+def build(submissions: list[tuple[str, dict]], notes: dict[str, dict] | None = None) -> dict:
     baselines = json.loads(BASELINES.read_text())["sets"][SPLIT]
     board = copy.deepcopy(baselines)
     board["entries"] = {}
@@ -161,6 +197,7 @@ def build(submissions: list[tuple[str, dict]]) -> dict:
         confirm_baseline_intervals(baselines)
     known_harnesses = {harness["id"]: harness for harness in json.loads(PAPER.read_text())["harnesses"]}
     models = {model["id"]: model for model in board["models"]}
+    notes = maintainers_notes(submissions, notes)
     for relative, document in submissions:
         entry = document["entry"]
         model, harness = entry["model"], entry["harness"]
@@ -181,6 +218,7 @@ def build(submissions: list[tuple[str, dict]]) -> dict:
             rerunTasks=attempts["rerun_after_score"], retriedTasks=attempts["retried_after_skip"],
             # The commits of the benchmark's code that the cases ran from.
             codeCommits=document["run"]["code"]["commits"],
+            **notes.get(entry["id"], {}),
         )
 
     # The harnesses in the paper's order; the models by their average under the first harness they have.
@@ -244,6 +282,10 @@ def main() -> None:
     parser.add_argument("--check", action="store_true", help="validate the submissions and the merged board; write nothing")
     args = parser.parse_args()
     submissions = read_submissions()
+    # A note is about a committed entry: one whose entry was withdrawn is withdrawn with it.
+    orphans = sorted(set(committed_notes()) - {document["entry"]["id"] for _, document in submissions})
+    if orphans:
+        sys.exit(f"{NOTES.relative_to(ROOT)} has a note for {orphans[0]}, which is not a submitted entry")
     board = build(submissions)
     validate(board, submissions)
     payload = {

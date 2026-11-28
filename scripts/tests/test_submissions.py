@@ -242,6 +242,33 @@ class BoardTests(unittest.TestCase):
             self.assertEqual(sum(group["tasks"] for group in harnesses["bare"]["modelSettings"]), 400)
         self.assertEqual(board, BASELINES)
 
+    def test_a_note_of_the_maintainers_goes_into_the_run_details_of_its_entry(self):
+        document, _ = submission_like("kimi_k3")
+        larger = {**MODEL_SETTINGS, "context_window": 1048576}
+        document["run"]["action_model_behavior"] = [{"tasks": 388, "settings": dict(MODEL_SETTINGS)}, {"tasks": 12, "settings": larger}]
+        submissions = [("submissions/v1.1.0/trial_model-bare.json", document)]
+        note = {"note": "12 tasks reached the limit of the server and were run with a larger window.", "explains": ["rerun_after_score", "action_model_behavior"], "context_window": 1048576}
+        details = build_board.build(submissions, {"trial_model-bare": note, "withdrawn_model-bare": note})["runDetails"]["trial_model"]["bare"]
+        self.assertEqual((details["maintainersNote"], details["explained"], details["statedContextWindow"]), (note["note"], note["explains"], 1048576))
+        # Without a note the run details hold none of it, whatever notes this checkout has.
+        plain = build_board.build(submissions, {})["runDetails"]["trial_model"]["bare"]
+        self.assertFalse({"maintainersNote", "explained", "statedContextWindow"} & set(plain))
+        for wrong, message in (
+            ({**note, "context_window": 524288}, "no task of trial_model-bare ran under a context window of 524288"),
+            ({**note, "explains": ["anything"]}, "explains an unknown reason"),
+            ({**note, "note": ""}, "is one sentence or two"),
+            ({**note, "hides": True}, "has unknown keys"),
+        ):
+            with self.assertRaises(AssertionError) as refused:
+                build_board.build(submissions, {"trial_model-bare": wrong})
+            self.assertIn(message, str(refused.exception))
+
+    def test_the_committed_notes_are_about_committed_entries_and_pass_their_checks(self):
+        submissions = build_board.read_submissions()
+        notes = build_board.committed_notes()
+        self.assertLessEqual(set(notes), {document["entry"]["id"] for _, document in submissions})
+        self.assertEqual(set(build_board.maintainers_notes(submissions)), set(notes))
+
     def test_every_baseline_model_of_every_result_set_has_a_page_to_link_to(self):
         links = json.loads(build_board.MODEL_LINKS.read_text())["models"]
         release = json.loads(build_board.BASELINES.read_text())["sets"]

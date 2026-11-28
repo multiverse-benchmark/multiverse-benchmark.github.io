@@ -92,6 +92,12 @@ export interface RunDetails {
   retriedTasks?: number;
   /** A submitted entry: the commits of the benchmark's code that its cases ran from. */
   codeCommits?: string[];
+  /** What the maintainers note about how the entry was run (submissions/notes/). */
+  maintainersNote?: string;
+  /** The reasons for a warning mark that the note accounts for. */
+  explained?: string[];
+  /** The context window the entry stands for, where the note states it. */
+  statedContextWindow?: number;
 }
 
 export interface MultiverseModel {

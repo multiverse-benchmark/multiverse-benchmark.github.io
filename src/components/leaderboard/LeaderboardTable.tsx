@@ -420,6 +420,11 @@ export function LeaderboardTable({
               Run details of {model.name}
               {harnesses.length > 1 && ` under ${harnessLabel(shown.harnessType || "none")}`}
             </p>
+            {runDetails.maintainersNote && (
+              <p className="lb-run-note" data-lb-run-note>
+                <strong>Note from the maintainers:</strong> {runDetails.maintainersNote}
+              </p>
+            )}
             {warnings.length > 0 && (
               <ul className="lb-run-warnings" data-lb-run-warnings>
                 {warnings.map((warning) => (
