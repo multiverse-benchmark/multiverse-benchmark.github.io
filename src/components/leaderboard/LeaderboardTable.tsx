@@ -667,14 +667,15 @@ export function LeaderboardTable({
         </div>
 
         <div className="lb-footer">
-          <p className="lb-count" data-lb-count>
+          {/* Only a framed table counts its models: its rows do not all show at once. */}
+          {framed && <p className="lb-count" data-lb-count>
             {entries.length === 0
               ? `No matching models (${totalModels} in total)`
               : entries.length < totalModels
                 ? `${entries.length} of ${totalModels} models`
                 : `${totalModels} models`}
             {tall && <span data-lb-scroll-down>. Scroll the table to see all of them.</span>}
-          </p>
+          </p>}
           <dl className="lb-key" data-lb-key>
             {keyItems.map((item) => (
               <div key={item.label}>

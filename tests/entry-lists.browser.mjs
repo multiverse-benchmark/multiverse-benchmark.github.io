@@ -62,8 +62,12 @@ async function checkTable(page, label, framed = true) {
   // Competition ranks: they never fall, the first is 1, and none is beyond its place in the list.
   rows.forEach((row, at) => assert(row.rank >= (rows[at - 1]?.rank ?? 1) && row.rank <= at + 1, `${label}: rank ${row.rank} at place ${at + 1}`));
   assert.equal(rows[0].rank, 1);
-  const count = (await board.locator('[data-lb-count]').innerText()).trim();
-  assert(count.startsWith(`${total} models`) || count.startsWith(`${total} of `), `${label}: the count "${count}" says how many models are listed`);
+  if (framed) {
+    const count = (await board.locator('[data-lb-count]').innerText()).trim();
+    assert(count.startsWith(`${total} models`) || count.startsWith(`${total} of `), `${label}: the count "${count}" says how many models are listed`);
+  } else {
+    assert.equal(await board.locator('[data-lb-count]').count(), 0, `${label}: a table that shows every row has no count`);
+  }
 
   const frame = await region.evaluate(node => ({ height: node.clientHeight, content: node.scrollHeight, window: window.innerHeight }));
   if (framed) assert(frame.height <= frame.window * 0.8 + 1, `${label}: the frame is at most 80% of the window high`);
