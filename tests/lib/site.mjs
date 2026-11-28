@@ -1,50 +1,17 @@
-// What the browser suites share about pages of entries and about the runs the site serves.
+// What the browser suites share about the entries and the runs the site serves.
 //
-// The views that list entries show them a page at a time (src/lib/pagination.ts), and the
-// site holds the baselines plus whatever submitted entries it was built with. A suite
-// therefore reads the page size from the source, the validation board from the generated
-// file, and the run index and the run files from the served site, and walks the pages of a
-// view where it needs every entry.
+// The site holds the baselines plus whatever submitted entries it was built with, and every
+// view lists all of them, in a frame that scrolls. A suite therefore reads the validation board
+// from the generated file, and the run index and the run files from the served site.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
 
-/** Entries on one page, as the page's source sets it. */
-export const PAGE_SIZE = Number((await readFile(path.join(root, 'src/lib/pagination.ts'), 'utf8')).match(/ENTRIES_PER_PAGE = (\d+)/)[1]);
-export const pageCountOf = items => Math.max(1, Math.ceil(items / PAGE_SIZE));
-/** The entries of one page (from 0). */
-export const pageSlice = (items, page) => items.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
-
 /** The validation board the site is built from: the baselines and the committed submissions (scripts/build_board.py). */
 export async function validationBoard() {
   return JSON.parse(await readFile(path.join(root, 'src/data/leaderboard.v1.1.0.validation.json'), 'utf8')).set;
-}
-
-/** How many pages a pager has; a view whose entries fit on one page has no pager. */
-export async function pagesOf(nav) {
-  return (await nav.count()) ? Number(await nav.getAttribute('data-pages')) : 1;
-}
-
-/** Turn a pager to a page (from 1), by its own controls: first, then next. */
-export async function goToPage(nav, page) {
-  if (!(await nav.count())) return;
-  if ((await nav.getAttribute('data-page')) !== '1') await nav.locator('[data-pager="first"]').click();
-  for (let at = 1; at < page; at += 1) await nav.locator('[data-pager="next"]').click();
-  if ((await nav.getAttribute('data-page')) !== String(page)) throw new Error(`the pager did not reach page ${page}`);
-}
-
-/** Run `visit(page)` (from 0) on every page of a view, return what the visits return in one list, and go back to the first page. */
-export async function eachPage(nav, visit) {
-  const pages = await pagesOf(nav);
-  const all = [];
-  for (let page = 0; page < pages; page += 1) {
-    await goToPage(nav, page + 1);
-    all.push(...((await visit(page)) ?? []));
-  }
-  await goToPage(nav, 1);
-  return all;
 }
 
 /**

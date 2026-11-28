@@ -1,12 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Check, X } from 'lucide-react';
 import type { ExplorerTaskType } from '@/types';
-import { pageRange, pageSlice } from '@/lib/pagination';
 import { entryEffort } from '@/lib/entryEffort';
 import { dataRoot } from '@/lib/release';
 import { RUNS_RELEASE, harnessName, runHash, useRunIndex, type Loaded, type RunIndex } from '@/lib/runs';
 import { fetchStaticJson } from '@/lib/staticData';
-import { Pager } from '../paper/Pager';
 import { Segmented, type SegmentedOption } from '../paper/shared';
 import { TERMINATION_COPY } from './copy';
 import { HarnessBadge } from './HarnessBadge';
@@ -67,10 +65,8 @@ function useTasks(): Loaded<TaskEntry[]> {
 function Grid({ index, tasks }: { index: RunIndex; tasks: TaskEntry[] }) {
   const [setting, setSetting] = useState<SettingFilter>('all');
   const [order, setOrder] = useState<Order>('tasks');
-  // The page of entry columns. The entries of the index do not change during a visit.
-  const [page, setPage] = useState(0);
-  const entries = pageSlice(index.models, page);
-  const paged = index.models.length > entries.length;
+  // Every entry is a column. The columns that do not fit the panel scroll sideways inside it.
+  const entries = index.models;
   // Whether the columns are wider than the panel, which the hint above the table says.
   const scroller = useRef<HTMLDivElement>(null);
   const [scrollable, setScrollable] = useState(false);
@@ -93,10 +89,7 @@ function Grid({ index, tasks }: { index: RunIndex; tasks: TaskEntry[] }) {
     <div className="rg-controls">
       <Segmented label="Task setting" options={SETTING_OPTIONS} value={setting} onChange={setSetting} />
       <Segmented label="Order" options={ORDER_OPTIONS} value={order} onChange={setOrder} />
-      <div className="rg-pages">
-        <span className="rg-count" aria-live="polite" data-rg-count>{rows.length} tasks × {paged ? `entries ${pageRange(page, index.models.length)}` : `${index.models.length} entries`}</span>
-        <Pager page={page} items={index.models.length} onChange={setPage} label="Pages of entries in the result explorer" />
-      </div>
+      <span className="rg-count" aria-live="polite" data-rg-count>{rows.length} tasks × {entries.length} entries</span>
     </div>
     {scrollable && <p className="rg-scroll-hint" data-rg-scroll-hint>Scroll sideways to see all results.</p>}
     <div ref={scroller} className="rg-scroll" tabIndex={0} role="group" aria-label="Results of each model on each task, scrollable">
@@ -106,7 +99,7 @@ function Grid({ index, tasks }: { index: RunIndex; tasks: TaskEntry[] }) {
           <tr>
             <th scope="col" className="rg-task-head">Task</th>
             {entries.map(model => <th key={model.id} scope="col" className="rg-model-head" data-rg-entry={model.id}><span className="rg-model-name">{model.name}</span><EntryEffort modelId={model.modelId} harness={model.harness} /><HarnessBadge harness={model.harness} /></th>)}
-            <th scope="col" className="rg-passed-head" title={paged ? `Of all ${index.models.length} entries` : undefined}>Runs passed{paged && <span className="rg-passed-note"> of all entries</span>}</th>
+            <th scope="col" className="rg-passed-head">Runs passed</th>
           </tr>
         </thead>
         <tbody>

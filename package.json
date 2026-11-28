@@ -16,7 +16,7 @@
     "test:runs": "node tests/runs.browser.mjs",
     "test:task-views": "node tests/task-views.browser.mjs",
     "test:leaderboard": "node tests/leaderboard-uncertainty.browser.mjs",
-    "test:pages": "node tests/pagination.browser.mjs",
+    "test:lists": "node tests/entry-lists.browser.mjs",
     "build:gui": "npm --prefix gui-src run build",
     "test:browser": "node tests/explorer.browser.mjs",
     "test:gui": "node tests/gui.browser.mjs",

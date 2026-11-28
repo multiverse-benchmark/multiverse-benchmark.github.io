@@ -317,65 +317,6 @@
   text-transform: uppercase;
 }
 
-/* The pages of a list of entries (Pager.tsx): first, previous, page numbers, next, last. */
-.mv-pager {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-}
-.mv-pager-pages {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 3px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.mv-pager-step,
-.mv-pager-page {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 30px;
-  height: 30px;
-  padding: 0 7px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--mv-ink-2);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 550;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-.mv-pager-step { border-color: var(--mv-line-strong); background: var(--mv-card); color: var(--mv-ink); }
-.mv-pager-step:hover:not(:disabled),
-.mv-pager-page:hover { background: var(--mv-sunken); }
-.mv-pager-step:disabled { color: var(--mv-ink-3); opacity: 0.5; cursor: default; }
-.mv-pager-page[aria-current='page'] {
-  border-color: var(--mv-purple);
-  background: var(--mv-purple-tint);
-  color: var(--mv-purple-dark);
-  font-weight: 700;
-}
-.mv-pager-gap { min-width: 18px; color: var(--mv-ink-3); text-align: center; }
-/* A phone-width window: smaller controls, so that the pager of many pages stays on one line. */
-@media (max-width: 480px) {
-  .mv-pager { gap: 3px; }
-  .mv-pager-pages { gap: 2px; }
-  .mv-pager-step,
-  .mv-pager-page { min-width: 26px; height: 28px; padding: 0 4px; }
-  .mv-pager-gap { min-width: 12px; }
-}
-.mv-pager-step:focus-visible,
-.mv-pager-page:focus-visible {
-  outline: 3px solid var(--mv-focus);
-  outline-offset: 2px;
-}
-
 /* Model group badge (proprietary / open-weight): a coloured mark carries the series colour, the word stays in ink. */
 .mv-access {
   display: inline-flex;

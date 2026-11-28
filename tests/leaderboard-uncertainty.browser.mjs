@@ -1,11 +1,11 @@
 // Check displayed task-bootstrap intervals against both releases' exports, including filter changes.
 //
-// The chart and the table show their models a page at a time (tests/lib/pages.mjs), so a check
-// of every model walks the pages. The validation board is the baselines plus the submitted
-// entries the site was built with, as scripts/build_board.py writes it.
+// The chart and the table list every model. The validation board is the baselines plus the
+// submitted entries the site was built with, as scripts/build_board.py writes it
+// (tests/lib/site.mjs).
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { PAGE_SIZE, eachPage, pageSlice, validationBoard } from './lib/pages.mjs';
+import { validationBoard } from './lib/site.mjs';
 
 const { chromium } = process.env.PLAYWRIGHT_MODULE ? await import(process.env.PLAYWRIGHT_MODULE) : await import('playwright');
 const base = process.env.BASE_URL || 'http://127.0.0.1:4173/';
@@ -13,7 +13,6 @@ const output = process.env.QA_OUTPUT_DIR || 'artifacts/tests';
 const source = JSON.parse(await readFile('src/data/paper/leaderboard.json', 'utf8'));
 const latest = { ...JSON.parse(await readFile('src/data/leaderboard.v1.1.0.json', 'utf8')).sets, validation: await validationBoard() };
 /** How many models the first page of a view shows. */
-const onFirstPage = count => Math.min(PAGE_SIZE, count);
 const settings = { all: 'Average', 'single-turn': 'ST', 'instruction-following': 'IF', 'multi-turn': 'MT', 'multi-turn-instruction-following': 'MTIF' };
 const models = [...source.models].sort((a, b) => source.results.Average[b.id].bare.mean - source.results.Average[a.id].bare.mean);
 const expectedCell = (model, setting, harness, dataset = source) => {
@@ -34,8 +33,6 @@ try {
   const board = page.locator('[data-leaderboard-board]');
   await chart.locator('[data-chart-uncertainty]').waitFor();
   const group = name => page.getByRole('radiogroup', { name, exact: true });
-  const chartPager = chart.locator('[data-pager-nav]');
-  const tablePager = board.locator('.lb-pages [data-pager-nav]');
 
   async function checkCsv(dataset, label, allModels = true) {
     const pending = page.waitForEvent('download');
@@ -60,13 +57,9 @@ try {
     }
   }
 
-  /** Every model of the chart, a page at a time. */
+  /** Every model of the chart. */
   async function checkIntervals(axis, harness, setting, dataset = source) {
-    const charted = orderedModels(dataset);
-    await eachPage(chartPager, at => checkIntervalsOnPage(axis, harness, setting, dataset, pageSlice(charted, at)));
-  }
-
-  async function checkIntervalsOnPage(axis, harness, setting, dataset, currentModels) {
+    const currentModels = orderedModels(dataset);
     const series = axis === 'settings' ? Object.keys(settings) : dataset.harnesses.map(h => h.id === 'bare' ? 'none' : h.id);
     await page.waitForFunction(count => document.querySelectorAll('[data-leaderboard-chart] .lbch-error-bar').length === count, series.length * currentModels.length);
     assert.equal(await chart.locator('.recharts-bar-rectangle').count(), series.length * currentModels.length, `${axis}: one bar per series and model`);
@@ -145,7 +138,7 @@ try {
   assert.deepEqual(harnessOptions.slice(-2), ['Average', 'Best harness'], 'Average stands before Best harness');
   await group('Harness').getByRole('radio', { name: 'Average over the harnesses', exact: true }).click();
   assert.equal(await board.getAttribute('data-harness'), 'average');
-  const averaged = await eachPage(tablePager, () => board.locator('table tbody tr').evaluateAll(rows => rows.filter(row => row.querySelector('.lb-cell')).map(row => [...row.querySelectorAll('.lb-cell')].map(cell => cell.innerText.trim().split(/\s+/)[0]))));
+  const averaged = await board.locator('table tbody tr').evaluateAll(rows => rows.filter(row => row.querySelector('.lb-cell')).map(row => [...row.querySelectorAll('.lb-cell')].map(cell => cell.innerText.trim().split(/\s+/)[0])));
   const ranking = [...models].sort((a, b) => source.harnessAverage.Average[b.id].mean - source.harnessAverage.Average[a.id].mean);
   assert.deepEqual(averaged, ranking.map(model => ['Average', 'ST', 'IF', 'MT', 'MTIF'].map(setting => source.harnessAverage[setting][model.id].meanText)), 'every cell is the exported average over the harnesses, ranked by it');
   assert.equal(await chart.locator('[data-chart-uncertainty]').count(), 0, 'the average over the harnesses has no confidence interval to show');
@@ -153,7 +146,7 @@ try {
   report.checks.push('Average over the harnesses: before Best harness, every cell from the result file, no interval claimed');
   await group('Harness').getByRole('radio', { name: 'Bare', exact: true }).click();
   await group('Task setting').getByRole('radio', { name: /^ST,/ }).click();
-  assert.equal(await chart.locator('.lbch-value-label').count(), onFirstPage(models.length));
+  assert.equal(await chart.locator('.lbch-value-label').count(), models.length);
   const labelGaps = await chart.evaluate(element => {
     const caps = [...element.querySelectorAll('.lbch-error-bar[data-ci-series="single-turn"]')].map(node => Math.min(...[...node.querySelectorAll('line')].map(line => Number(line.getAttribute('y1')))));
     return [...element.querySelectorAll('.lbch-value-label')].map((label, i) => caps[i] - Number(label.getAttribute('y')));
@@ -184,10 +177,10 @@ try {
     for (const setting of ['Average', 'ST', 'IF', 'MT', 'MTIF']) {
       await group('Task setting').getByRole('radio', { name: setting === 'Average' ? 'Average' : new RegExp(`^${setting},`) }).click();
       await checkIntervals('settings', 'none', setting, latest[split]);
-      assert.equal(await chart.locator('.lbch-value-label').count(), onFirstPage(latest[split].models.length), `${split}/${setting}: labels follow the selected task setting`);
+      assert.equal(await chart.locator('.lbch-value-label').count(), latest[split].models.length, `${split}/${setting}: labels follow the selected task setting`);
     }
     await group('Task setting').getByRole('radio', { name: 'Average', exact: true }).click();
-    const tableCells = await eachPage(tablePager, () => board.locator('[data-lb-row] [data-lb-cell]').evaluateAll(cells => cells.map(cell => ({
+    const tableCells = await board.locator('[data-lb-row] [data-lb-cell]').evaluateAll(cells => cells.map(cell => ({
       model: cell.closest('[data-lb-row]').getAttribute('data-lb-row').split('/').at(-1),
       setting: cell.getAttribute('data-lb-cell'),
       low: cell.getAttribute('data-ci-low'),
@@ -195,7 +188,7 @@ try {
       sd: cell.getAttribute('data-sd'),
       title: cell.getAttribute('title'),
       accessible: [...cell.querySelectorAll('.mv-visually-hidden')].map(node => node.textContent).join(' '),
-    }))));
+    })));
     assert.equal(tableCells.length, latest[split].models.length * 5, `${split}: all five result columns have CI values, including Average`);
     for (const cell of tableCells) {
       const setting = cell.setting === 'all' ? 'Average' : settings[cell.setting];
@@ -230,8 +223,8 @@ try {
   await mobile.goto(base + '?release=v1.0.0#results', { waitUntil: 'networkidle' });
   const mobileChart = mobile.locator('[data-leaderboard-chart]');
   await mobileChart.locator('.lbch-error-bar').first().waitFor();
-  assert.equal(await mobileChart.locator('.lbch-error-bar').count(), Object.keys(settings).length * onFirstPage(models.length));
-  assert.equal(await mobileChart.locator('.lbch-value-label').count(), onFirstPage(models.length), 'Mobile paper chart labels Average by default');
+  assert.equal(await mobileChart.locator('.lbch-error-bar').count(), Object.keys(settings).length * models.length);
+  assert.equal(await mobileChart.locator('.lbch-value-label').count(), models.length, 'Mobile paper chart labels Average by default');
   assert(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert(await mobileChart.locator('.lbch-scroll').evaluate(node => node.scrollWidth > node.clientWidth));
   await mobileChart.screenshot({ path: `${output}/paper-bars-390.png` });
@@ -247,8 +240,8 @@ try {
     const previewChart = preview.locator('[data-leaderboard-chart]');
     await previewChart.locator('.lbch-error-bar').first().waitFor();
     assert.equal(await preview.evaluate(() => document.documentElement.dataset.theme), theme);
-    assert.equal(await previewChart.locator('.lbch-error-bar').count(), Object.keys(settings).length * onFirstPage(latest[split].models.length));
-    assert.equal(await previewChart.locator('.lbch-value-label').count(), onFirstPage(latest[split].models.length), `${split}: Average is labelled by default`);
+    assert.equal(await previewChart.locator('.lbch-error-bar').count(), Object.keys(settings).length * latest[split].models.length);
+    assert.equal(await previewChart.locator('.lbch-value-label').count(), latest[split].models.length, `${split}: Average is labelled by default`);
     assert(await preview.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${split}/${width}: no horizontal page overflow`);
     if (width === 390) assert(await previewChart.locator('.lbch-scroll').evaluate(node => node.scrollWidth > node.clientWidth), 'Latest mobile chart scrolls within its frame');
     assert((await previewChart.locator('[data-chart-uncertainty]').innerText()).includes('95% task-bootstrap confidence intervals'));

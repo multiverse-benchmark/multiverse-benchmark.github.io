@@ -18,8 +18,6 @@ import {
   YAxis,
   type LabelProps,
 } from "recharts";
-import { Pager } from "@/components/paper/Pager";
-import { ENTRIES_PER_PAGE, clampPage, pageRange, pageSlice } from "@/lib/pagination";
 import { effortLabel } from "@/lib/runDetails";
 import { HARNESS_COLORS, SETTING_COLORS } from "@/lib/taskSettingStyle";
 import {
@@ -34,14 +32,23 @@ import {
 import type { HarnessOption, TaskSettingFilter } from "@/types/platform";
 
 /** Characters per line of a model name under its bars. */
-const LINE_LIMIT = 11;
+const LINE_LIMIT = 14;
 /**
- * The least width a model's group of bars may have; a narrower chart scrolls sideways instead.
- * A full page of models fits the widest chart at this width.
+ * How many models fill the chart's frame. A group of bars is as wide as it is with this many
+ * models in the frame, whatever the number of models: more of them scroll sideways inside the
+ * frame, and fewer leave the rest of the frame empty.
  */
-const GROUP_MIN_WIDTH = 69;
-/** Room for the axis on the left and the margin on the right. */
-const AXIS_WIDTH = 64;
+const MODELS_IN_FRAME = 12;
+/** The least width a model's group of bars may have, in a frame too narrow for MODELS_IN_FRAME groups. */
+const GROUP_MIN_WIDTH = 84;
+/** Room for the rate axis on the left. */
+const RATE_AXIS_WIDTH = 48;
+/** Room for the rate axis on the left and the margin on the right. */
+const AXIS_WIDTH = RATE_AXIS_WIDTH + 16;
+/** The rates the axis names. */
+const RATE_TICKS = [0, 25, 50, 75, 100];
+/** Above the plot, and between the names and the lower edge. */
+const PLOT_MARGIN = { top: 18, bottom: 4 };
 
 /** Split a model name into at most two short lines, ellipsising what doesn't fit. */
 function nameLines(name: string): string[] {
@@ -136,9 +143,8 @@ interface LeaderboardChartProps {
   /** One sentence on what the bars are, for the selected harness or task setting. */
   subtitle: string;
   harnesses: HarnessOption[];
-  /** The page of the models to show, counted from 0. While the table below ranks the models in the chart's order, it is the table's page too. */
-  page: number;
-  onPageChange: (page: number) => void;
+  /** Names the view on show; when it changes, the chart starts from its first model again. */
+  viewKey: string;
   /** Shows a model's row in the table; the names under the bars call it. */
   onSelectModel?: (rowKey: string) => void;
 }
@@ -146,15 +152,14 @@ interface LeaderboardChartProps {
 type Datum = Record<string, string | number | [number, number] | undefined>;
 
 /**
- * A page of the chart always has the places of a full page, so that the bars
- * of two models are as wide as the bars of ten. The places after the last
- * model are empty: a name of zero-width spaces, which draws nothing, and no
- * value.
+ * The chart always has the places of a full frame, so that the bars of two
+ * models are as wide as the bars of twelve. The places after the last model
+ * are empty: a name of zero-width spaces, which draws nothing, and no value.
  */
 const EMPTY_PLACE = "\u200b";
 const isEmptyPlace = (name: unknown): boolean => typeof name === "string" && name.length > 0 && name.split(EMPTY_PLACE).join("") === "";
 const emptyPlaces = (filled: number): Datum[] =>
-  Array.from({ length: Math.max(0, ENTRIES_PER_PAGE - filled) }, (_, at) => ({ name: EMPTY_PLACE.repeat(at + 1) }));
+  Array.from({ length: Math.max(0, MODELS_IN_FRAME - filled) }, (_, at) => ({ name: EMPTY_PLACE.repeat(at + 1) }));
 
 function intervalFor(datum: Datum, key: string): [number, number] | undefined {
   const interval = datum[`${key}:ci95`];
@@ -181,17 +186,15 @@ const colorOf = (axis: ColumnAxis, key: string): string =>
 
 /**
  * The table's numbers as grouped bars: one group per model, one bar per column
- * (task setting or harness). The models keep one order whatever is selected,
- * and are shown a page at a time, with as many on a page as the table has.
+ * (task setting or harness). The models keep one order whatever is selected.
+ * The frame holds MODELS_IN_FRAME of them; the rest scroll sideways inside it,
+ * past the rate axis, which stays in place.
  */
-export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, subtitle, harnesses, page: requestedPage, onPageChange, onSelectModel }: LeaderboardChartProps) {
+export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, subtitle, harnesses, viewKey, onSelectModel }: LeaderboardChartProps) {
   const series = columns.filter((column) => !column.summary || (axis === "settings" && column.setting === "all"));
   const harnessLabel = (id: string) => harnesses.find((h) => h.id === id)?.label ?? id;
   // A model with no result in any of the columns has no bars and takes no place.
-  const charted = rows.filter((row) => series.some((column) => scoreFor(row, column.harness, column.setting)));
-  // The table's page; a chart with fewer models than the table has rows stays on its last page.
-  const page = clampPage(requestedPage, charted.length);
-  const shown = pageSlice(charted, page);
+  const shown = rows.filter((row) => series.some((column) => scoreFor(row, column.harness, column.setting)));
   // One series selected: it is drawn in full with its values, and the rest recede.
   const single = series.some((column) => column.key === selectedKey);
 
@@ -208,6 +211,10 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
     observer.observe(element);
     return () => observer.disconnect();
   }, [shown.length, series.length]);
+  /* Another view starts from its first model. */
+  useLayoutEffect(() => {
+    scroller.current?.scrollTo({ left: 0 });
+  }, [viewKey]);
 
   // Under each group of bars: the model's name and the reasoning effort of the run the bars show.
   const tickModels = new Map<string, TickModel>(shown.map((row) => {
@@ -236,8 +243,10 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
     }
     return datum;
   });
-  // What the chart lays out: the models of the page, then empty places up to a full page.
+  // What the chart lays out: the models, then empty places up to a full frame.
   const places = [...data, ...emptyPlaces(data.length)];
+  // Two lines of a name, and a third for the reasoning effort where the runs have one.
+  const namesHeight = showsEffort ? 61 : 48;
 
   const title = axis === "settings" ? "Success rate by task setting" : "Success rate by harness";
   const hasIntervals = data.some((datum) => series.some((column) => intervalFor(datum, column.key)));
@@ -269,6 +278,15 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
       {data.length === 0 || series.length === 0 ? (
         <p className="lbch-empty">No results to chart</p>
       ) : (
+        <div className="lbch-frame">
+        {/* The rate axis of the plot scrolls away with the bars, so the frame shows it again, in place. */}
+        {scrollable && (
+          <div className="lbch-axis" style={{ width: RATE_AXIS_WIDTH }} aria-hidden data-chart-axis-fixed>
+            <div style={{ top: PLOT_MARGIN.top, bottom: PLOT_MARGIN.bottom + namesHeight }}>
+              {RATE_TICKS.map((rate) => <span key={rate} style={{ bottom: `${rate}%` }}>{rate}%</span>)}
+            </div>
+          </div>
+        )}
         <div
           ref={scroller}
           className="lbch-scroll"
@@ -277,9 +295,16 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
           tabIndex={0}
           aria-label={`${title}, bar chart of ${shown.length} models${hasIntervals ? " with 95% task-bootstrap confidence intervals" : ""}. Mean success rates also appear in the table below.`}
         >
-          <div className="lbch-plot" style={{ minWidth: places.length * GROUP_MIN_WIDTH + AXIS_WIDTH }}>
+          <div
+            className="lbch-plot"
+            style={{
+              // A group of bars is one MODELS_IN_FRAME-th of the frame less its axis, and GROUP_MIN_WIDTH at least.
+              width: `calc(${AXIS_WIDTH}px + (100% - ${AXIS_WIDTH}px) * ${places.length} / ${MODELS_IN_FRAME})`,
+              minWidth: places.length * GROUP_MIN_WIDTH + AXIS_WIDTH,
+            }}
+          >
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={places} margin={{ top: 18, right: 16, bottom: 4, left: 0 }} barCategoryGap="20%" barGap={2}>
+              <BarChart data={places} margin={{ ...PLOT_MARGIN, right: AXIS_WIDTH - RATE_AXIS_WIDTH, left: 0 }} barCategoryGap="20%" barGap={2}>
                 <CartesianGrid vertical={false} stroke="var(--mv-line)" />
                 <XAxis
                   dataKey="name"
@@ -287,15 +312,14 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
                   tickLine={false}
                   stroke="var(--mv-line-strong)"
                   interval={0}
-                  // Two lines of a name, and a third for the reasoning effort where the runs have one.
-                  height={showsEffort ? 61 : 48}
+                  height={namesHeight}
                 />
                 <YAxis
                   domain={[0, 100]}
                   allowDataOverflow
-                  ticks={[0, 25, 50, 75, 100]}
+                  ticks={RATE_TICKS}
                   unit="%"
-                  width={48}
+                  width={RATE_AXIS_WIDTH}
                   tick={{ fontSize: 12, fill: "var(--mv-ink-3)" }}
                   tickLine={false}
                   axisLine={false}
@@ -370,17 +394,12 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
             </ResponsiveContainer>
           </div>
         </div>
+        </div>
       )}
       {scrollable && (
         <p className="lbch-scroll-hint" data-chart-scroll-hint>
-          Scroll sideways to see all models.
+          Scroll sideways to see all {shown.length} models.
         </p>
-      )}
-      {charted.length > shown.length && (
-        <div className="lbch-pages">
-          <Pager page={page} items={charted.length} onChange={onPageChange} label="Pages of the chart" />
-          <span data-chart-count>Models {pageRange(page, charted.length)}</span>
-        </div>
       )}
     </div>
   );

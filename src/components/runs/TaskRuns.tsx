@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, ChevronRight, Loader2 } from "lucide-react";
-import { Pager } from "@/components/paper/Pager";
 import { entryEffort } from "@/lib/entryEffort";
-import { pageOfIndex, pageRange, pageSlice } from "@/lib/pagination";
 import { VERIFIER_IDS, harnessName, runHash, useRunIndex, type RunIndex } from "@/lib/runs";
 import { RUNS_COPY, TERMINATION_COPY, VERIFIER_COPY } from "./copy";
 import { RunView } from "./RunView";
@@ -20,8 +18,8 @@ import "./runs.css";
  * the verifier results and the trajectory. The selected model is part of the
  * address (#task=…&section=trajectories&model=…), so a run can be linked to.
  *
- * The table shows a page of entries at a time, as many as the leaderboard has
- * on a page. An address that names a model opens the page that holds it.
+ * The table is twelve entries tall at most; more entries scroll inside it,
+ * under its headings. The row of the selected model is kept in view there.
  */
 
 const modelFromHash = () => new URLSearchParams(window.location.hash.slice(1)).get("model");
@@ -30,10 +28,8 @@ function Runs({ taskId, index }: { taskId: string; index: RunIndex }) {
   const models = index.models.filter(model => index.cell(taskId, model.id));
   const isKnown = (id: string | null): id is string => id !== null && models.some(model => model.id === id);
   const initial = () => { const named = modelFromHash(); return isKnown(named) ? named : models[0].id; };
-  const pageOf = (id: string) => pageOfIndex(models.findIndex(model => model.id === id));
   const [selected, setSelected] = useState(initial);
-  // The page of the table. It opens on the page of the selected model, and turns freely after that.
-  const [page, setPage] = useState(() => pageOf(initial()));
+  const list = useRef<HTMLDivElement>(null);
   const run = useRef<HTMLDivElement>(null);
   /** A model was asked for and its run is not yet on screen. */
   const awaited = useRef(isKnown(modelFromHash()));
@@ -53,11 +49,23 @@ function Runs({ taskId, index }: { taskId: string; index: RunIndex }) {
 
   useEffect(() => {
     // An address that names a model leads to that model's run.
-    const update = () => { const named = modelFromHash(); if (isKnown(named)) { setSelected(named); setPage(pageOf(named)); ask(); } };
+    const update = () => { const named = modelFromHash(); if (isKnown(named)) { setSelected(named); ask(); } };
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
     // The models of the index do not change during a visit, so the listener is set once.
   }, []);
+
+  // The list scrolls on its own: bring the row of the selected model into view inside it, and move nothing else.
+  useEffect(() => {
+    const box = list.current;
+    const row = box?.querySelector<HTMLElement>('[data-run-row][data-selected="true"]');
+    if (!box || !row) return;
+    const top = box.getBoundingClientRect().top + (box.querySelector("thead")?.getBoundingClientRect().height ?? 0);
+    const bottom = box.getBoundingClientRect().top + box.clientHeight;
+    const at = row.getBoundingClientRect();
+    if (at.top < top) box.scrollTop -= top - at.top;
+    else if (at.bottom > bottom) box.scrollTop += at.bottom - bottom;
+  }, [selected]);
 
   function select(modelId: string) {
     setSelected(modelId);
@@ -67,11 +75,12 @@ function Runs({ taskId, index }: { taskId: string; index: RunIndex }) {
 
   const model = models.find(candidate => candidate.id === selected)!;
   return <div className="min-w-0 space-y-7" data-task-runs={taskId}>
-    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+    <div ref={list} className="tr-list rounded-xl border border-slate-200 bg-white" data-run-list>
       <table className="w-full min-w-[600px] border-collapse text-left text-xs">
         <caption className="sr-only">Outcome of each model and harness on this task, with the verdict of each verifier. Select a row to show its trajectory.</caption>
         <thead>
-          <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
+          {/* The headings stay in view while the entries scroll under them; the line under them is theirs, so it stays too. */}
+          <tr className="text-slate-500 [&>th]:sticky [&>th]:top-0 [&>th]:z-[1] [&>th]:bg-slate-50 [&>th]:shadow-[inset_0_-1px_0_var(--mv-line)]">
             <th scope="col" className="px-4 py-2.5 font-medium">Model / harness</th>
             <th scope="col" className="px-3 py-2.5 font-medium">Run</th>
             {VERIFIER_IDS.map(id => <th key={id} scope="col" className="px-3 py-2.5 text-center font-medium" title={VERIFIER_COPY[id].name}>{VERIFIER_COPY[id].short}</th>)}
@@ -79,7 +88,7 @@ function Runs({ taskId, index }: { taskId: string; index: RunIndex }) {
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
-          {pageSlice(models, page).map(candidate => {
+          {models.map(candidate => {
             const cell = index.cell(taskId, candidate.id);
             if (!cell) return null;
             const isSelected = candidate.id === selected;
@@ -103,12 +112,6 @@ function Runs({ taskId, index }: { taskId: string; index: RunIndex }) {
           })}
         </tbody>
       </table>
-      {models.length > pageSlice(models, page).length && (
-        <div className="tr-pages" data-run-pages>
-          <Pager page={page} items={models.length} onChange={setPage} label="Pages of entries for this task" />
-          <span data-run-count>Entries {pageRange(page, models.length)}</span>
-        </div>
-      )}
     </div>
 
     <div ref={run} className="scroll-mt-4">

@@ -61,16 +61,16 @@ entry key and whose `modelId` and `harness` preserve the source identities.
 order of the file's columns: by the number of tasks passed, most first, and
 among equals in the order of the file.
 
-## Pages of entries
+## Many entries
 
-Every view that lists the entries shows them a page at a time, with the same
-number on a page: the leaderboard's table and its bar chart, the columns of
-the result explorer, and the list of runs in the "Trajectories" tab of a task.
-The number is `ENTRIES_PER_PAGE` in `src/lib/pagination.ts`, the one place to
-change it. The pager is `src/components/paper/Pager.tsx`. No entry is dropped:
-each is on exactly one page of each view, the CSV under the leaderboard holds
-all of them, and a link to a run opens the page of the list that holds its
-entry.
+Every view that lists the entries holds all of them in a frame of its own
+that scrolls. The leaderboard's table and the list of runs in the
+"Trajectories" tab of a task scroll down, under their headings. The bar chart
+scrolls sideways past a rate axis that stays in place, and a group of bars is
+as wide as it is with `MODELS_IN_FRAME` (12) models in the frame
+(`src/components/leaderboard/LeaderboardChart.tsx`). The columns of the result
+explorer scroll sideways too. A link to an entry brings it into view inside
+its frame, and the CSV under the leaderboard holds every entry.
 
 ## Scripts that write the run data
 
@@ -127,5 +127,5 @@ PYTHONPATH=scripts python3 scripts/export_submission_runs.py --site /tmp/trial-s
 rm submissions/v1.1.0/trial_model_* && npm run build:board
 ```
 
-`tests/pagination.browser.mjs` checks the pages of every view against the site
-it is pointed at, with as many entries as that site has.
+`tests/entry-lists.browser.mjs` checks every view against the site it is
+pointed at, with as many entries as that site has.

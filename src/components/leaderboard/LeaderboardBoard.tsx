@@ -149,7 +149,7 @@ interface LeaderboardBoardProps {
   availableHarnesses: HarnessOption[];
   /** What to say about the harnesses without results: why they have none, and where results under them are. */
   unavailableHarnesses?: UnavailableHarnessCopy;
-  /** Names the result set on show: a change of set sends the table back to its first page. */
+  /** Names the result set on show: a change of set sends the chart and the table back to their start. */
   boardKey: string;
   /** What every number is ("Success rate (%) on the 400 validation tasks ..."). The table's caption opens with it. */
   metric?: string;
@@ -183,9 +183,6 @@ export function LeaderboardBoard({
   const [access, setAccess] = useState<AccessFilter>("all");
   // A model whose row the table is asked to show: a name under the chart's bars was activated.
   const [revealed, setRevealed] = useState<{ key: string; nonce: number } | null>(null);
-  // The page of the table and the page of the chart, kept with the view they were chosen under
-  // (see `pageKey` below). While the two list the models in the same order they are one page.
-  const [pageState, setPageState] = useState({ page: 0, chartPage: 0, key: "" });
 
   const totalModels = new Set(models.map((m) => m.modelKey ?? m.name)).size;
   // The harness control lists every harness the board is set up for. Comparing harnesses (the
@@ -264,19 +261,9 @@ export function LeaderboardBoard({
     .map(({ row }) => row)
     .filter((row) => !search || row.best.name.toLowerCase().includes(search) || row.best.provider.toLowerCase().includes(search));
 
-  // The page belongs to the view it was chosen under: any change of view starts at page one
-  // again, also a change back to an earlier view.
-  const pageKey = `${boardKey}:${axis}:${harness}:${access}:${JSON.stringify(filters)}`;
-  if (pageState.key !== pageKey) setPageState({ page: 0, chartPage: 0, key: pageKey });
-  const pages = pageState.key === pageKey ? pageState : { page: 0, chartPage: 0 };
-  // The chart and the table share a page while they list the models in the same order, which is
-  // when the table ranks by the average the chart is ordered by: turning either then turns both.
-  // Under another ranking the same page would hold other models in the two, so each turns its own.
-  const sameOrder = ranked.length === chartOrder.length && ranked.every(({ row }, at) => row.key === chartOrder[at].row.key);
-  const goToPage = (next: number) => setPageState({ page: next, chartPage: sameOrder ? next : pages.chartPage, key: pageKey });
-  const goToChartPage = (next: number) => setPageState({ page: sameOrder ? next : pages.page, chartPage: next, key: pageKey });
-  const page = pages.page;
-  const chartPage = sameOrder ? pages.page : pages.chartPage;
+  // Names the view on show. The chart and the table scroll inside their frames, and a change of
+  // view sends both back to their start.
+  const viewKey = `${boardKey}:${axis}:${harness}:${access}:${JSON.stringify(filters)}`;
 
   return (
     <div className="lbb" data-leaderboard-board data-axis={axis} data-harness={harness} data-setting={setting}>
@@ -303,8 +290,7 @@ export function LeaderboardBoard({
           axis={axis}
           subtitle={chartSubtitle}
           harnesses={harnessesWithResults}
-          page={chartPage}
-          onPageChange={goToChartPage}
+          viewKey={viewKey}
           onSelectModel={(key) => setRevealed((last) => ({ key, nonce: (last?.nonce ?? 0) + 1 }))}
         />
       </Suspense>
@@ -323,8 +309,7 @@ export function LeaderboardBoard({
         onFiltersChange={setFilters}
         access={access}
         onAccessChange={setAccess}
-        page={page}
-        onPageChange={goToPage}
+        viewKey={viewKey}
         reveal={revealed}
         onSelectModel={onSelectModel}
       />

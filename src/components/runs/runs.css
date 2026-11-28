@@ -16,12 +16,10 @@
 
 .rg-panel { min-width: 0; overflow: hidden; border: 1px solid var(--mv-line); border-radius: var(--mv-radius); background: var(--mv-card); }
 .rg-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 16px 18px; border-bottom: 1px solid var(--mv-line); }
-/* Which entries the columns are, and the pages of entries: at the end of the controls. */
-.rg-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-left: auto; }
-.rg-count { color: var(--mv-ink-3); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* Under the list of runs of a task: which entries are shown, and the pages. */
-.tr-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 14px; border-top: 1px solid var(--mv-line); color: var(--mv-ink-3); font-size: 12px; }
-.rg-passed-note { display: block; color: var(--mv-ink-3); font-size: 11px; font-weight: 400; }
+/* How many tasks and entries the matrix has: at the end of the controls. */
+.rg-count { margin-left: auto; color: var(--mv-ink-3); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The list of runs of a task: twelve entries tall at most, and never more than most of the window. More entries scroll inside it, under the headings. */
+.tr-list { max-height: min(60vh, 530px); overflow: auto; }
 .rg-scroll-hint { margin: 0; padding: 8px 18px; border-bottom: 1px solid var(--mv-line); color: var(--mv-ink-3); font-size: 12px; }
 .rg-status { margin: 0; padding: 18px; border: 1px solid var(--mv-line); border-radius: var(--mv-radius-sm); color: var(--mv-ink-3); }
 
@@ -65,7 +63,7 @@
 @media (max-width: 800px) {
   .rg { --rg-task-width: 240px; }
   .rg-controls { gap: 12px 20px; }
-  .rg-pages { margin-left: 0; }
+  .rg-count { margin-left: 0; }
 }
 
 @media (max-width: 480px) {

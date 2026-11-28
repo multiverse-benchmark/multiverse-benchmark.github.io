@@ -235,6 +235,37 @@
 }
 
 /* A chart with more models than fit keeps the width of each group and scrolls sideways. */
+/* The chart's frame. The plot scrolls sideways inside it, past the rate axis, which stays at the left edge. */
+.lbch-frame {
+  position: relative;
+}
+
+.lbch-axis {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  height: var(--lbch-plot-height);
+  background: var(--mv-card);
+  pointer-events: none;
+}
+
+/* The plot area of the chart, top to baseline: a rate sits at its share of the height. */
+.lbch-axis > div {
+  position: absolute;
+  right: 0;
+  left: 0;
+}
+
+.lbch-axis span {
+  position: absolute;
+  right: 8px;
+  color: var(--mv-ink-3);
+  font-size: 12px;
+  line-height: 1;
+  transform: translateY(50%);
+}
+
 .lbch-scroll {
   overflow-x: auto;
   overflow-y: hidden;
@@ -269,19 +300,6 @@
   outline: 2px solid var(--mv-focus);
   outline-offset: 2px;
   border-radius: 3px;
-}
-
-/* Which models the chart shows, and its pages. */
-.lbch-pages {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  /* The count follows the pager: at the end of the line the release switch of the window can cover it. */
-  justify-content: flex-start;
-  gap: 8px 16px;
-  margin-top: 10px;
-  color: var(--mv-ink-3);
-  font-size: 12px;
 }
 
 .lbch-empty {
@@ -570,10 +588,27 @@
  * hidden labels inside the table, so they scroll with it instead of widening
  * the page.
  */
+/*
+ * The table's frame: twelve rows of a wide table at most, and never more than
+ * most of the window. More rows scroll inside it, under the column headings.
+ */
 .lb-scroll {
   position: relative;
-  overflow-x: auto;
+  max-height: min(80vh, 782px);
+  overflow: auto;
   container-type: inline-size;
+}
+
+/* The column headings stay in view while the rows scroll under them. */
+.lb-table .lb-th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.lb-table .lb-th-rank,
+.lb-table .lb-th-model {
+  z-index: 3;
 }
 
 .lb-scroll:focus-visible {
@@ -1164,12 +1199,8 @@
   margin: 0;
 }
 
-.lb-pages {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
+.lb-count {
+  margin: 0;
   color: var(--mv-ink-3);
   font-size: 12px;
 }

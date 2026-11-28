@@ -6,9 +6,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowDown, Search, SlidersHorizontal, X } from "lucide-react";
-import { Pager } from "@/components/paper/Pager";
 import { AccessBadge, Segmented, type SegmentedOption } from "@/components/paper/shared";
-import { ENTRIES_PER_PAGE, clampPage, pageOfIndex, pageSlice } from "@/lib/pagination";
 import {
   BEST_HARNESS,
   formatPoints,
@@ -51,6 +49,7 @@ const tierFor = (width: number): Tier => (width >= 1000 ? "wide" : width >= 640 
 
 /** True when the table is wider than the region it scrolls in. */
 const overflows = (scroller: HTMLElement) => scroller.scrollWidth > scroller.clientWidth + 1;
+const overflowsDown = (scroller: HTMLElement) => scroller.scrollHeight > scroller.clientHeight + 1;
 
 interface LeaderboardTableProps {
   /** Every model of the current view in the order of the ranking, before the search. */
@@ -72,10 +71,9 @@ interface LeaderboardTableProps {
   onFiltersChange: (filters: LeaderboardFilters) => void;
   access: AccessFilter;
   onAccessChange: (access: AccessFilter) => void;
-  /** The page of the ranking to show, counted from 0. While the ranking is in the chart's order, the chart above shows the same page. */
-  page: number;
-  onPageChange: (page: number) => void;
-  /** A row to show: the table turns to its page, brings it into view, marks it for a moment and moves the focus to its name. A new `nonce` asks again. */
+  /** Names the view on show; when it changes, the rows start from the first one again. */
+  viewKey: string;
+  /** A row to show: the table brings it into view, marks it for a moment and moves the focus to its name. A new `nonce` asks again. */
   reveal?: { key: string; nonce: number } | null;
   onSelectModel?: (run: MultiverseModel) => void;
 }
@@ -104,14 +102,15 @@ export function LeaderboardTable({
   onFiltersChange,
   access,
   onAccessChange,
-  page: requestedPage,
-  onPageChange,
+  viewKey,
   reveal,
   onSelectModel,
 }: LeaderboardTableProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [tier, setTier] = useState<Tier>("wide");
   const [scrollable, setScrollable] = useState(false);
+  // Whether the rows are taller than the table's frame, and so scroll inside it.
+  const [tall, setTall] = useState(false);
   // The row whose run details are open. One at a time, so the table stays short.
   const [openDetails, setOpenDetails] = useState<string | null>(null);
   const captionId = useId();
@@ -131,35 +130,22 @@ export function LeaderboardTable({
 
   const selected = columns.find((column) => column.key === selectedKey) ?? columns[0];
   const entries = ranked.filter(({ row }) => matchesSearch(row.best, search));
-  const page = clampPage(requestedPage, entries.length);
-  const goToPage = onPageChange;
-  const firstIndex = page * ENTRIES_PER_PAGE;
-  const pageRows = pageSlice(entries, page);
 
-  // A row asked for from outside (a name under the chart's bars): first the table turns to
-  // its page, then, once that page is drawn, the row comes into view with the focus on its name.
-  const [awaited, setAwaited] = useState<string | null>(null);
+  // A row asked for from outside (a name under the chart's bars) comes into view, inside the
+  // table's frame and in the window, with the focus on its name.
   const [marked, setMarked] = useState<string | null>(null);
   const revealNonce = reveal?.nonce;
   useEffect(() => {
     if (!reveal) return;
-    const at = entries.findIndex(({ row }) => row.key === reveal.key);
-    if (at < 0) return;
-    onPageChange(pageOfIndex(at));
-    setAwaited(reveal.key);
-    // Only a new request runs this: the rows and the view are read as they are at that moment.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [revealNonce]);
-  useEffect(() => {
-    if (!awaited) return;
-    const row = [...(root.current?.querySelectorAll<HTMLElement>("[data-lb-row]") ?? [])].find((node) => node.dataset.lbRow === awaited);
+    const row = [...(root.current?.querySelectorAll<HTMLElement>("[data-lb-row]") ?? [])].find((node) => node.dataset.lbRow === reveal.key);
     if (!row) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     row.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
     row.querySelector<HTMLElement>("[data-lb-name]")?.focus({ preventScroll: true });
-    setMarked(awaited);
-    setAwaited(null);
-  }, [awaited, page]);
+    setMarked(reveal.key);
+    // Only a new request runs this: the rows are read as they are at that moment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [revealNonce]);
   useEffect(() => {
     if (!marked) return;
     const timer = window.setTimeout(() => setMarked(null), 2400);
@@ -202,6 +188,7 @@ export function LeaderboardTable({
     const measure = () => {
       setTier(tierFor(element.getBoundingClientRect().width));
       if (region.current) setScrollable(overflows(region.current));
+      if (region.current) setTall(overflowsDown(region.current));
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
@@ -214,6 +201,16 @@ export function LeaderboardTable({
   useLayoutEffect(() => {
     if (region.current) setScrollable(overflows(region.current));
   }, [columns.length, axis, tier]);
+
+  /* The rows change with the filters and with open run details: check again whether they scroll inside the frame. */
+  useLayoutEffect(() => {
+    if (region.current) setTall(overflowsDown(region.current));
+  }, [entries.length, openDetails, columns.length, axis, tier]);
+
+  /* Another view starts from its first row. */
+  useLayoutEffect(() => {
+    if (region.current) region.current.scrollTop = 0;
+  }, [viewKey]);
 
   /* Where the table scrolls sideways, keep the selected column in view. */
   useLayoutEffect(() => {
@@ -658,12 +655,12 @@ export function LeaderboardTable({
                 </tr>
               </thead>
               <tbody>
-                {pageRows.length === 0 ? (
+                {entries.length === 0 ? (
                   <tr className="lb-none">
                     <td colSpan={columnCount}>No models match these filters.</td>
                   </tr>
                 ) : (
-                  pageRows.flatMap((entry) =>
+                  entries.flatMap((entry) =>
                     entry.row.key === markerKey ? [markerRow, ...renderRow(entry)] : renderRow(entry),
                   )
                 )}
@@ -673,18 +670,14 @@ export function LeaderboardTable({
         </div>
 
         <div className="lb-footer">
-          {/* The pages come first, right under the rows they turn; the key follows. The pager is at the start of
-              the line, clear of the release switch that floats at the corner of the window. */}
-          <div className="lb-pages">
-            <Pager page={page} items={entries.length} onChange={goToPage} label="Pages of the leaderboard" />
-            <span data-lb-count>
-              {entries.length === 0
-                ? `No matching models (${totalModels} in total)`
-                : `Showing ${firstIndex + 1}–${firstIndex + pageRows.length} of ${entries.length} models${
-                    entries.length < totalModels ? ` (${totalModels} in total)` : ""
-                  }`}
-            </span>
-          </div>
+          <p className="lb-count" data-lb-count>
+            {entries.length === 0
+              ? `No matching models (${totalModels} in total)`
+              : entries.length < totalModels
+                ? `${entries.length} of ${totalModels} models`
+                : `${totalModels} models`}
+            {tall && <span data-lb-scroll-down>. Scroll the table to see all of them.</span>}
+          </p>
           <dl className="lb-key" data-lb-key>
             {keyItems.map((item) => (
               <div key={item.label}>
