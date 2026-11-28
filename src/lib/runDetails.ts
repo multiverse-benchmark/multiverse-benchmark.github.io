@@ -74,7 +74,7 @@ function temperatureText(settings: ModelSettings): string {
 function reasoningText(settings: ModelSettings): string {
   if (settings.supports_thinking === false) return 'off';
   const parts = [
-    settings.thinking_level ? `${settings.thinking_level.toLowerCase()} effort` : '',
+    settings.thinking_level ? settings.thinking_level.toLowerCase() : '',
     settings.thinking_budget_tokens != null ? `budget of ${tokens(settings.thinking_budget_tokens)}` : '',
     settings.thinking_contract === 'adaptive' ? 'adaptive' : '',
   ].filter(Boolean);
@@ -130,7 +130,7 @@ export function runDetailLines(details: RunDetails): RunDetailLine[] {
     { key: 'context', label: 'Context window', values: spread(details, windowText) },
     { key: 'output', label: 'Output limit', values: spread(details, outputText) },
     { key: 'temperature', label: 'Temperature', values: spread(details, temperatureText) },
-    { key: 'reasoning', label: 'Reasoning', values: spread(details, reasoningText) },
+    { key: 'reasoning', label: 'Reasoning effort', values: spread(details, reasoningText) },
   ];
   // Shown where a run recorded them: the precision of the model, and for a self-hosted model its files and parsers.
   if (anyRecorded(details, settings => settings.quantization || settings.dtype || settings.openrouter_quantization_pin?.length)) {
