@@ -256,6 +256,33 @@
   font-size: 12px;
 }
 
+/* A model's name under its bars leads to its row of the table. */
+.lbch-tick[role='button'] {
+  cursor: pointer;
+}
+
+.lbch-tick[role='button']:hover text {
+  text-decoration: underline;
+}
+
+.lbch-tick[role='button']:focus-visible {
+  outline: 2px solid var(--mv-focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* Which models the chart shows, and its pages. */
+.lbch-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 10px;
+  color: var(--mv-ink-3);
+  font-size: 12px;
+}
+
 .lbch-empty {
   margin: 0;
   padding: 64px 0;
@@ -916,6 +943,31 @@
   opacity: 0.62;
 }
 
+/* A row asked for from the chart is marked for a moment; nothing moves. */
+@keyframes lb-marked {
+  from { background-color: var(--mv-accent-light); }
+  to { background-color: transparent; }
+}
+
+.lb-row[data-lb-marked] > td,
+.lb-row[data-lb-marked] > th {
+  animation: lb-marked 2.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-row[data-lb-marked] > td,
+  .lb-row[data-lb-marked] > th {
+    animation: none;
+    background-color: var(--mv-accent-light);
+  }
+}
+
+[data-lb-name]:focus-visible {
+  outline: 3px solid var(--mv-focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
 /* The reasoning effort of the run, after the name: muted, in one piece, and not part of the link. */
 .lb-model-effort {
   color: var(--mv-ink-3);
@@ -1119,12 +1171,6 @@
   gap: 8px 16px;
   color: var(--mv-ink-3);
   font-size: 12px;
-}
-
-.lb-pager {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
 }
 
 /* ---- narrower tiers --------------------------------------------------- */

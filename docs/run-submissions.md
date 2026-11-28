@@ -57,6 +57,20 @@ The TypeScript reader normalizes these entries to `RunModel`, whose `id` is the
 submission key and whose `modelId` and `harness` preserve the source identities.
 `RunIndex.cell(taskId, entryId)` returns `undefined` when a result is unavailable;
 `scoredCount(taskId)` and `passedCount(taskId)` count submitted results only.
+`RunIndex.models` lists the entries in the leaderboard's order, whatever the
+order of the file's columns: by the number of tasks passed, most first, and
+among equals in the order of the file.
+
+## Pages of entries
+
+Every view that lists the entries shows them a page at a time, with the same
+number on a page: the leaderboard's table and its bar chart, the columns of
+the result explorer, and the list of runs in the "Trajectories" tab of a task.
+The number is `ENTRIES_PER_PAGE` in `src/lib/pagination.ts`, the one place to
+change it. The pager is `src/components/paper/Pager.tsx`. No entry is dropped:
+each is on exactly one page of each view, the CSV under the leaderboard holds
+all of them, and a link to a run opens the page of the list that holds its
+entry.
 
 This describes what the viewer reads. Two scripts write it.
 
@@ -94,3 +108,22 @@ submitted run has the fields of a baseline's run. The differences are its
 
 The index of a site with submitted entries also names them under
 `submissions`, with the sha256 of each archive.
+
+## Looking at the site with many entries
+
+`scripts/tests/make_trial_entries.py` writes made-up entries that pass every
+check of a submission, each with a small archive, into a folder outside this
+repository. For a local preview, copy them into `submissions/v1.1.0/`, build
+the site, run `scripts/export_submission_runs.py` on the built site, and
+remove them again. They are never committed.
+
+```sh
+PYTHONPATH=scripts:scripts/tests python3 scripts/tests/make_trial_entries.py --out /tmp/trial-entries --entries 45
+cp /tmp/trial-entries/trial_model_* submissions/v1.1.0/
+MV_LINK_PUBLIC=1 npx vite build --outDir /tmp/trial-site --emptyOutDir && cp -al public/. /tmp/trial-site/
+PYTHONPATH=scripts python3 scripts/export_submission_runs.py --site /tmp/trial-site --keep-going
+rm submissions/v1.1.0/trial_model_* && npm run build:board
+```
+
+`tests/pagination.browser.mjs` checks the pages of every view against the site
+it is pointed at, with as many entries as that site has.

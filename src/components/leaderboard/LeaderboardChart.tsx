@@ -4,7 +4,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   Bar,
   BarChart,
@@ -18,10 +18,12 @@ import {
   YAxis,
   type LabelProps,
 } from "recharts";
+import { Pager } from "@/components/paper/Pager";
+import { clampPage, pageRange, pageSlice } from "@/lib/pagination";
+import { effortLabel } from "@/lib/runDetails";
 import { HARNESS_COLORS, SETTING_COLORS } from "@/lib/taskSettingStyle";
 import {
   BEST_HARNESS,
-  CHART_MODELS_SHOWN,
   formatPoints,
   printedRate,
   scoreFor,
@@ -59,16 +61,43 @@ function nameLines(name: string): string[] {
   return clipped;
 }
 
+/** What the chart knows of a model besides its bars: its row of the table, and the reasoning effort of its run. */
+interface TickModel { key: string; effort: string | null }
+
 interface TickProps {
   x?: number;
   y?: number;
   payload?: { value: string };
+  /** By model name, as the axis has it. */
+  models?: Map<string, TickModel>;
+  /** Shows a model's row in the table. */
+  onSelect?: (rowKey: string) => void;
 }
 
-function ModelTick({ x = 0, y = 0, payload }: TickProps) {
-  const lines = nameLines(payload?.value ?? "");
+/**
+ * The name of a model under its bars, with the reasoning effort of its run on
+ * a line of its own, as the table shows it after the name. The name is a
+ * control: it takes the reader to the model's row in the table.
+ */
+function ModelTick({ x = 0, y = 0, payload, models, onSelect }: TickProps) {
+  const name = payload?.value ?? "";
+  const lines = nameLines(name);
+  const model = models?.get(name);
+  const select = model && onSelect ? () => onSelect(model.key) : undefined;
+  const onKeyDown = (event: KeyboardEvent<SVGGElement>) => {
+    if (!select || (event.key !== "Enter" && event.key !== " ")) return;
+    event.preventDefault();
+    select();
+  };
   return (
-    <g className="lbch-tick" data-model={payload?.value} transform={`translate(${x},${y})`}>
+    <g
+      className="lbch-tick"
+      data-model={name}
+      data-chart-model={model?.key}
+      transform={`translate(${x},${y})`}
+      {...(select ? { role: "button", tabIndex: 0, "aria-label": `Show ${name} in the table`, onClick: select, onKeyDown } : {})}
+    >
+      {select && <title>Show {name} in the table</title>}
       {/* 11px: the longest line of a name (14 characters) then fits the narrowest group of bars. */}
       <text textAnchor="middle" fill="var(--mv-ink-2)" fontSize={11}>
         {lines.map((line, i) => (
@@ -76,6 +105,11 @@ function ModelTick({ x = 0, y = 0, payload }: TickProps) {
             {line}
           </tspan>
         ))}
+        {model?.effort && (
+          <tspan className="lbch-tick-effort" data-chart-effort={model.effort} x={0} dy={13} fill="var(--mv-ink-3)">
+            ({model.effort})
+          </tspan>
+        )}
       </text>
     </g>
   );
@@ -97,6 +131,10 @@ interface LeaderboardChartProps {
   /** One sentence on what the bars are, for the selected harness or task setting. */
   subtitle: string;
   harnesses: HarnessOption[];
+  /** Changes when the list of models does (result set, model group, search), which sends the chart back to its first page. */
+  resetKey: string;
+  /** Shows a model's row in the table; the names under the bars call it. */
+  onSelectModel?: (rowKey: string) => void;
 }
 
 type Datum = Record<string, string | number | [number, number] | undefined>;
@@ -126,14 +164,19 @@ const colorOf = (axis: ColumnAxis, key: string): string =>
 
 /**
  * The table's numbers as grouped bars: one group per model, one bar per column
- * (task setting or harness). The models keep one order whatever is selected.
+ * (task setting or harness). The models keep one order whatever is selected,
+ * and are shown a page at a time, with as many on a page as the table has.
  */
-export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, subtitle, harnesses }: LeaderboardChartProps) {
+export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, subtitle, harnesses, resetKey, onSelectModel }: LeaderboardChartProps) {
   const series = columns.filter((column) => !column.summary || (axis === "settings" && column.setting === "all"));
   const harnessLabel = (id: string) => harnesses.find((h) => h.id === id)?.label ?? id;
   // A model with no result in any of the columns has no bars and takes no place.
   const charted = rows.filter((row) => series.some((column) => scoreFor(row, column.harness, column.setting)));
-  const shown = charted.slice(0, CHART_MODELS_SHOWN);
+  // The page belongs to the list it was chosen in: any other list starts at its first page.
+  const [pageState, setPageState] = useState({ page: 0, resetKey });
+  if (pageState.resetKey !== resetKey) setPageState({ page: 0, resetKey });
+  const page = clampPage(pageState.resetKey === resetKey ? pageState.page : 0, charted.length);
+  const shown = pageSlice(charted, page);
   // One series selected: it is drawn in full with its values, and the rest recede.
   const single = series.some((column) => column.key === selectedKey);
 
@@ -150,6 +193,13 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
     observer.observe(element);
     return () => observer.disconnect();
   }, [shown.length, series.length]);
+
+  // Under each group of bars: the model's name and the reasoning effort of the run the bars show.
+  const tickModels = new Map<string, TickModel>(shown.map((row) => {
+    const run = series.map((column) => scoreFor(row, column.harness, column.setting)?.run).find(Boolean) ?? row.best;
+    return [row.best.name, { key: row.key, effort: effortLabel(run.runDetails) }];
+  }));
+  const showsEffort = [...tickModels.values()].some((model) => model.effort);
 
   const data: Datum[] = shown.map((row) => {
     const datum: Datum = { name: row.best.name };
@@ -183,7 +233,6 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
           <h3 className="lbch-title">{title}</h3>
           <p className="lbch-subtitle">
             {subtitle}
-            {charted.length > shown.length && ` The first ${shown.length} of ${charted.length} models are shown.`}
           </p>
           {hasIntervals && <p className="lbch-uncertainty" data-chart-uncertainty>
             Error bars: 95% task-bootstrap confidence intervals (10,000 resamples within task setting).
@@ -217,11 +266,12 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
                 <CartesianGrid vertical={false} stroke="var(--mv-line)" />
                 <XAxis
                   dataKey="name"
-                  tick={<ModelTick />}
+                  tick={<ModelTick models={tickModels} onSelect={onSelectModel} />}
                   tickLine={false}
                   stroke="var(--mv-line-strong)"
                   interval={0}
-                  height={48}
+                  // Two lines of a name, and a third for the reasoning effort where the runs have one.
+                  height={showsEffort ? 61 : 48}
                 />
                 <YAxis
                   domain={[0, 100]}
@@ -307,6 +357,12 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
         <p className="lbch-scroll-hint" data-chart-scroll-hint>
           Scroll sideways to see all models.
         </p>
+      )}
+      {charted.length > shown.length && (
+        <div className="lbch-pages">
+          <Pager page={page} items={charted.length} onChange={(next) => setPageState({ page: next, resetKey })} label="Pages of the chart" />
+          <span data-chart-count>Models {pageRange(page, charted.length)}</span>
+        </div>
       )}
     </div>
   );

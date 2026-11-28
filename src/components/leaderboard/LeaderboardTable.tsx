@@ -4,12 +4,13 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowDown, Search, SlidersHorizontal, X } from "lucide-react";
+import { Pager } from "@/components/paper/Pager";
 import { AccessBadge, Segmented, type SegmentedOption } from "@/components/paper/shared";
+import { ENTRIES_PER_PAGE, clampPage, pageOfIndex, pageSlice } from "@/lib/pagination";
 import {
   BEST_HARNESS,
-  MAX_MODELS_SHOWN,
   formatPoints,
   printedRate,
   scoreFor,
@@ -73,6 +74,8 @@ interface LeaderboardTableProps {
   onAccessChange: (access: AccessFilter) => void;
   /** Changes whenever the view does, which sends the table back to page one. */
   resetKey: string;
+  /** A row to show: the table turns to its page, brings it into view, marks it for a moment and moves the focus to its name. A new `nonce` asks again. */
+  reveal?: { key: string; nonce: number } | null;
   onSelectModel?: (run: MultiverseModel) => void;
 }
 
@@ -101,6 +104,7 @@ export function LeaderboardTable({
   access,
   onAccessChange,
   resetKey,
+  reveal,
   onSelectModel,
 }: LeaderboardTableProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -113,9 +117,10 @@ export function LeaderboardTable({
   const root = useRef<HTMLDivElement>(null);
   const region = useRef<HTMLDivElement>(null);
 
-  // The page is remembered together with the view it was chosen under, so a
-  // change of view falls back to page one without an effect.
+  // The page belongs to the view it was chosen under: any change of view starts at page one
+  // again, also a change back to an earlier view.
   const [pageState, setPageState] = useState({ page: 0, resetKey });
+  if (pageState.resetKey !== resetKey) setPageState({ page: 0, resetKey });
   const requestedPage = pageState.resetKey === resetKey ? pageState.page : 0;
   const goToPage = (page: number) => setPageState({ page, resetKey });
 
@@ -130,10 +135,39 @@ export function LeaderboardTable({
 
   const selected = columns.find((column) => column.key === selectedKey) ?? columns[0];
   const entries = ranked.filter(({ row }) => matchesSearch(row.best, search));
-  const pageCount = Math.max(1, Math.ceil(entries.length / MAX_MODELS_SHOWN));
-  const page = Math.min(requestedPage, pageCount - 1);
-  const firstIndex = page * MAX_MODELS_SHOWN;
-  const pageRows = entries.slice(firstIndex, firstIndex + MAX_MODELS_SHOWN);
+  const page = clampPage(requestedPage, entries.length);
+  const firstIndex = page * ENTRIES_PER_PAGE;
+  const pageRows = pageSlice(entries, page);
+
+  // A row asked for from outside (a name under the chart's bars): first the table turns to
+  // its page, then, once that page is drawn, the row comes into view with the focus on its name.
+  const [awaited, setAwaited] = useState<string | null>(null);
+  const [marked, setMarked] = useState<string | null>(null);
+  const revealNonce = reveal?.nonce;
+  useEffect(() => {
+    if (!reveal) return;
+    const at = entries.findIndex(({ row }) => row.key === reveal.key);
+    if (at < 0) return;
+    setPageState({ page: pageOfIndex(at), resetKey });
+    setAwaited(reveal.key);
+    // Only a new request runs this: the rows and the view are read as they are at that moment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [revealNonce]);
+  useEffect(() => {
+    if (!awaited) return;
+    const row = [...(root.current?.querySelectorAll<HTMLElement>("[data-lb-row]") ?? [])].find((node) => node.dataset.lbRow === awaited);
+    if (!row) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+    row.querySelector<HTMLElement>("[data-lb-name]")?.focus({ preventScroll: true });
+    setMarked(awaited);
+    setAwaited(null);
+  }, [awaited, page]);
+  useEffect(() => {
+    if (!marked) return;
+    const timer = window.setTimeout(() => setMarked(null), 2400);
+    return () => window.clearTimeout(timer);
+  }, [marked]);
 
   /** Highest rate in every column among the ranked models: the paper prints the best value of a column in bold. */
   const columnBest: Record<string, number> = {};
@@ -260,6 +294,7 @@ export function LeaderboardTable({
         data-lb-row={row.key}
         data-access={model.isOpenWeights ? "open" : "closed"}
         data-rank={rank ?? undefined}
+        data-lb-marked={marked === row.key || undefined}
         onClick={open}
       >
         <td className="lb-rank">{rank ?? "–"}</td>
@@ -287,6 +322,7 @@ export function LeaderboardTable({
                   <button
                     type="button"
                     className="lb-model-open"
+                    data-lb-name
                     title={`Open the results of ${model.name}`}
                     onClick={(event) => {
                       event.stopPropagation();
@@ -299,6 +335,7 @@ export function LeaderboardTable({
                   // The name leads to the page of the model: its developer's page or announcement, or its model card.
                   <a
                     className="lb-model-link"
+                    data-lb-name
                     href={model.modelUrl}
                     target="_blank"
                     rel="noreferrer"
@@ -309,7 +346,10 @@ export function LeaderboardTable({
                     {model.name}
                   </a>
                 ) : (
-                  model.name
+                  // Not a control, and still where the focus lands when the row is asked for from the chart.
+                  <span data-lb-name tabIndex={-1}>
+                    {model.name}
+                  </span>
                 )}
                 {effort && (
                   <span className="lb-model-effort" data-lb-effort={effort} title={effort === "no reasoning" ? "Reasoning: off" : `Reasoning effort: ${effort}`}>
@@ -636,6 +676,18 @@ export function LeaderboardTable({
         </div>
 
         <div className="lb-footer">
+          {/* The pages come first, right under the rows they turn; the key follows. The pager is at the start of
+              the line, clear of the release switch that floats at the corner of the window. */}
+          <div className="lb-pages">
+            <Pager page={page} items={entries.length} onChange={goToPage} label="Pages of the leaderboard" />
+            <span data-lb-count>
+              {entries.length === 0
+                ? `No matching models (${totalModels} in total)`
+                : `Showing ${firstIndex + 1}–${firstIndex + pageRows.length} of ${entries.length} models${
+                    entries.length < totalModels ? ` (${totalModels} in total)` : ""
+                  }`}
+            </span>
+          </div>
           <dl className="lb-key" data-lb-key>
             {keyItems.map((item) => (
               <div key={item.label}>
@@ -644,33 +696,6 @@ export function LeaderboardTable({
               </div>
             ))}
           </dl>
-          <div className="lb-pages">
-            <span data-lb-count>
-              {entries.length === 0
-                ? `No matching models (${totalModels} in total)`
-                : `Showing ${firstIndex + 1}–${firstIndex + pageRows.length} of ${entries.length} models${
-                    entries.length < totalModels ? ` (${totalModels} in total)` : ""
-                  }`}
-            </span>
-            {pageCount > 1 && (
-              <span className="lb-pager">
-                <span>
-                  Page {page + 1} of {pageCount}
-                </span>
-                <button type="button" className="lb-tool" disabled={page === 0} onClick={() => goToPage(page - 1)}>
-                  Previous
-                </button>
-                <button
-                  type="button"
-                  className="lb-tool"
-                  disabled={page >= pageCount - 1}
-                  onClick={() => goToPage(page + 1)}
-                >
-                  Next
-                </button>
-              </span>
-            )}
-          </div>
         </div>
       </div>
     </div>

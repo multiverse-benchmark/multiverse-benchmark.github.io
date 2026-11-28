@@ -1,14 +1,16 @@
 // The runs behind the v1.1.0 validation leaderboard, as the task explorer
 // shows them: the "Trajectories" tab of a task, beside its "Gold trajectory".
 //
-// Every value is checked against the files the page ships: the run index and
-// the run files.
+// Every value is checked against what the site serves: the run index and the
+// run files, of the baselines and of every submitted entry it was built with.
+// The entries are listed a page at a time, so a check of every entry walks the
+// pages (tests/lib/pages.mjs).
 //
 //   BASE_URL=http://127.0.0.1:4173/ node tests/runs.browser.mjs
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { gunzipSync } from 'node:zlib';
+import { PAGE_SIZE, eachPage, goToPage, pageCountOf, pageSlice, readRunIndex, servedRunFile, servedRunIndex, validationBoard } from './lib/pages.mjs';
 
 const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:4173/');
 const output = process.env.QA_OUTPUT_DIR || 'artifacts/tests';
@@ -19,12 +21,24 @@ await mkdir(output, { recursive: true });
 const check = name => console.log(`PASS ${name}`);
 
 const root = path.resolve(import.meta.dirname, '..');
-const index = JSON.parse(await readFile(path.join(root, 'public/data/v1.1.0/runs/index.json'), 'utf8'));
 const tasks = JSON.parse(await readFile(path.join(root, 'public/data/v1.1.0/tasks.json'), 'utf8'));
-const leaderboard = JSON.parse(await readFile(path.join(root, 'src/data/leaderboard.v1.1.0.json'), 'utf8')).sets.validation;
-const runFile = async (model, task) => JSON.parse(gunzipSync(await readFile(path.join(root, `public/data/v1.1.0/runs/${model}/${task}.json.gz`))).toString('utf8'));
-const modelName = Object.fromEntries(leaderboard.models.map(model => [model.id, model.name]));
-const cellOf = (task, model) => index.cells[task][index.models.indexOf(model)];
+const leaderboard = await validationBoard();
+const boardNames = Object.fromEntries(leaderboard.models.map(model => [model.id, model.name]));
+// The run index of the served site. `index` is the file; `entries` are its entries as the views
+// list them, in the leaderboard's order; `ids` their ids.
+const runs = await servedRunIndex(base, boardNames);
+const index = runs.file;
+const entries = runs.ordered;
+const ids = entries.map(entry => entry.id);
+const modelName = Object.fromEntries(entries.map(entry => [entry.id, entry.name]));
+const harnessOf = Object.fromEntries(entries.map(entry => [entry.id, entry.harness]));
+const cellOf = runs.cellOf;
+const runFile = (entry, task) => servedRunFile(base, entry, task);
+/** The entries that have a run of a task, as its "Trajectories" tab lists them. */
+const listedFor = task => ids.filter(id => cellOf(task, id));
+/** The pager of the runs of a task, and of the result explorer's columns. */
+const runsPager = dialog => dialog.locator('[data-run-pages] [data-pager-nav]');
+const pageOf = (list, id) => Math.floor(list.indexOf(id) / PAGE_SIZE) + 1;
 const verdictsOf = run => run.verifiers.map(verifier => (!verifier.applicable ? 'na' : verifier.passed ? 'pass' : 'fail'));
 const VERDICT = { p: 'pass', f: 'fail', n: 'na' };
 
@@ -49,7 +63,8 @@ const runInView = dialog => dialog.locator('[data-run]').evaluate(node => {
 {
   const { page, errors } = await openPage(1440);
   // A task that some models passed and some failed, with instructions.
-  const task = Object.keys(index.cells).find(id => { const codes = index.cells[id]; return codes.some(code => code[0] === 'P') && codes.some(code => code[0] === 'F') && codes[0][4] !== 'n'; });
+  const task = Object.keys(index.cells).find(id => { const codes = index.cells[id]; return codes.some(code => code?.[0] === 'P') && codes.some(code => code?.[0] === 'F') && codes[0][4] !== 'n'; });
+  const listed = listedFor(task);
   await page.goto(new URL(`deep-dive.html#task=${task}`, base).href, { waitUntil: 'load' });
   const dialog = page.locator('[role="dialog"]');
   await dialog.getByRole('tab', { name: 'Overview' }).waitFor();
@@ -67,21 +82,28 @@ const runInView = dialog => dialog.locator('[data-run]').evaluate(node => {
   await dialog.getByRole('tab', { name: 'Trajectories', exact: true }).click();
   await dialog.locator('[data-run]').waitFor();
   assert.equal(new URL(page.url()).hash, `#task=${task}&section=trajectories`);
-  assert.deepEqual(await dialog.locator('[data-run-row]').evaluateAll(rows => rows.map(row => row.dataset.runRow)), index.models, 'one row per model, in the order of the leaderboard');
-  const shown = await dialog.locator('[data-run-row]').evaluateAll(rows => rows.map(row => [...row.querySelectorAll('[role="img"]')].map(mark => mark.getAttribute('aria-label'))));
-  index.models.forEach((model, row) => {
-    const code = cellOf(task, model);
-    ['assertion', 'dbdiff', 'response', 'instruction'].forEach((_, column) => {
-      const want = VERDICT[code[column + 1]];
-      assert(shown[row][column].endsWith(want === 'na' ? 'not applicable' : want === 'pass' ? 'passed' : 'failed'), `${model}: verdict ${column} of the table`);
+  const seen = await eachPage(runsPager(dialog), async at => {
+    const rowIds = await dialog.locator('[data-run-row]').evaluateAll(rows => rows.map(row => row.dataset.runRow));
+    assert.deepEqual(rowIds, pageSlice(listed, at), `page ${at + 1}: its entries, in the order of the leaderboard`);
+    const shown = await dialog.locator('[data-run-row]').evaluateAll(rows => rows.map(row => [...row.querySelectorAll('[role="img"]')].map(mark => mark.getAttribute('aria-label'))));
+    rowIds.forEach((model, row) => {
+      const code = cellOf(task, model);
+      ['assertion', 'dbdiff', 'response', 'instruction'].forEach((_, column) => {
+        const want = VERDICT[code[column + 1]];
+        assert(shown[row][column].endsWith(want === 'na' ? 'not applicable' : want === 'pass' ? 'passed' : 'failed'), `${model}: verdict ${column} of the table`);
+      });
     });
+    assert.deepEqual(await dialog.locator('[data-run-row] [data-run-harness]').evaluateAll(badges => badges.map(badge => badge.dataset.runHarness)), rowIds.map(id => harnessOf[id]), 'every row identifies its harness');
+    return rowIds;
   });
-  assert.deepEqual(await dialog.locator('[data-run-row] [data-run-harness]').evaluateAll(badges => badges.map(badge => badge.dataset.runHarness)), index.models.map(() => index.harness), 'every model row identifies its harness');
-  check('Trajectories tab: every model with its outcome and verdicts, as in the run index');
+  assert.deepEqual(seen, listed, 'every entry with a run of the task is on one page, and on one only');
+  assert.equal(await runsPager(dialog).count(), listed.length > PAGE_SIZE ? 1 : 0, 'the list has pages when its entries do not fit on one');
+  check(`Trajectories tab: ${listed.length} entries on ${pageCountOf(listed.length)} page(s), each with its outcome and verdicts, as in the run index`);
 
   // Selecting a model, anywhere on its row, shows that model's trajectory and brings it into view.
-  for (const model of [index.models.find(id => cellOf(task, id)[0] === 'F'), index.models.find(id => cellOf(task, id)[0] === 'P'), index.models.at(-1)]) {
+  for (const model of [listed.find(id => cellOf(task, id)[0] === 'F'), listed.find(id => cellOf(task, id)[0] === 'P'), listed.at(-1)]) {
     const run = await runFile(model, task);
+    await goToPage(runsPager(dialog), pageOf(listed, model));
     await dialog.locator(`[data-run-row="${model}"] td`).nth(1).click();
     await dialog.locator(`[data-run="${model}/${task}"]`).waitFor();
     await page.waitForTimeout(400);
@@ -100,7 +122,7 @@ const runInView = dialog => dialog.locator('[data-run]').evaluate(node => {
   await page.screenshot({ path: path.join(output, 'trajectories-run-1440.png') });
 
   // The rationale and the votes of a judge open on request.
-  const model = index.models.at(-1);
+  const model = listed.at(-1);
   const run = await runFile(model, task);
   const judge = run.verifiers.find(verifier => verifier.votes);
   const detail = dialog.locator(`[data-run-verifier-detail="${judge.id}"]`);
@@ -110,7 +132,8 @@ const runInView = dialog => dialog.locator('[data-run]').evaluate(node => {
   check('a verifier opens to its rationale and all votes');
 
   // The selection is by the keyboard as well.
-  const other = index.models[1];
+  const other = listed[1];
+  await goToPage(runsPager(dialog), 1);
   await dialog.locator(`[data-run-row="${other}"] button`).focus();
   await page.keyboard.press('Enter');
   await dialog.locator(`[data-run="${other}/${task}"]`).waitFor();
@@ -118,10 +141,10 @@ const runInView = dialog => dialog.locator('[data-run]').evaluate(node => {
 
   await dialog.getByRole('tab', { name: 'Overview' }).click();
   await dialog.locator('[data-run-row]').first().waitFor({ state: 'detached' });
-  await dialog.locator(`[data-run-row="${index.models[2]}"]`).waitFor({ state: 'detached' });
+  await dialog.locator(`[data-run-row="${listed[2]}"]`).waitFor({ state: 'detached' });
   await dialog.getByRole('tab', { name: 'Trajectories', exact: true }).click();
-  await dialog.locator(`[data-run-row="${index.models[2]}"] td`).nth(1).click();
-  await dialog.locator(`[data-run="${index.models[2]}/${task}"]`).waitFor();
+  await dialog.locator(`[data-run-row="${listed[2]}"] td`).nth(1).click();
+  await dialog.locator(`[data-run="${listed[2]}/${task}"]`).waitFor();
   check('the tab works again after leaving it');
   assert.deepEqual(errors, [], 'no page errors');
   await page.close();
@@ -132,14 +155,19 @@ const runInView = dialog => dialog.locator('[data-run]').evaluate(node => {
   const { page, errors } = await openPage(1440);
   // A run that ended early, a run whose assertion failed, and the first task of the index.
   const early = Object.entries(index.terminations)[0];
-  const failedAssertion = (() => { for (const [task, codes] of Object.entries(index.cells)) { const at = codes.findIndex(code => code[1] === 'f'); if (at >= 0) return [task, index.models[at]]; } })();
-  for (const [task, model, what] of [[early[0], Object.keys(early[1])[0], 'ended early'], [...failedAssertion, 'failed assertion'], [Object.keys(index.cells)[0], index.models[0], 'first task']]) {
+  const failedAssertion = (() => { for (const [task, codes] of Object.entries(index.cells)) { const at = codes.findIndex(code => code?.[1] === 'f'); if (at >= 0) return [task, runs.entries[at].id]; } })();
+  // The last entry of a task's list is on its last page: the address has to open that page.
+  const firstTask = Object.keys(index.cells)[0];
+  for (const [task, model, what] of [[early[0], Object.keys(early[1])[0], 'ended early'], [...failedAssertion, 'failed assertion'], [firstTask, ids[0], 'first task'], [firstTask, listedFor(firstTask).at(-1), 'last entry of the list']]) {
     const run = await runFile(model, task);
     await page.goto(new URL(`deep-dive.html#task=${task}&section=trajectories&model=${model}`, base).href, { waitUntil: 'load' });
     await page.reload({ waitUntil: 'load' });
     const dialog = page.locator('[role="dialog"]');
     await dialog.locator(`[data-run="${model}/${task}"]`).waitFor();
     assert.equal(await dialog.getByRole('tab', { name: 'Trajectories', exact: true }).getAttribute('data-state'), 'active', `${what}: the task opens on its trajectories`);
+    // The list opens on the page that holds the entry of the address.
+    assert.equal(await dialog.locator(`[data-run-row="${model}"]`).getAttribute('data-selected'), 'true', `${what}: the row of the entry is on the page shown, selected`);
+    if (listedFor(task).length > PAGE_SIZE) assert.equal(await runsPager(dialog).getAttribute('data-page'), String(pageOf(listedFor(task), model)), `${what}: the page that holds the entry`);
     assert.deepEqual(await dialog.locator('[data-run-verifier]').evaluateAll(cards => cards.map(card => card.dataset.verdict)), verdictsOf(run), `${what}: verdicts`);
     assert.equal(await dialog.locator('[data-run-termination]').count(), run.termination === 'completed' ? 0 : 1, `${what}: how the run ended`);
     const assertion = run.verifiers[0];
@@ -183,23 +211,40 @@ const runInView = dialog => dialog.locator('[data-run]').evaluate(node => {
   assert.equal(await grid.locator('[aria-expanded]').count(), 0, 'the result explorer has no toggle');
   await grid.scrollIntoViewIfNeeded();
   assert.equal(await grid.locator('tbody tr').count(), tasks.length, 'one row per validation task');
-  assert.equal(await grid.locator('tbody a.rg-cell').count(), tasks.length * index.models.length, 'one cell per task and model');
-  assert.deepEqual(await grid.locator('thead .rg-model-name').allInnerTexts(), index.models.map(id => modelName[id]), 'model columns in the order of the leaderboard');
-  assert.deepEqual(await grid.locator('thead [data-run-harness]').evaluateAll(badges => badges.map(badge => badge.dataset.runHarness)), index.models.map(() => index.harness), 'each model column identifies its harness');
-  // Every cell against the run index, and each model's column against its leaderboard cell.
-  const shown = await grid.locator('tbody tr').evaluateAll(rows => rows.map(row => [row.dataset.rgTask, [...row.querySelectorAll('a.rg-cell')].map(cell => cell.dataset.passed === 'true')]));
-  const passedByModel = index.models.map(() => 0);
-  for (const [task, cells] of shown) {
-    assert.deepEqual(cells, index.cells[task].map(code => code[0] === 'P'), `cells of ${task}`);
-    cells.forEach((value, at) => { passedByModel[at] += value; });
-  }
-  index.models.forEach((model, at) => assert.equal(passedByModel[at], leaderboard.results.Average[model].bare.passed, `passed runs of ${model}`));
-  check('result explorer: second section of the deep dive, open without a toggle; 400 rows, 4,800 cells equal to the run index, every column sums to the leaderboard');
+  // The entries are the columns, a page at a time, in the order of the leaderboard.
+  const gridPager = grid.locator('[data-pager-nav]');
+  const boardCell = (entry, setting) => leaderboard.results[setting][entry.modelId]?.[entry.harness];
+  const passedByEntry = {};
+  let cellsSeen = 0;
+  const columnsSeen = await eachPage(gridPager, async at => {
+    const columns = pageSlice(entries, at);
+    assert.deepEqual(await grid.locator('thead .rg-model-name').allInnerTexts(), columns.map(entry => entry.name), `page ${at + 1}: its entries as columns, in the order of the leaderboard`);
+    assert.deepEqual(await grid.locator('thead [data-run-harness]').evaluateAll(badges => badges.map(badge => badge.dataset.runHarness)), columns.map(entry => entry.harness), 'each column identifies its harness');
+    const shown = await grid.locator('tbody tr').evaluateAll(rows => rows.map(row => [row.dataset.rgTask, [...row.querySelectorAll('a.rg-cell')].map(cell => cell.dataset.passed === 'true')]));
+    for (const [task, cells] of shown) {
+      const withRun = columns.filter(entry => cellOf(task, entry.id));
+      assert.deepEqual(cells, withRun.map(entry => cellOf(task, entry.id)[0] === 'P'), `cells of ${task}`);
+      withRun.forEach((entry, column) => { passedByEntry[entry.id] = (passedByEntry[entry.id] ?? 0) + cells[column]; });
+      cellsSeen += cells.length;
+    }
+    return columns.map(entry => entry.id);
+  });
+  assert.deepEqual(columnsSeen, ids, 'every entry is a column of one page, and of one only');
+  assert.equal(cellsSeen, Object.values(index.cells).reduce((sum, codes) => sum + codes.filter(Boolean).length, 0), 'one cell per run of the index');
+  assert((await grid.locator('[data-rg-count]').innerText()).includes(ids.length > PAGE_SIZE ? `entries 1–${PAGE_SIZE} of ${ids.length}` : `${ids.length} entries`), 'the count says which entries are shown');
+  // Each entry's column against its cell of the leaderboard, for the entries the board of this checkout has.
+  const onBoard = entries.filter(entry => boardCell(entry, 'Average'));
+  assert(onBoard.length >= leaderboard.models.length, 'every model of the board has its column');
+  onBoard.forEach(entry => assert.equal(passedByEntry[entry.id], boardCell(entry, 'Average').passed, `passed runs of ${entry.id}`));
+  check(`result explorer: second section of the deep dive, open without a toggle; ${tasks.length} rows, ${ids.length} entries on ${pageCountOf(ids.length)} page(s) of columns, ${cellsSeen.toLocaleString('en-US')} cells equal to the run index, every column sums to the leaderboard`);
 
   for (const setting of ['ST', 'IF', 'MT', 'MTIF']) {
     await grid.getByRole('radio', { name: setting, exact: true }).click();
-    const passed = await grid.locator('tbody tr').evaluateAll(rows => { const sums = []; rows.forEach(row => [...row.querySelectorAll('a.rg-cell')].forEach((cell, at) => { sums[at] = (sums[at] || 0) + (cell.dataset.passed === 'true'); })); return sums; });
-    index.models.forEach((model, at) => assert.equal(passed[at], leaderboard.results[setting][model].bare.passed, `${setting} passed runs of ${model}`));
+    await eachPage(gridPager, async at => {
+      const columns = pageSlice(entries, at);
+      const passed = await grid.locator('tbody tr').evaluateAll(rows => { const sums = []; rows.forEach(row => [...row.querySelectorAll('a.rg-cell')].forEach((cell, column) => { sums[column] = (sums[column] || 0) + (cell.dataset.passed === 'true'); })); return sums; });
+      columns.forEach((entry, column) => { if (boardCell(entry, setting)) assert.equal(passed[column], boardCell(entry, setting).passed, `${setting} passed runs of ${entry.id}`); });
+    });
   }
   await grid.getByRole('radio', { name: 'Fewest passes first' }).click();
   await grid.getByRole('radio', { name: 'All', exact: true }).click();
@@ -209,10 +254,11 @@ const runInView = dialog => dialog.locator('[data-run]').evaluate(node => {
   await grid.screenshot({ path: path.join(output, 'result-explorer-1440.png') });
 
   // A cell opens that model's trajectory in the task explorer; closing returns to the cell.
-  const task = tasks.find(entry => index.cells[entry.id].some(code => code[0] === 'F')).id;
-  const model = index.models.find(id => cellOf(task, id)[0] === 'F');
+  const task = tasks.find(entry => index.cells[entry.id].some(code => code?.[0] === 'F')).id;
+  const model = ids.find(id => cellOf(task, id)?.[0] === 'F');
   const run = await runFile(model, task);
-  await grid.locator(`tr[data-rg-task="${task}"] a.rg-cell`).nth(index.models.indexOf(model)).click();
+  await goToPage(gridPager, pageOf(ids, model));
+  await grid.locator(`tr[data-rg-task="${task}"] a.rg-cell`).nth(pageSlice(ids, pageOf(ids, model) - 1).filter(id => cellOf(task, id)).indexOf(model)).click();
   const dialog = page.locator('[role="dialog"]');
   await dialog.locator(`[data-run="${model}/${task}"]`).waitFor();
   assert.equal(await dialog.getByRole('tab', { name: 'Trajectories', exact: true }).getAttribute('data-state'), 'active', 'the task opens on its trajectories');
@@ -325,11 +371,20 @@ const runInView = dialog => dialog.locator('[data-run]').evaluate(node => {
   await page.goto(new URL('deep-dive.html', base).href, { waitUntil: 'load' });
   const grid = page.locator('[data-runs-grid]');
   await grid.locator('tbody tr').first().waitFor();
+  // The made-up index as the views list it: the new entry has two runs, so it is the last entry, on the last page.
+  const made = readRunIndex(syntheticIndex, boardNames);
+  const madeIds = made.ordered.map(item => item.id);
+  assert.equal(madeIds.at(-1), entry.id, 'the entry with the fewest passed runs is listed last');
+  const gridPager = grid.locator('[data-pager-nav]');
+  const lastPage = pageCountOf(madeIds.length);
+  const onLastPage = pageSlice(madeIds, lastPage - 1);
   const headers = grid.locator('thead .rg-model-head');
-  const baseAt = index.models.indexOf(baseModel);
-  assert.equal(await headers.nth(baseAt).locator('.rg-model-name').innerText(), entry.name);
+  await goToPage(gridPager, pageOf(madeIds, baseModel));
+  const baseHeader = headers.nth(pageSlice(madeIds, pageOf(madeIds, baseModel) - 1).indexOf(baseModel));
+  assert.equal(await baseHeader.locator('.rg-model-name').innerText(), entry.name);
+  assert.equal(await baseHeader.locator('[data-run-harness]').getAttribute('data-run-harness'), 'bare');
+  await goToPage(gridPager, lastPage);
   assert.equal(await headers.last().locator('.rg-model-name').innerText(), entry.name, 'the same base model can occupy two columns');
-  assert.equal(await headers.nth(baseAt).locator('[data-run-harness]').getAttribute('data-run-harness'), 'bare');
   assert.equal(await headers.last().locator('[data-run-harness]').getAttribute('data-run-harness'), entry.harness, 'the second submission names its own harness');
 
   const sharedRow = grid.locator(`tr[data-rg-task="${sharedTask}"]`);
@@ -342,8 +397,11 @@ const runInView = dialog => dialog.locator('[data-run]').evaluate(node => {
   assert((await dialog.locator('[data-run]').innerText()).includes(submittedRuns.get(sharedTask).finalResponse), 'the second harness displays its own run file');
   assert(requestedRunPaths.some(value => value.endsWith(`/runs/${entry.id}/${sharedTask}.json.gz`)), 'the run was fetched from the unique entry directory');
   assert.equal(new URL(page.url()).hash, `#task=${sharedTask}&section=trajectories&model=${entry.id}`);
-  assert.equal(await dialog.locator(`[data-run-row="${baseModel}"] [data-run-harness]`).getAttribute('data-run-harness'), 'bare');
+  // The list of the task opened on the page of the new entry; the bare entry of the same model is on its own page.
+  const sharedList = madeIds.filter(id => made.cellOf(sharedTask, id));
   assert.equal(await dialog.locator(`[data-run-row="${entry.id}"] [data-run-harness]`).getAttribute('data-run-harness'), entry.harness);
+  await goToPage(runsPager(dialog), pageOf(sharedList, baseModel));
+  assert.equal(await dialog.locator(`[data-run-row="${baseModel}"] [data-run-harness]`).getAttribute('data-run-harness'), 'bare');
   await dialog.locator(`[data-run-row="${baseModel}"] button`).click();
   await dialog.locator(`[data-run="${baseModel}/${sharedTask}"]`).waitFor();
   assert.equal(await dialog.locator('[data-run] [data-run-harness]').getAttribute('data-run-harness'), 'bare', 'switching back loads the original bare submission');
@@ -351,14 +409,16 @@ const runInView = dialog => dialog.locator('[data-run]').evaluate(node => {
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'detached' });
 
+  // On the last page of columns, where the new entry is the last column.
+  await goToPage(gridPager, lastPage);
   const missingRow = grid.locator(`tr[data-rg-task="${missingTask}"]`);
   assert.equal(await missingRow.locator('[data-rg-missing]').count(), 1, 'an omitted trailing entry is not a failed run');
-  assert.equal(await missingRow.locator('td').nth(index.models.length).locator('a,button').count(), 0, 'an unsubmitted cell cannot open a trajectory');
+  assert.equal(await missingRow.locator('td').nth(onLastPage.length - 1).locator('a,button').count(), 0, 'an unsubmitted cell cannot open a trajectory');
   assert((await missingRow.locator('.rg-passed').innerText()).endsWith(`/ ${index.models.length}`), 'the denominator counts only submitted runs');
   assert.equal(await grid.locator(`tr[data-rg-task="${unavailableTask}"]`).count(), 0, 'a task without any submitted run is omitted');
 
   const partialRow = grid.locator(`tr[data-rg-task="${partialTask}"]`);
-  assert.equal(await partialRow.locator('[data-rg-missing]').count(), index.models.length, 'explicit null cells stay unavailable');
+  assert.equal(await partialRow.locator('[data-rg-missing]').count(), onLastPage.length - 1, 'explicit null cells stay unavailable');
   assert.equal(await partialRow.locator('a.rg-cell').count(), 1, 'a task remains visible when only a later entry has a result');
   assert((await partialRow.locator('.rg-passed').innerText()).endsWith('/ 1'), 'a partially submitted task uses its scored-run denominator');
   await partialRow.locator('th a').click();
@@ -386,7 +446,7 @@ for (const [width, theme] of [[390, 'light'], [1440, 'dark']]) {
   await page.addInitScript(value => { try { window.localStorage.setItem('multiverse-color-theme', value); } catch { /* storage unavailable */ } }, theme);
   await page.emulateMedia({ colorScheme: theme });
   const task = Object.keys(index.cells)[5];
-  const model = index.models[3];
+  const model = listedFor(task)[3];
   await page.goto(new URL(`deep-dive.html#task=${task}&section=trajectories`, base).href, { waitUntil: 'load' });
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme, `the ${theme} theme is on`);
   const dialog = page.locator('[role="dialog"]');

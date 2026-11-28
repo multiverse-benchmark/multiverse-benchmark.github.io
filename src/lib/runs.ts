@@ -68,7 +68,11 @@ export interface RunIndexFile {
 }
 
 export interface RunIndex {
-  /** Submitted model/harness entries, in their source order. */
+  /**
+   * Submitted model/harness entries in the order of the leaderboard: by the number of tasks
+   * passed, most first. Among equals, the order of the index file, which lists the baselines
+   * in the leaderboard's order and then the submitted entries.
+   */
   models: RunModel[];
   taskIds: string[];
   cell(taskId: string, entryId: string): RunCell | undefined;
@@ -121,8 +125,15 @@ export function readRunIndex(file: RunIndexFile): RunIndex {
       };
     }));
   }
+  // The views list the entries in the leaderboard's order. A cell is found by the id of its entry,
+  // so the order of this list is free of the order of the file's columns.
+  const passed = models.map((_, index) => [...cells.values()].filter(row => row[index]?.passed).length);
+  const ordered = models
+    .map((model, index) => ({ model, index }))
+    .sort((a, b) => passed[b.index] - passed[a.index] || a.index - b.index)
+    .map(({ model }) => model);
   return {
-    models,
+    models: ordered,
     taskIds: Object.keys(file.cells),
     cell: (taskId, entryId) => cells.get(taskId)?.[position.get(entryId) ?? -1],
     scoredCount: taskId => cells.get(taskId)?.filter(cell => cell !== undefined).length ?? 0,

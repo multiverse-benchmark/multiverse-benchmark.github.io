@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, ChevronRight, Loader2 } from "lucide-react";
+import { Pager } from "@/components/paper/Pager";
+import { pageOfIndex, pageRange, pageSlice } from "@/lib/pagination";
 import { VERIFIER_IDS, harnessName, runHash, useRunIndex, type RunIndex } from "@/lib/runs";
 import { RUNS_COPY, TERMINATION_COPY, VERIFIER_COPY } from "./copy";
 import { RunView } from "./RunView";
 import { OutcomePill, VerdictMark } from "./RunVerifiers";
 import { HarnessBadge } from "./HarnessBadge";
+import "./runs.css";
 
 /*
  * The "Trajectories" tab of a task in the task explorer: how each model of
@@ -15,6 +18,9 @@ import { HarnessBadge } from "./HarnessBadge";
  * anywhere on its row, shows its run under the table and brings it into view:
  * the verifier results and the trajectory. The selected model is part of the
  * address (#task=…&section=trajectories&model=…), so a run can be linked to.
+ *
+ * The table shows a page of entries at a time, as many as the leaderboard has
+ * on a page. An address that names a model opens the page that holds it.
  */
 
 const modelFromHash = () => new URLSearchParams(window.location.hash.slice(1)).get("model");
@@ -22,7 +28,11 @@ const modelFromHash = () => new URLSearchParams(window.location.hash.slice(1)).g
 function Runs({ taskId, index }: { taskId: string; index: RunIndex }) {
   const models = index.models.filter(model => index.cell(taskId, model.id));
   const isKnown = (id: string | null): id is string => id !== null && models.some(model => model.id === id);
-  const [selected, setSelected] = useState(() => { const named = modelFromHash(); return isKnown(named) ? named : models[0].id; });
+  const initial = () => { const named = modelFromHash(); return isKnown(named) ? named : models[0].id; };
+  const pageOf = (id: string) => pageOfIndex(models.findIndex(model => model.id === id));
+  const [selected, setSelected] = useState(initial);
+  // The page of the table. It opens on the page of the selected model, and turns freely after that.
+  const [page, setPage] = useState(() => pageOf(initial()));
   const run = useRef<HTMLDivElement>(null);
   /** A model was asked for and its run is not yet on screen. */
   const awaited = useRef(isKnown(modelFromHash()));
@@ -42,7 +52,7 @@ function Runs({ taskId, index }: { taskId: string; index: RunIndex }) {
 
   useEffect(() => {
     // An address that names a model leads to that model's run.
-    const update = () => { const named = modelFromHash(); if (isKnown(named)) { setSelected(named); ask(); } };
+    const update = () => { const named = modelFromHash(); if (isKnown(named)) { setSelected(named); setPage(pageOf(named)); ask(); } };
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
     // The models of the index do not change during a visit, so the listener is set once.
@@ -68,7 +78,7 @@ function Runs({ taskId, index }: { taskId: string; index: RunIndex }) {
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
-          {models.map(candidate => {
+          {pageSlice(models, page).map(candidate => {
             const cell = index.cell(taskId, candidate.id);
             if (!cell) return null;
             const isSelected = candidate.id === selected;
@@ -92,6 +102,12 @@ function Runs({ taskId, index }: { taskId: string; index: RunIndex }) {
           })}
         </tbody>
       </table>
+      {models.length > pageSlice(models, page).length && (
+        <div className="tr-pages" data-run-pages>
+          <Pager page={page} items={models.length} onChange={setPage} label="Pages of entries for this task" />
+          <span data-run-count>Entries {pageRange(page, models.length)}</span>
+        </div>
+      )}
     </div>
 
     <div ref={run} className="scroll-mt-4">

@@ -181,6 +181,8 @@ export function LeaderboardBoard({
   const [harnessChoice, setHarnessChoice] = useState<string | null>(null);
   const [axisChoice, setAxisChoice] = useState<ColumnAxis>("settings");
   const [access, setAccess] = useState<AccessFilter>("all");
+  // A model whose row the table is asked to show: a name under the chart's bars was activated.
+  const [revealed, setRevealed] = useState<{ key: string; nonce: number } | null>(null);
 
   const totalModels = new Set(models.map((m) => m.modelKey ?? m.name)).size;
   // The harness control lists every harness the board is set up for. Comparing harnesses (the
@@ -284,6 +286,8 @@ export function LeaderboardBoard({
           axis={axis}
           subtitle={chartSubtitle}
           harnesses={harnessesWithResults}
+          resetKey={`${boardKey}:${access}:${search}`}
+          onSelectModel={(key) => setRevealed((last) => ({ key, nonce: (last?.nonce ?? 0) + 1 }))}
         />
       </Suspense>
 
@@ -302,6 +306,7 @@ export function LeaderboardBoard({
         access={access}
         onAccessChange={setAccess}
         resetKey={`${boardKey}:${axis}:${harness}:${access}:${JSON.stringify(filters)}`}
+        reveal={revealed}
         onSelectModel={onSelectModel}
       />
     </div>

@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Check, X } from 'lucide-react';
 import type { ExplorerTaskType } from '@/types';
+import { pageRange, pageSlice } from '@/lib/pagination';
 import { dataRoot } from '@/lib/release';
 import { RUNS_RELEASE, harnessName, runHash, useRunIndex, type Loaded, type RunIndex } from '@/lib/runs';
 import { fetchStaticJson } from '@/lib/staticData';
+import { Pager } from '../paper/Pager';
 import { Segmented, type SegmentedOption } from '../paper/shared';
 import { TERMINATION_COPY } from './copy';
 import { HarnessBadge } from './HarnessBadge';
@@ -13,7 +15,9 @@ import './runs.css';
  * The result explorer of the deep dive: the results behind the validation
  * leaderboard of the latest release, with one row per validation task, one
  * column per model and harness, and in each cell the outcome of its submitted
- * run. It is always open.
+ * run. It is always open. The entries are in the leaderboard's order and are
+ * shown a page of columns at a time, as many as the leaderboard has on a page;
+ * the number of runs passed in a row counts every entry.
  *
  * A cell is a link to that run in the task explorer (its "Trajectories" tab),
  * which shows the verdict of each verifier and the trajectory. The task's
@@ -56,16 +60,23 @@ function useTasks(): Loaded<TaskEntry[]> {
 function Grid({ index, tasks }: { index: RunIndex; tasks: TaskEntry[] }) {
   const [setting, setSetting] = useState<SettingFilter>('all');
   const [order, setOrder] = useState<Order>('tasks');
+  // The page of entry columns. The entries of the index do not change during a visit.
+  const [page, setPage] = useState(0);
+  const entries = pageSlice(index.models, page);
+  const paged = index.models.length > entries.length;
   const rows = useMemo(() => {
     const shown = tasks.filter(task => index.scoredCount(task.id) > 0 && (setting === 'all' || task.taskType === setting));
     return order === 'tasks' ? shown : [...shown].sort((a, b) => index.passedCount(a.id) - index.passedCount(b.id));
   }, [index, tasks, setting, order]);
 
-  return <div className="rg-panel" style={{ '--rg-model-count': index.models.length } as CSSProperties}>
+  return <div className="rg-panel" style={{ '--rg-model-count': entries.length } as CSSProperties} data-rg-entries={index.models.length}>
     <div className="rg-controls">
       <Segmented label="Task setting" options={SETTING_OPTIONS} value={setting} onChange={setSetting} />
       <Segmented label="Order" options={ORDER_OPTIONS} value={order} onChange={setOrder} />
-      <span className="rg-count" aria-live="polite">{rows.length} tasks × {index.models.length} entries</span>
+      <div className="rg-pages">
+        <span className="rg-count" aria-live="polite" data-rg-count>{rows.length} tasks × {paged ? `entries ${pageRange(page, index.models.length)}` : `${index.models.length} entries`}</span>
+        <Pager page={page} items={index.models.length} onChange={setPage} label="Pages of entries in the result explorer" />
+      </div>
     </div>
     <p className="rg-scroll-hint">Scroll sideways to see all results.</p>
     <div className="rg-scroll" tabIndex={0} role="group" aria-label="Results of each model on each task, scrollable">
@@ -74,8 +85,8 @@ function Grid({ index, tasks }: { index: RunIndex; tasks: TaskEntry[] }) {
         <thead>
           <tr>
             <th scope="col" className="rg-task-head">Task</th>
-            {index.models.map(model => <th key={model.id} scope="col" className="rg-model-head"><span className="rg-model-name">{model.name}</span><HarnessBadge harness={model.harness} /></th>)}
-            <th scope="col" className="rg-passed-head">Runs passed</th>
+            {entries.map(model => <th key={model.id} scope="col" className="rg-model-head" data-rg-entry={model.id}><span className="rg-model-name">{model.name}</span><HarnessBadge harness={model.harness} /></th>)}
+            <th scope="col" className="rg-passed-head" title={paged ? `Of all ${index.models.length} entries` : undefined}>Runs passed{paged && <span className="rg-passed-note"> of all entries</span>}</th>
           </tr>
         </thead>
         <tbody>
@@ -86,7 +97,7 @@ function Grid({ index, tasks }: { index: RunIndex; tasks: TaskEntry[] }) {
                 <a href={`#${runHash(task.id)}`} title={task.title}>{task.title}</a>
               </div>
             </th>
-            {index.models.map(model => {
+            {entries.map(model => {
               const cell = index.cell(task.id, model.id);
               if (!cell) return <td key={model.id}><span className="rg-missing" data-rg-missing aria-label={`${model.name}, ${harnessName(model.harness)}: no submitted run`} title="No submitted run">—</span></td>;
               const ending = cell.termination === 'completed' ? '' : `, ${(TERMINATION_COPY[cell.termination]?.label ?? cell.termination).toLowerCase()}`;

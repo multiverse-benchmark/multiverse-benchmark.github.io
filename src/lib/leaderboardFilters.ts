@@ -10,12 +10,6 @@ import type {
   TaskSettingFilter,
 } from "@/types/platform";
 
-/** The table never shows more than this many models at once (one page). */
-export const MAX_MODELS_SHOWN = 25;
-
-/** The chart is kept to the leaders so the model names have room. */
-export const CHART_MODELS_SHOWN = 12;
-
 export const DEFAULT_FILTERS: LeaderboardFilters = {
   search: "",
   category: "general",
