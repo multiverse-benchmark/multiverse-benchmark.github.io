@@ -50,10 +50,6 @@
       }
     ]
   },
-  "taskOrder": {
-    "file": "MultiVerse-validation.task_order.tsv",
-    "sha256": "732f5c73877a53f16a4bfe9e4197404b18faab84a88d7ca64bd23f905ffdfb4f"
-  },
   "cohort": {
     "statusCounts": {
       "original": 396

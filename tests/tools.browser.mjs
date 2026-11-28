@@ -16,7 +16,7 @@ page.on('pageerror', error => errors.push(error.message));
 await mkdir(output, { recursive: true });
 const check = (name, details = {}) => { results.push({ name, passed: true, ...details }); console.log(`PASS ${name}`); };
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
-const sourceBase = new URL('data/tool-source/', base);
+const sourceBase = new URL('data/v1.0.0/tool-source/', base);
 const sourceUrl = file => new URL(file.asset, sourceBase).href;
 const readSource = async file => {
   const response = await page.request.get(sourceUrl(file));

@@ -15,7 +15,7 @@ const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXEC
 const phases = ['initial', 'final'];
 const zones = ['Europe/London', 'America/Chicago', 'Asia/Seoul'];
 const readGzip = async relative => JSON.parse(gunzipSync(await readFile(path.join(root, 'public/data', relative))));
-const tasks = JSON.parse(await readFile(path.join(root, 'public/data/tasks.json'), 'utf8'));
+const tasks = JSON.parse(await readFile(path.join(root, 'public/data/v1.0.0/tasks.json'), 'utf8'));
 const demoId = 'figure1-message-demo';
 const taskId = 'qbriawb9m8luew75lb635rilt64s54gq';
 assert(tasks.some(task => task.id === taskId && task.tools.includes('gridwell_calendar')), 'Representative task belongs to the current validation index');
@@ -46,7 +46,7 @@ const fixtures = {
 for (const [kind, fixture] of Object.entries(fixtures)) {
   if (kind !== 'demo') assert(tasks.some(task => task.id === fixture.id), 'Calendar regression task is in the current validation index');
   fixture.snapshots = {};
-  for (const phase of phases) fixture.snapshots[phase] = await readGzip(kind === 'demo' ? `demos/${fixture.id}/${phase}.json.gz` : `states/${fixture.id}/${phase}.json.gz`);
+  for (const phase of phases) fixture.snapshots[phase] = await readGzip(kind === 'demo' ? `demos/${fixture.id}/${phase}.json.gz` : `v1.0.0/states/${fixture.id}/${phase}.json.gz`);
 }
 const demoTask = await readGzip(`demos/${demoId}/task.json.gz`);
 const taskDate = String(demoTask.userSimulation.global_context_variables).match(/\d{4}-\d{2}-\d{2}/)?.[0];

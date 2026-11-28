@@ -6,7 +6,7 @@ Hub (--dataset), where each data release is a revision named after the
 release:
 
   v1.0.0  The release the paper describes: 396 validation tasks (100 ST,
-          97 IF, 100 MT, 99 MTIF). Written to public/data.
+          97 IF, 100 MT, 99 MTIF). Written to public/data/v1.0.0.
   v1.1.0  400 validation tasks, 100 per setting. Written to
           public/data/v1.1.0, next to the paper's set, so that the site can
           show either release.
@@ -25,8 +25,8 @@ its state files, as the dataset asks of every redistribution of task data.
 
 Requires Python 3.11+, pyarrow, and, to read from the Hub, huggingface_hub.
 No task code or API code is executed.
-Run from any directory; the destination defaults to this project's public/data
-(public/data/v1.1.0 for v1.1.0).
+Run from any directory; the destination defaults to this project's
+public/data/<release>.
 The checked-in JSON/gzip files are sufficient to build and host the website.
 """
 
@@ -34,10 +34,8 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-import csv
 import gzip
 import hashlib
-import io
 import json
 from pathlib import Path
 import re
@@ -65,11 +63,10 @@ PAPER_RELEASE = "v1.0.0"
 # paper's release, also the number of instruction rubrics per setting that the
 # paper reports; an export that disagrees with it stops.
 RELEASES = {
-    "v1.0.0": {"counts": {"ST": 100, "IF": 97, "MT": 100, "MTIF": 99}, "output": ROOT / "public/data",
+    "v1.0.0": {"counts": {"ST": 100, "IF": 97, "MT": 100, "MTIF": 99}, "output": ROOT / "public/data/v1.0.0",
                "instructionRubrics": {"ST": 0, "IF": 509, "MT": 0, "MTIF": 537}},
     "v1.1.0": {"counts": {setting: 100 for setting in SETTINGS}, "output": ROOT / "public/data/v1.1.0"},
 }
-ORDER_FILE = "MultiVerse-validation.task_order.tsv"
 STATE_NOTICE = (
     "Initial states are authored JSON inputs, and final states are reconstructed from the authored reference diff. "
     "No task or connector code was executed; these are not evaluated agent outcomes."
@@ -278,7 +275,7 @@ def export_release(args, release):
     expected_counts = RELEASES[release]["counts"]
     expected_total = sum(expected_counts.values())
     root, hub = resolve_dataset(args.dataset, release)
-    # Tasks that the paper's validation set (already exported to public/data) also has.
+    # Tasks that the paper's validation set (already exported) also has.
     paper_canaries = None
     if release != PAPER_RELEASE:
         paper_canaries = {task["id"]: task["contaminationCanary"]
@@ -363,14 +360,6 @@ def export_release(args, release):
         raise ValueError(f"Instruction rubrics per setting differ from the paper's: {dict(rubric_counts)}")
     write_json("tasks.json", summaries, compressed=False)
 
-    order_text = io.StringIO()
-    writer = csv.writer(order_text, delimiter="\t", lineterminator="\n")
-    writer.writerow(["output_task_id", "historical_setting", "output_index_0based", "status"])
-    for record in task_records:
-        writer.writerow([record["id"], record["setting"], record["index"], record["status"]])
-    order_path = output / ORDER_FILE
-    order_path.write_text(order_text.getvalue())
-
     status_meaning = ({"original": "the paper's validation set (v1.0.0)"} if paper_canaries is None else
                       {"retained": "also in the paper's 396-task validation set (v1.0.0)", "added": "new in this release"})
     export_manifest = {
@@ -380,7 +369,6 @@ def export_release(args, release):
         "sourceDataset": {**hub, "split": SPLIT},
         "sourceFiles": {setting: [{key: value for key, value in record.items() if key != "path"} for record in sources[setting]]
                         for setting in SETTINGS},
-        "taskOrder": {"file": order_path.name, "sha256": sha256(order_path)},
         "cohort": {"statusCounts": dict(Counter(record["status"] for record in task_records)),
                    "statusMeaning": status_meaning},
         "canary": {"benchmarkPrefix": markers.pop(),
@@ -418,7 +406,7 @@ def main():
                              "named after the release, or a folder that holds a copy of that revision "
                              f"(default: {DEFAULT_DATASET})")
     parser.add_argument("--output", type=Path,
-                        help="Destination (default: public/data for v1.0.0, public/data/v1.1.0 for v1.1.0)")
+                        help="Destination (default: public/data/<release>)")
     args = parser.parse_args()
     export_release(args, args.release)
 

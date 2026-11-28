@@ -122,7 +122,7 @@ test('homepage dinner recurrence restores Sunday evening in both authored phases
 
 test('every exported initial/final calendar snapshot preserves instants and raw records', async () => {
   const files = [];
-  for (const directory of ['public/data/states', 'public/data/demos']) {
+  for (const directory of ['public/data/v1.0.0/states', 'public/data/demos']) {
     for (const entry of await readdir(path.join(root, directory), { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
       for (const phase of ['initial', 'final']) files.push(`${directory}/${entry.name}/${phase}.json.gz`);

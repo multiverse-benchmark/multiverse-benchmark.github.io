@@ -40,8 +40,8 @@ PAPER_COVERAGE = {"statementCoveragePercent": 88, "serviceCoverageRangePercent":
 
 
 def data_root(release: str) -> Path:
-    """Folder of a release's exported data. The data of the paper's release has no folder of its own."""
-    return ROOT / "public/data" if release == PAPER_RELEASE else ROOT / "public/data" / release
+    """Folder of a release's exported data."""
+    return ROOT / "public/data" / release
 LABELS = {
     "gridwell_mail": "Gridwell Mail", "gridwell_calendar": "Gridwell Calendar",
     "gridwell_drive": "Gridwell Drive", "gridwell_docs": "Gridwell Docs",
@@ -177,7 +177,7 @@ def check_credentials(path: str, source: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--release", choices=RELEASES, help="The release to export. Reads that release's task export for the list "
-                        "of services and writes to public/data/tool-source (v1.0.0) or public/data/<release>/tool-source.")
+                        "of services and writes to public/data/<release>/tool-source.")
     parser.add_argument("--source", type=Path, help="The release's API files: the folder api_runtime/<release> of the code repository")
     parser.add_argument("--license-file", type=Path, help="The license file of the code repository (default: LICENSE of the repository that holds the folder)")
     parser.add_argument("--output", type=Path, help="Destination (default: the release's tool-source folder)")

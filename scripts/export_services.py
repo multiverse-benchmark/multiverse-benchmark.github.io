@@ -36,7 +36,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG = ROOT / "public" / "data" / "tool-source" / "index.json"
+CATALOG = ROOT / "public" / "data" / "v1.0.0" / "tool-source" / "index.json"
 MANIFESTS = ROOT / "gui-src" / "apps"
 OUT = ROOT / "src" / "data" / "services.json"
 DESCRIPTIONS = ROOT / "src" / "content" / "services.ts"

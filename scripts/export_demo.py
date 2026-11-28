@@ -29,50 +29,34 @@ def read_authored_sample(raw):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True, help="The recorded simulator state of the demo: its initial state, its final state, and the replayed tool calls")
-    parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parents[1] / "public/data/demo.json")
+    parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parents[1] / "public/data",
+                        help="The site's data folder; the demo is written to demos/<demo id> under it")
     parser.add_argument("--task-source", type=Path, required=True, help="The authored demo task")
     parser.add_argument("--validate-only", action="store_true")
     args = parser.parse_args()
     raw = args.source.read_bytes()
     source = json.loads(raw)
-    result = {
-        "id": "figure1-message-demo",
-        "kind": "illustrative-adaptation",
-        "description": "Selected records from a locally replayed, authored demonstration. This is an adapted task, not a scored model attempt.",
-        "sourceSha256": hashlib.sha256(raw).hexdigest(),
-        "sourceCache": args.source.name,
-        "selection": {"mailThread": "thread-066", "reminderId": "reminder_2", "messages": "all"},
-        "states": {},
-    }
+    result = {"id": "figure1-message-demo"}
+    # The records the worked example is about: one mail thread, the text messages, one reminder.
+    selected = {}
     for phase in ("initial", "final"):
         state = source[phase]
-        mail = state["gridwell_mail"]["users"]["me"]
-        result["states"][phase] = {
-            "mail": [{k: m.get(k, "") for k in ("id", "sender", "recipient", "subject", "body", "date", "internalDate")}
-                     for m in mail["messages"].values() if m.get("threadId") == "thread-066"],
-            "messages": [{"id": m["id"], "sender": m["sender"]["contact_name"], "recipient": m["recipient"]["contact_name"],
-                          "body": m["message_body"], "timestamp": m["timestamp"], "status": m["status"]}
-                         for m in state["messages"]["messages"].values()],
-            "reminder": {k: state["generic_reminders"]["reminders"]["reminder_2"][k]
-                         for k in ("id", "title", "description", "completed", "schedule")},
+        selected[phase] = {
+            "mail": [message for message in state["gridwell_mail"]["users"]["me"]["messages"].values()
+                     if message.get("threadId") == "thread-066"],
+            "messages": list(state["messages"]["messages"].values()),
+            "reminder": state["generic_reminders"]["reminders"]["reminder_2"],
         }
-    before, after = result["states"]["initial"], result["states"]["final"]
+    before, after = selected["initial"], selected["final"]
     assert len(before["mail"]) == 1 and len(after["mail"]) == 2
     assert not before["messages"] and len(after["messages"]) == 1
     assert not before["reminder"]["completed"] and after["reminder"]["completed"]
     assert after["mail"][-1]["body"].endswith("Love, Clara")
-    assert after["messages"][0]["body"].endswith("Love, Clara")
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    result_bytes = (json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode()
-    if args.validate_only:
-        assert args.output.read_bytes() == result_bytes
-    else:
-        args.output.write_bytes(result_bytes)
-    print(f"Exported verified illustrative demo: {args.output} ({args.output.stat().st_size:,} bytes)")
+    assert after["messages"][0]["message_body"].endswith("Love, Clara")
 
-    # Separate from data/tasks and data/states: the illustrative adaptation
-    # must never become a 401st validation task or change the cohort manifest.
-    demo_dir = args.output.parent / "demos" / result["id"]
+    # Separate from the tasks and the states of a release: the illustrative adaptation
+    # must never become a 401st validation task or change a release's manifest.
+    demo_dir = args.output / "demos" / result["id"]
     demo_dir.mkdir(parents=True, exist_ok=True)
     task_raw = args.task_source.read_bytes()
     task, trajectory_note = read_authored_sample(task_raw)

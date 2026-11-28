@@ -13,7 +13,7 @@ const report = { base, demoId, checks: [], uncaughtErrors: [] };
 
 try {
   // The demo is not a validation task of either release.
-  const taskIndex = [...JSON.parse(await readFile('public/data/tasks.json', 'utf8')), ...JSON.parse(await readFile('public/data/v1.1.0/tasks.json', 'utf8'))];
+  const taskIndex = [...JSON.parse(await readFile('public/data/v1.0.0/tasks.json', 'utf8')), ...JSON.parse(await readFile('public/data/v1.1.0/tasks.json', 'utf8'))];
   assert.equal(taskIndex.some(task => task.id === demoId), false);
   const demoTask = JSON.parse(gunzipSync(await readFile(`public/data/demos/${demoId}/task.json.gz`)));
   const page = await browser.newPage({ viewport: { width: 1440, height: 1050 }, reducedMotion: 'reduce' });

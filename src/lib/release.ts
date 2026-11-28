@@ -40,7 +40,7 @@ import { useSyncExternalStore } from 'react';
  * names (src/data/*.<release>.json, public/data/<release>/), and so do the
  * export scripts that write them.
  */
-/** The release the paper describes and evaluates. Its data files have no release in their names. */
+/** The release the paper describes and evaluates. */
 export const PAPER_RELEASE = 'v1.0.0';
 /** The release recommended for new evaluations and extensions. */
 export const LATEST_RELEASE = 'v1.1.0';
@@ -60,7 +60,7 @@ export const RELEASE_NOTES: Record<Release, string> = {
 export const releaseOf = (set: ResultSet): Release => (set === 'paper-validation' ? PAPER_RELEASE : LATEST_RELEASE);
 
 /** Folder of a release's exported data, relative to the site's base: the task explorer's files and the tool source. */
-export const dataRoot = (release: Release): string => (release === PAPER_RELEASE ? 'data/' : `data/${release}/`);
+export const dataRoot = (release: Release): string => `data/${release}/`;
 
 const STORAGE_KEY = 'multiverse-result-set';
 const isResultSet = (value: unknown): value is ResultSet => RESULT_SETS.includes(value as ResultSet);

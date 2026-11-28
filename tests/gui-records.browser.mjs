@@ -8,7 +8,7 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:4173/';
 const output = process.env.QA_OUTPUT_DIR || 'artifacts/tests';
 const taskId = 'u2cn7wqc8ee89cnqni87sj0c5me0oduw';
 const callId = 'bdd640fb-0667-4ad1-9c80-317fa3b1799d';
-const states = Object.fromEntries(await Promise.all(['initial', 'final'].map(async phase => [phase, JSON.parse(gunzipSync(await readFile(`public/data/states/${taskId}/${phase}.json.gz`))).data])));
+const states = Object.fromEntries(await Promise.all(['initial', 'final'].map(async phase => [phase, JSON.parse(gunzipSync(await readFile(`public/data/v1.0.0/states/${taskId}/${phase}.json.gz`))).data])));
 const demoId = 'figure1-message-demo';
 const demoStates = Object.fromEntries(await Promise.all(['initial', 'final'].map(async phase => [phase, JSON.parse(gunzipSync(await readFile(`public/data/demos/${demoId}/${phase}.json.gz`))).data])));
 const report = { base, taskId, records: [], demoId, demoRecords: [], errors: [] };
@@ -117,7 +117,7 @@ try {
   assert.equal(await recordLocator('msg_1').count(), 0);
   assert.match(await page.locator('.snapshot-record-notice').innerText(), /not present in this snapshot/);
   // The demo is not a validation task of either release.
-  const tasks = [...JSON.parse(await readFile('public/data/tasks.json', 'utf8')), ...JSON.parse(await readFile('public/data/v1.1.0/tasks.json', 'utf8'))];
+  const tasks = [...JSON.parse(await readFile('public/data/v1.0.0/tasks.json', 'utf8')), ...JSON.parse(await readFile('public/data/v1.1.0/tasks.json', 'utf8'))];
   assert.equal(tasks.some(task => task.id === demoId), false);
   report.demoExcludedFromValidation = true;
   report.absentInitialDemoMessageDisclosed = true;

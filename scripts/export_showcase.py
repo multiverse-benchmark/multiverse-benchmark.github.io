@@ -22,7 +22,8 @@ DEMO_ID = "figure1-message-demo"
 # File name of the authored demo task, as the exported provenance records it.
 TASK_SOURCE_NAME = "figure1-message-demo.json"
 DEMO_DIR = f"demos/{DEMO_ID}"
-OUTPUT = DATA / "dinner-showcase.json"
+OUTPUT = DATA / DEMO_DIR / "showcase.json"
+RELEASES = ("v1.0.0", "v1.1.0")
 CONTACT_ID = "people/vip-julian-vance-001"
 
 
@@ -63,9 +64,10 @@ def build(task_source=None, cache_source=None, *, require_original=False, export
     fingerprints of the two sources. Regeneration requires both sources;
     validation works from the exported assets alone.
     """
-    validation = load("tasks.json")
-    assert len(validation) == load("manifest.json")["taskCount"]
-    assert DEMO_ID not in {task["id"] for task in validation}
+    for release in RELEASES:
+        validation = load(f"{release}/tasks.json")
+        assert len(validation) == load(f"{release}/manifest.json")["taskCount"]
+        assert DEMO_ID not in {task["id"] for task in validation}
     demo_manifest = load(f"{DEMO_DIR}/manifest.json")
     assert demo_manifest["validationTask"] is False
     for record in demo_manifest["files"]:
@@ -325,7 +327,7 @@ def main():
         assert OUTPUT.read_bytes() == payload, "Showcase differs from its exact authored/replay sources"
     else:
         OUTPUT.write_bytes(payload)
-    print(json.dumps({"asset": "data/dinner-showcase.json", "kind": "illustrative-adaptation", "validationTask": False,
+    print(json.dumps({"asset": f"data/{DEMO_DIR}/showcase.json", "kind": "illustrative-adaptation", "validationTask": False,
                       "bytes": len(payload), "sha256": sha(payload), "instructions": 3, "authoredSteps": 15,
                       "replayedToolCalls": 10, "evaluationRubrics": 0, "evidenceCards": 4}))
 

@@ -369,7 +369,7 @@ export type OverviewStageId = typeof OVERVIEW_STAGES[number]['id'];
 // ---------------------------------------------------------------------------
 // The worked example in the desktop. Its steps are OVERVIEW_STAGES and its
 // panels show the figure's content (OVERVIEW); the complete trajectory and the
-// desktop records are read from public/data/dinner-showcase.json at run time.
+// desktop records are read from public/data/demos/figure1-message-demo/showcase.json at run time.
 // Verifier descriptions: the Verifiers subsection of the paper.
 // ---------------------------------------------------------------------------
 export type TourStepId = OverviewStageId;

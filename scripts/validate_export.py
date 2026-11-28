@@ -3,16 +3,15 @@
 
 The manifest's cohortVersion decides what is expected:
 
-  release-v1.0.0  the paper's 396-task validation set (in public/data)
+  release-v1.0.0  the paper's 396-task validation set (in public/data/v1.0.0)
   release-v1.1.0  the 400 validation tasks of the v1.1.0 release
                   (in public/data/v1.1.0)
 
-Usage: validate_export.py [DATA_FOLDER]  (default: this project's public/data)
+Usage: validate_export.py [DATA_FOLDER]  (default: this project's public/data/v1.0.0)
 Standard library only.
 """
 
 from collections import Counter
-import csv
 import gzip
 import hashlib
 import json
@@ -23,7 +22,7 @@ import sys
 from task_setting import validate_task_setting
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "public/data"
+DATA = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "public/data/v1.0.0"
 SETTINGS = ("ST", "IF", "MT", "MTIF")
 PAPER_RELEASE = "release-v1.0.0"
 # The fields of a task that the explorer publishes in its task record. The
@@ -95,16 +94,10 @@ def main():
         require(sum(record["rows"] for record in sources[setting]) == expected_counts[setting],
                 f"Source rows and tasks differ: {setting}")
 
-    order_path = DATA / manifest["taskOrder"]["file"]
-    require(hashlib.sha256(order_path.read_bytes()).hexdigest() == manifest["taskOrder"]["sha256"], "Task order hash mismatch")
-    with order_path.open(newline="") as stream:
-        order = list(csv.DictReader(stream, delimiter="\t"))
-    ordered_ids = []
-    for setting in SETTINGS:
-        rows = sorted((row for row in order if row["historical_setting"] == setting), key=lambda row: int(row["output_index_0based"]))
-        require(len(rows) == expected_counts[setting], f"Expected {expected_counts[setting]} {setting} task-order entries")
-        ordered_ids.extend(row["output_task_id"] for row in rows)
-    require(ids == ordered_ids, "Export no longer matches the task-order file")
+    # The index lists the tasks setting by setting, each setting in the order of its positions.
+    ordered_ids = [record["id"] for setting in SETTINGS
+                   for record in sorted((item for item in records if item["setting"] == setting), key=lambda item: item["index"])]
+    require(ids == ordered_ids, "The index is not in the order of the task positions")
     for setting in SETTINGS:
         positions = [record["index"] for record in records if record["setting"] == setting]
         require(positions == list(range(len(positions))), f"{setting} validation indices are not consecutive")

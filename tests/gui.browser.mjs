@@ -10,7 +10,7 @@ const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:4173/');
 const output = process.env.QA_OUTPUT_DIR || 'artifacts/tests';
 const { chromium } = process.env.PLAYWRIGHT_MODULE ? await import(process.env.PLAYWRIGHT_MODULE) : await import('playwright');
 const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE || undefined, headless: true, args: ['--no-sandbox'] });
-const tasks = JSON.parse(await readFile(path.join(root, 'public/data/tasks.json'), 'utf8'));
+const tasks = JSON.parse(await readFile(path.join(root, 'public/data/v1.0.0/tasks.json'), 'utf8'));
 const remaining = new Set(tasks.flatMap(task => task.tools));
 let selected = [];
 while (remaining.size) {
@@ -44,7 +44,7 @@ try {
         window.__guiUnsupported = [];
         window.addEventListener('snapshot-tool-unavailable', event => window.__guiUnsupported.push(event.detail));
       });
-      const snapshot = JSON.parse(gunzipSync(await readFile(path.join(root, `public/data/states/${task.id}/${phase}.json.gz`))).toString());
+      const snapshot = JSON.parse(gunzipSync(await readFile(path.join(root, `public/data/v1.0.0/states/${task.id}/${phase}.json.gz`))).toString());
       await page.goto(new URL(`gui/index.html?task=${task.id}&phase=${phase}`, base).href, { waitUntil: 'domcontentloaded' });
       await page.locator('[data-app-id]').first().waitFor();
       const appIds = await page.locator('[data-app-id]').evaluateAll(elements => elements.map(element => element.dataset.appId));
@@ -139,7 +139,7 @@ try {
         await page.getByRole('navigation', { name: 'Desktop snapshot phase' }).getByRole('link', { name: /^Final/ }).click();
         await page.waitForURL(url => url.searchParams.get('phase') === 'final');
         await page.locator('[data-app-window="gridwell_mail"]').waitFor();
-        const finalSnapshot = JSON.parse(gunzipSync(await readFile(path.join(root, `public/data/states/${task.id}/final.json.gz`))).toString());
+        const finalSnapshot = JSON.parse(gunzipSync(await readFile(path.join(root, `public/data/v1.0.0/states/${task.id}/final.json.gz`))).toString());
         const selectedState = await page.evaluate(async () => (await (await fetch('./api/services/gridwell_mail/state')).json()).state);
         assert.deepEqual(selectedState, finalSnapshot.data.gridwell_mail, 'The native phase switch actually selects final records');
         assert.equal(new URL(page.url()).pathname.endsWith('/gui/index.html'), true);

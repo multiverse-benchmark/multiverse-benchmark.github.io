@@ -297,7 +297,7 @@ def build(args) -> dict:
                 fail(f"per-task counts differ from tasks.json for {task['task_id']}")
         checked_against_set = {"tasksJsonSha256": sha256(args.validation_set / "tasks.json"), "tasks": len(definitions)}
 
-    turns = derive(ROOT / "public" / "data")
+    turns = derive(ROOT / "public" / "data" / "v1.0.0")
     counts = {row[0]: row[-1] for row in turns["rows"]}
     for row in tasks:
         row.append(counts[row[0]])
@@ -364,7 +364,7 @@ def derive(data_root: Path) -> dict:
     prefix of the tool's name; hidden items are the hidden-information entries
     of the user goals; an instruction counts with its rubrics.
     """
-    reference_root = ROOT / "public" / "data"
+    reference_root = ROOT / "public" / "data" / "v1.0.0"
     is_paper = data_root == reference_root
     inputs = [data_root / "tasks.json", data_root / "tool-source" / "index.json", *sorted((data_root / "tasks").glob("*.json.gz"))]
     if not is_paper:
@@ -458,7 +458,7 @@ def build_release(release: str) -> dict:
     if columns != ["id", "setting", *[field for _, field in TASK_FIELDS], GOLD_USER_TURNS]:
         fail("the committed file has other task columns than this exporter writes")
 
-    reference = derive(ROOT / "public" / "data")
+    reference = derive(ROOT / "public" / "data" / "v1.0.0")
     if sorted(reference["rows"]) != sorted(paper["tasks"]):
         fail("the derivation does not reproduce the paper's per-task rows")
     for service in paper["services"]:

@@ -32,7 +32,7 @@ try {
   await frame.getByRole('link', { name: 'Download snapshot JSON (.gz)', exact: true }).click();
   const download = await downloadPromise;
   const downloaded = await readFile(await download.path());
-  const source = await readFile(path.join(root, `public/data/states/${taskId}/initial.json.gz`));
+  const source = await readFile(path.join(root, `public/data/v1.0.0/states/${taskId}/initial.json.gz`));
   const digest = bytes => createHash('sha256').update(bytes).digest('hex');
   assert.equal(digest(downloaded), digest(source), 'Embedded snapshot download is byte-identical to the selected source artifact');
   await frame.getByRole('button', { name: 'Close snapshot details', exact: true }).click();

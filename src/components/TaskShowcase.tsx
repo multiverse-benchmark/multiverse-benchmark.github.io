@@ -36,7 +36,7 @@ function atPointer(document: unknown, pointer: string): unknown {
 /** The tool outputs of the success case by step number, once loaded; 'failed' if they could not be loaded. */
 type ToolOutputs = Map<number, unknown> | 'failed' | null;
 
-/** The fields of public/data/dinner-showcase.json that the walkthrough reads. */
+/** The fields of the worked example's showcase.json (public/data/demos/figure1-message-demo/) that the walkthrough reads. */
 export interface ShowcaseData {
   task: { id: string; title: string; query: string; context: string; narrative: string; setting: string; services: string[]; userGoalSummary?: string; authoringPurpose?: string };
   goals: { id: string; text: string }[];

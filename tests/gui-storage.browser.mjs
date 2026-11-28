@@ -26,7 +26,7 @@ try {
   }, seeded);
 
   const desktop = await context.newPage();
-  const expectedState = async (id, phase) => JSON.parse(gunzipSync(await readFile(`public/data/states/${id}/${phase}.json.gz`))).data.gridwell_mail;
+  const expectedState = async (id, phase) => JSON.parse(gunzipSync(await readFile(`public/data/v1.0.0/states/${id}/${phase}.json.gz`))).data.gridwell_mail;
   const checkState = async (id, phase) => {
     await desktop.waitForSelector('[data-app-window="gridwell_mail"]');
     const stored = await desktop.evaluate(async keys => {

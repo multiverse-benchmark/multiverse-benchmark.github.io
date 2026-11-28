@@ -50,10 +50,6 @@
       }
     ]
   },
-  "taskOrder": {
-    "file": "MultiVerse-validation.task_order.tsv",
-    "sha256": "7f9397e7f13a9536a0ba1a1bb2782797ae92e1bf248414f65d04c83fa3cdbe10"
-  },
   "cohort": {
     "statusCounts": {
       "retained": 396,

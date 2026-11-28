@@ -72,7 +72,7 @@ export const EnvironmentDemo = forwardRef<EnvironmentDemoHandle>(function Enviro
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchStaticJson<ShowcaseData>('data/dinner-showcase.json', controller.signal).then(setShowcase).catch(error => { if (error.name !== 'AbortError') setShowcaseError(error.message); });
+    fetchStaticJson<ShowcaseData>(`data/demos/${demoId}/showcase.json`, controller.signal).then(setShowcase).catch(error => { if (error.name !== 'AbortError') setShowcaseError(error.message); });
     return () => controller.abort();
   }, []);
 
@@ -258,7 +258,7 @@ export const EnvironmentDemo = forwardRef<EnvironmentDemoHandle>(function Enviro
         {showcase
           ? <TaskShowcase data={showcase} activeStep={activeStep} onSelectStep={(step, options) => selectStep(step, { ...options, scroll: 'keep' })} onNavigate={target => inspectTarget(target)} activeTarget={shown.targetId} />
           : showcaseError
-            ? <p className="showcase-error" role="alert">The example could not be loaded. <a href={`${import.meta.env.BASE_URL}data/dinner-showcase.json`}>Open the example data.</a></p>
+            ? <p className="showcase-error" role="alert">The example could not be loaded. <a href={`${import.meta.env.BASE_URL}data/demos/${demoId}/showcase.json`}>Open the example data.</a></p>
             : <p className="showcase-loading" role="status">Loading the example…</p>}
       </div>
 

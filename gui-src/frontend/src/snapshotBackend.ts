@@ -20,11 +20,11 @@ export const taskId = snapshotParams.get('task') || ''
 export const demoId = snapshotParams.get('demo') || ''
 export const isIllustrativeDemo = demoId === 'figure1-message-demo'
 export const snapshotPhase = snapshotParams.get('phase') === 'final' ? 'final' : 'initial'
-// The task files of the paper's release (v1.0.0) are in ../data; a later release named in the
-// link (?release=v1.1.0) keeps its files in a folder of its own, ../data/<release>.
+// Each release keeps its task files in a folder of its own, ../data/<release>. A link names the
+// release (?release=v1.1.0); without one the desktop shows the paper's release.
 const PAPER_RELEASE = 'v1.0.0'
 const release = snapshotParams.get('release') || ''
-const taskDataRoot = /^v\d+\.\d+\.\d+$/.test(release) && release !== PAPER_RELEASE ? `../data/${release}/` : '../data/'
+const taskDataRoot = `../data/${/^v\d+\.\d+\.\d+$/.test(release) ? release : PAPER_RELEASE}/`
 export const snapshotDataPath = isIllustrativeDemo
   ? `../data/demos/${demoId}/${snapshotPhase}.json.gz`
   : `${taskDataRoot}states/${encodeURIComponent(taskId)}/${snapshotPhase}.json.gz`
