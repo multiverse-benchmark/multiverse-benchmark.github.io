@@ -1,0 +1,63 @@
+/*
+ * The video button of the title block and the player it opens over the page.
+ */
+
+/* The button that plays something stands out from the links around it. */
+.paper-links .paper-button--video {
+  border: 0;
+  background: var(--mv-purple);
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+}
+.paper-links .paper-button--video:hover { background: color-mix(in srgb, var(--mv-purple) 86%, #000); }
+
+/*
+ * The player: the video as large as the window allows, on a dimmed page. The
+ * video ends with a caption at its lower edge, and a browser draws its controls
+ * over the lower edge of a video. So the box of the video is taller than the
+ * picture by a strip for the controls, and the picture sits at the top of it.
+ */
+.showcase-video {
+  --controls-strip: 72px;
+  /* As wide as the window allows, and no wider than the height of the window leaves room for. */
+  --player-width: min(1100px, calc(100vw - 32px), calc((100vh - 32px - var(--controls-strip)) * 1920 / 1508));
+  width: var(--player-width);
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #0b0b14;
+  overflow: visible;
+}
+.showcase-video::backdrop { background: rgb(8 8 16 / 78%); }
+.showcase-video video {
+  display: block;
+  width: 100%;
+  /* The video is 1920 by 1508. */
+  height: calc(var(--player-width) * 1508 / 1920 + var(--controls-strip));
+  object-fit: contain;
+  object-position: top center;
+  border-radius: 12px;
+  background: #0b0b14;
+}
+.showcase-video-close {
+  position: absolute;
+  /* Above the video, which comes after it and would otherwise take its clicks. */
+  z-index: 1;
+  top: -14px;
+  right: -14px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #14141f;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 35%);
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .showcase-video-close { top: 8px; right: 8px; }
+}

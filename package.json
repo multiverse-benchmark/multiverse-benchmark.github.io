@@ -29,7 +29,8 @@
     "validate:showcase": "python3 scripts/export_showcase.py --validate-only",
     "test:gui:records": "node tests/gui-records.browser.mjs",
     "test:calendar": "node --test tests/calendar-snapshot.test.mjs",
-    "test:calendar:browser": "node tests/calendar-timezone.browser.mjs"
+    "test:calendar:browser": "node tests/calendar-timezone.browser.mjs",
+    "test:video": "node tests/showcase-video.browser.mjs"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.3.3",

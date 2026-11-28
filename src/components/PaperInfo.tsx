@@ -4,6 +4,7 @@ import { AFFILIATIONS, AUTHORS, BIBTEX, CODE_IS_PUBLIC, CODE_URL, DATA_IS_PUBLIC
 import { CONTACT_EMAIL } from '../content/paper';
 import { RELEASE_DIFFERENCES_LINK, RELEASE_LINE } from '../content/releases';
 import { RELEASES, setRelease, useRelease } from '../lib/release';
+import { ShowcaseVideo } from './ShowcaseVideo';
 import { SectionHeading } from './site/SectionHeading';
 import { RELEASES_URL } from './site/SiteChrome';
 import './paper-info.css';
@@ -153,8 +154,9 @@ function Bibtex() {
 
 /**
  * The title block that opens the page, as on a paper's first page: title,
- * authors, and links to the paper, the codebase, and the dataset, followed by
- * buttons to the results section of this page and to the task explorer. The BibTeX
+ * authors, links to the paper, the codebase, and the dataset, and the button
+ * that plays the one-minute video, followed by buttons to the results section
+ * of this page and to the task explorer. The BibTeX
  * entry is the Citation section at the end of the page (<Citation />).
  */
 export function PaperInfo({ sections }: { sections: PaperSectionLinks }) {
@@ -164,9 +166,10 @@ export function PaperInfo({ sections }: { sections: PaperSectionLinks }) {
     <h1 className="paper-title">{PAPER_TITLE}</h1>
     <Byline />
     <div className="paper-links">
-      {/* Published elsewhere, then on this page: the row breaks between the two groups first. */}
+      {/* Published elsewhere and the one-minute video, then on this page: the row breaks between the two groups first. */}
       <div className="paper-links-group">
         <PaperLinks />
+        <ShowcaseVideo />
       </div>
       <div className="paper-links-group">
         <SectionLinks sections={sections} />
