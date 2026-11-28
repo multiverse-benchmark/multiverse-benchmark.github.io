@@ -1,4 +1,4 @@
-import { useId, useRef, type JSX, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useId, useRef, type JSX, type KeyboardEvent } from 'react';
 import { ArrowUpRight, Download, Mail, Upload } from 'lucide-react';
 import '../paper/paper.css';
 import './results.css';
@@ -14,6 +14,9 @@ import { RUNS_COPY } from '../runs/copy';
 import { keepReadingPosition } from '../site/ReleaseSwitch';
 import { RESULT_EXPLORER_URL } from '../site/SiteChrome';
 import { WhyNote } from './WhyNote';
+
+// Cost against success rate, under the table of the latest release's result sets; recharts loads with it.
+const CostChart = lazy(() => import('../leaderboard/CostChart'));
 
 const CSV_FILE_NAME: Record<ResultSet, string> = {
   'paper-validation': `multiverse-${PAPER_RELEASE}-validation-results.csv`,
@@ -202,6 +205,10 @@ export function ResultsSection(): JSX.Element {
           Download results (CSV)
         </button>
       </div>
+
+      {isLeaderboard && (results.set === 'validation' || results.set === 'test') && <Suspense fallback={null}>
+        <CostChart set={results.set} models={board.models} />
+      </Suspense>}
 
     </div>
   </div>;

@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "pricesOn": "2026-11-28",
+  "generatedBy": "/storage/output/paper_analysis/2026-11-28_v110_token_totals/export_page_costs.py",
+  "sets": {
+    "validation": {
+      "models": [
+        {
+          "id": "gemini_4_argon",
+          "effort": "high",
+          "cost": 412.27,
+          "costNoCache": 1860.05,
+          "caching": "estimated",
+          "price": "introductory"
+        },
+        {
+          "id": "claude_fable_5_1",
+          "effort": "high",
+          "cost": 1004.69,
+          "costNoCache": 5264.53,
+          "caching": "recorded"
+        },
+        {
+          "id": "claude_opus_5_5",
+          "effort": "high",
+          "cost": 450.64,
+          "costNoCache": 2175.82,
+          "caching": "recorded"
+        },
+        {
+          "id": "gpt_6_astra",
+          "effort": "high",
+          "cost": 760.79,
+          "costNoCache": 3058.03,
+          "caching": "estimated"
+        },
+        {
+          "id": "gpt_6_1_sol",
+          "effort": "high",
+          "cost": 128.3,
+          "costNoCache": 613.99,
+          "caching": "estimated"
+        },
+        {
+          "id": "claude_sonnet_5_5",
+          "effort": "high",
+          "cost": 223.82,
+          "costNoCache": 971.62,
+          "caching": "recorded"
+        },
+        {
+          "id": "gemini_3_8_flash_thinking",
+          "effort": "high",
+          "cost": 205.96,
+          "costNoCache": 1271.18,
+          "caching": "estimated",
+          "price": "introductory"
+        },
+        {
+          "id": "deepseek_v4_1_flash",
+          "effort": "high",
+          "cost": 38.92,
+          "costNoCache": 249.88,
+          "caching": "estimated"
+        },
+        {
+          "id": "gpt_5_6_sol",
+          "effort": "high",
+          "cost": 287.06,
+          "costNoCache": 1314.82,
+          "caching": "estimated",
+          "price": "promotional"
+        },
+        {
+          "id": "gemini_3_5_flash_thinking",
+          "effort": "high",
+          "cost": 215.55,
+          "costNoCache": 1053.94,
+          "caching": "estimated"
+        },
+        {
+          "id": "kimi_k3",
+          "effort": "high",
+          "cost": 246.12,
+          "costNoCache": 1164.57,
+          "caching": "estimated"
+        },
+        {
+          "id": "glm_5_3",
+          "effort": "high",
+          "cost": 194.22,
+          "costNoCache": 733.47,
+          "caching": "estimated"
+        }
+      ],
+      "selfHosted": [
+        {
+          "id": "inkling_2_mini",
+          "effort": "high",
+          "cost": 39.44,
+          "gpus": [
+            {
+              "gpu": "H100 PCIe",
+              "hours": 10.92,
+              "rate": 2.89
+            },
+            {
+              "gpu": "B200",
+              "hours": 0.88,
+              "rate": 8.99
+            }
+          ]
+        }
+      ]
+    },
+    "test": {
+      "models": [
+        {
+          "id": "gemini_4_argon",
+          "effort": "high",
+          "cost": 451.32,
+          "costNoCache": 2120.1,
+          "caching": "estimated",
+          "price": "introductory"
+        },
+        {
+          "id": "claude_fable_5_1",
+          "effort": "high",
+          "cost": 1091.09,
+          "costNoCache": 5669.01,
+          "caching": "recorded"
+        },
+        {
+          "id": "claude_opus_5_5",
+          "effort": "high",
+          "cost": 487.12,
+          "costNoCache": 2304.8,
+          "caching": "recorded"
+        },
+        {
+          "id": "gpt_6_astra",
+          "effort": "high",
+          "cost": 842.39,
+          "costNoCache": 3280.85,
+          "caching": "estimated"
+        },
+        {
+          "id": "gpt_6_1_sol",
+          "effort": "high",
+          "cost": 147.66,
+          "costNoCache": 697.0,
+          "caching": "estimated"
+        },
+        {
+          "id": "claude_sonnet_5_5",
+          "effort": "high",
+          "cost": 254.36,
+          "costNoCache": 1107.3,
+          "caching": "recorded"
+        },
+        {
+          "id": "gemini_3_8_flash_thinking",
+          "effort": "high",
+          "cost": 237.91,
+          "costNoCache": 1497.99,
+          "caching": "estimated",
+          "price": "introductory"
+        },
+        {
+          "id": "deepseek_v4_1_flash",
+          "effort": "high",
+          "cost": 45.61,
+          "costNoCache": 280.09,
+          "caching": "estimated"
+        },
+        {
+          "id": "gpt_5_6_sol",
+          "effort": "high",
+          "cost": 323.42,
+          "costNoCache": 1493.91,
+          "caching": "estimated",
+          "price": "promotional"
+        },
+        {
+          "id": "gemini_3_5_flash_thinking",
+          "effort": "high",
+          "cost": 264.76,
+          "costNoCache": 1388.37,
+          "caching": "estimated"
+        },
+        {
+          "id": "kimi_k3",
+          "effort": "high",
+          "cost": 270.48,
+          "costNoCache": 1274.39,
+          "caching": "estimated"
+        },
+        {
+          "id": "glm_5_3",
+          "effort": "high",
+          "cost": 218.94,
+          "costNoCache": 828.89,
+          "caching": "estimated"
+        }
+      ],
+      "selfHosted": []
+    }
+  }
+}

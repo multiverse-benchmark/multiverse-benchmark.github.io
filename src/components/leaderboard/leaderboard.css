@@ -1346,3 +1346,56 @@
 .lb[data-scrollable='true'] .lb-row > .lb-model {
   border-right: 1px solid var(--mv-line-strong);
 }
+
+/* Cost against success rate (CostChart.tsx), under the table of the latest release's result sets. */
+.cost-chart {
+  margin-top: 20px;
+}
+
+.cost-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.cost-plot {
+  min-width: 720px;
+  height: 26rem;
+}
+
+.cost-label {
+  fill: var(--mv-ink);
+  font-size: 12px;
+}
+
+.cost-note {
+  margin: 4px 0 0;
+  color: var(--mv-ink-3);
+  font-size: 12px;
+}
+
+.cost-swatch {
+  border-radius: 50%;
+}
+
+/* The keys of how a model was run stand apart from those of the model groups. */
+.cost-legend-run {
+  margin-left: 12px;
+}
+
+.cost-legend-run span:last-child,
+.lbch-legend .cost-legend-run ~ li span:last-child {
+  color: var(--mv-ink-3);
+}
+
+.cost-tip p {
+  text-align: left;
+}
+
+.cost-swatch-diamond {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: 0 1px;
+  transform: rotate(45deg);
+  forced-color-adjust: none;
+}
