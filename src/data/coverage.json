@@ -10,7 +10,7 @@
     "serviceCoverageRangePercent": [81, 98],
     "measurement": {
       "date": "2026-11-28",
-      "fileListSha256": "5f35a28824a831c8a5e8ce9b67963c41dc1fdc2873612c696abec60f81b914c9",
+      "fileListSha256": "274f0d33e19249654531bf6e15dce1ceb14d30a88a57ba9f1687873c78bb6fa6",
       "method": "Statement coverage (coverage.py) of the Python code under APIs/, tests excluded, from `coverage run -m pytest` followed by `coverage report`, run in the release's folder (api_runtime/v1.1.0) with the folder's own coverage settings. `fileListSha256` is the SHA-256 of the folder's SHA256SUMS.",
       "statements": 135135,
       "missedStatements": 15051,
