@@ -19,7 +19,7 @@ import {
   type LabelProps,
 } from "recharts";
 import { Pager } from "@/components/paper/Pager";
-import { clampPage, pageRange, pageSlice } from "@/lib/pagination";
+import { ENTRIES_PER_PAGE, clampPage, pageRange, pageSlice } from "@/lib/pagination";
 import { effortLabel } from "@/lib/runDetails";
 import { HARNESS_COLORS, SETTING_COLORS } from "@/lib/taskSettingStyle";
 import {
@@ -81,6 +81,8 @@ interface TickProps {
  */
 function ModelTick({ x = 0, y = 0, payload, models, onSelect }: TickProps) {
   const name = payload?.value ?? "";
+  // An empty place of a page that is not full has no name.
+  if (isEmptyPlace(name)) return null;
   const lines = nameLines(name);
   const model = models?.get(name);
   const select = model && onSelect ? () => onSelect(model.key) : undefined;
@@ -138,6 +140,17 @@ interface LeaderboardChartProps {
 }
 
 type Datum = Record<string, string | number | [number, number] | undefined>;
+
+/**
+ * A page of the chart always has the places of a full page, so that the bars
+ * of two models are as wide as the bars of ten. The places after the last
+ * model are empty: a name of zero-width spaces, which draws nothing, and no
+ * value.
+ */
+const EMPTY_PLACE = "\u200b";
+const isEmptyPlace = (name: unknown): boolean => typeof name === "string" && name.length > 0 && name.split(EMPTY_PLACE).join("") === "";
+const emptyPlaces = (filled: number): Datum[] =>
+  Array.from({ length: Math.max(0, ENTRIES_PER_PAGE - filled) }, (_, at) => ({ name: EMPTY_PLACE.repeat(at + 1) }));
 
 function intervalFor(datum: Datum, key: string): [number, number] | undefined {
   const interval = datum[`${key}:ci95`];
@@ -221,6 +234,8 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
     }
     return datum;
   });
+  // What the chart lays out: the models of the page, then empty places up to a full page.
+  const places = [...data, ...emptyPlaces(data.length)];
 
   const title = axis === "settings" ? "Success rate by task setting" : "Success rate by harness";
   const hasIntervals = data.some((datum) => series.some((column) => intervalFor(datum, column.key)));
@@ -260,9 +275,9 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
           tabIndex={0}
           aria-label={`${title}, bar chart of ${shown.length} models${hasIntervals ? " with 95% task-bootstrap confidence intervals" : ""}. Mean success rates also appear in the table below.`}
         >
-          <div className="lbch-plot" style={{ minWidth: data.length * GROUP_MIN_WIDTH + AXIS_WIDTH }}>
+          <div className="lbch-plot" style={{ minWidth: places.length * GROUP_MIN_WIDTH + AXIS_WIDTH }}>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data} margin={{ top: 18, right: 16, bottom: 4, left: 0 }} barCategoryGap="20%" barGap={2}>
+              <BarChart data={places} margin={{ top: 18, right: 16, bottom: 4, left: 0 }} barCategoryGap="20%" barGap={2}>
                 <CartesianGrid vertical={false} stroke="var(--mv-line)" />
                 <XAxis
                   dataKey="name"
@@ -288,6 +303,7 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
                   content={({ active, payload }) => {
                     if (!active || !payload?.length) return null;
                     const datum = payload[0].payload as Datum;
+                    if (isEmptyPlace(datum.name)) return null;
                     return (
                       <div className="lbch-tip" tabIndex={0} aria-label={`Results for ${datum.name}`}>
                         <p className="lbch-tip-name">{datum.name}</p>

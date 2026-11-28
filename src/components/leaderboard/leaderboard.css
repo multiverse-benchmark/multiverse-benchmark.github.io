@@ -276,7 +276,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  /* The count follows the pager: at the end of the line the release switch of the window can cover it. */
+  justify-content: flex-start;
   gap: 8px 16px;
   margin-top: 10px;
   color: var(--mv-ink-3);
