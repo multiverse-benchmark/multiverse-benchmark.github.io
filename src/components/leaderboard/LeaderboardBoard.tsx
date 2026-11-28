@@ -151,6 +151,12 @@ interface LeaderboardBoardProps {
   unavailableHarnesses?: UnavailableHarnessCopy;
   /** Names the result set on show: a change of set sends the chart and the table back to their start. */
   boardKey: string;
+  /**
+   * Whether the chart and the table are frames that scroll, for a board that grows with
+   * submissions: the chart holds twelve models, the table about twelve rows. Otherwise both
+   * show every model at once.
+   */
+  framed?: boolean;
   /** What every number is ("Success rate (%) on the 400 validation tasks ..."). The table's caption opens with it. */
   metric?: string;
   /** Opens a run's own results, where the board has them. */
@@ -174,6 +180,7 @@ export function LeaderboardBoard({
   availableHarnesses,
   unavailableHarnesses,
   boardKey,
+  framed = false,
   metric,
   onSelectModel,
 }: LeaderboardBoardProps) {
@@ -291,6 +298,7 @@ export function LeaderboardBoard({
           subtitle={chartSubtitle}
           harnesses={harnessesWithResults}
           viewKey={viewKey}
+          framed={framed}
           onSelectModel={(key) => setRevealed((last) => ({ key, nonce: (last?.nonce ?? 0) + 1 }))}
         />
       </Suspense>
@@ -310,6 +318,7 @@ export function LeaderboardBoard({
         access={access}
         onAccessChange={setAccess}
         viewKey={viewKey}
+        framed={framed}
         reveal={revealed}
         onSelectModel={onSelectModel}
       />

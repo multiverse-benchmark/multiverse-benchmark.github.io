@@ -588,15 +588,19 @@
  * hidden labels inside the table, so they scroll with it instead of widening
  * the page.
  */
-/*
- * The table's frame: twelve rows of a wide table at most, and never more than
- * most of the window. More rows scroll inside it, under the column headings.
- */
 .lb-scroll {
   position: relative;
-  max-height: min(80vh, 782px);
   overflow: auto;
   container-type: inline-size;
+}
+
+/*
+ * A framed table (a board that grows with submissions): twelve rows of a wide
+ * table at most, and never more than most of the window. More rows scroll
+ * inside it, under the column headings.
+ */
+.lb-scroll[data-framed='true'] {
+  max-height: min(80vh, 782px);
 }
 
 /* The column headings stay in view while the rows scroll under them. */

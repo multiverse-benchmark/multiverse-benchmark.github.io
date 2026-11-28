@@ -63,14 +63,16 @@ among equals in the order of the file.
 
 ## Many entries
 
-Every view that lists the entries holds all of them in a frame of its own
-that scrolls. The leaderboard's table and the list of runs in the
-"Trajectories" tab of a task scroll down, under their headings. The bar chart
-scrolls sideways past a rate axis that stays in place, and a group of bars is
+Every view that lists the entries of the validation set leaderboard holds all
+of them in a frame of its own that scrolls. The leaderboard's table and the
+list of runs in the "Trajectories" tab of a task scroll down, under their
+headings. The bar chart scrolls sideways past a rate axis that stays in place, and a group of bars is
 as wide as it is with `MODELS_IN_FRAME` (12) models in the frame
 (`src/components/leaderboard/LeaderboardChart.tsx`). The columns of the result
 explorer scroll sideways too. A link to an entry brings it into view inside
-its frame, and the CSV under the leaderboard holds every entry.
+its frame, and the CSV under the leaderboard holds every entry. The boards of
+the test set and of v1.0.0 do not grow, so their table and chart show every
+model at once (`framed` in `src/components/leaderboard/LeaderboardBoard.tsx`).
 
 ## Scripts that write the run data
 

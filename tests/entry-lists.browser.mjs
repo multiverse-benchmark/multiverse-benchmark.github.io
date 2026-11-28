@@ -1,7 +1,8 @@
-// The views that list the entries of the leaderboard hold every entry, each in a frame of its
-// own that scrolls: the ranked table and the list of runs of a task scroll down, under their
-// headings; the bar chart and the columns of the result explorer scroll sideways. No entry is
-// left out, and a link to an entry brings it into view inside its frame.
+// The views that list the entries of the validation set leaderboard hold every entry, each in a
+// frame of its own that scrolls: the ranked table and the list of runs of a task scroll down,
+// under their headings; the bar chart and the columns of the result explorer scroll sideways. No
+// entry is left out, and a link to an entry brings it into view inside its frame. The boards of
+// the test set and of v1.0.0 do not grow, and show every model at once.
 //
 // The suite reads what it expects from the served site itself, so it holds for the site as
 // built and for a preview built with many more entries (scripts/tests/make_trial_entries.py):
@@ -47,8 +48,11 @@ const inView = (locator, frame, inWindow = false) => locator.evaluate((node, [se
   return inside && (!window_ || (box.top >= 0 && box.bottom <= window.innerHeight));
 }, [frame, inWindow]);
 
-/** The table of a result set: every model a row, ranks in order, a truthful count, and a frame that scrolls under its headings. */
-async function checkTable(page, label) {
+/**
+ * The table of a result set: every model a row, ranks in order, a truthful count. A framed table
+ * (the validation set) scrolls under its headings; any other shows every row at once.
+ */
+async function checkTable(page, label, framed = true) {
   const board = page.locator('[data-leaderboard-board]');
   const region = board.locator('.lb-scroll');
   const rows = await rowKeys(board);
@@ -62,8 +66,9 @@ async function checkTable(page, label) {
   assert(count.startsWith(`${total} models`) || count.startsWith(`${total} of `), `${label}: the count "${count}" says how many models are listed`);
 
   const frame = await region.evaluate(node => ({ height: node.clientHeight, content: node.scrollHeight, window: window.innerHeight }));
-  assert(frame.height <= frame.window * 0.8 + 1, `${label}: the frame is at most 80% of the window high`);
+  if (framed) assert(frame.height <= frame.window * 0.8 + 1, `${label}: the frame is at most 80% of the window high`);
   const tall = frame.content > frame.height + 1;
+  if (!framed) assert.equal(tall, false, `${label}: every row shows, with no frame to scroll`);
   assert.equal(await board.locator('[data-lb-scroll-down]').count(), tall ? 1 : 0, `${label}: the count says to scroll exactly when the rows are taller than the frame`);
   if (tall) {
     await region.evaluate(node => { node.scrollTop = node.scrollHeight; });
@@ -181,13 +186,15 @@ async function checkTable(page, label) {
   // The other result sets list every model the same way.
   await page.getByRole('tab', { name: /Test set/ }).click();
   await page.locator('[data-result-set="test"]').waitFor();
-  const test = await checkTable(page, 'test set');
+  const test = await checkTable(page, 'test set', false);
+  assert.equal(await page.locator('[data-chart-scroll-hint]').count(), 0, 'test set: the chart shows every model');
   await page.goto(new URL('index.html?release=v1.0.0#results', base).href, { waitUntil: 'networkidle' });
   await page.locator('[data-leaderboard-board]').waitFor();
-  const paper = await checkTable(page, 'paper');
+  const paper = await checkTable(page, 'paper', false);
+  assert.equal(await page.locator('[data-chart-scroll-hint]').count(), 0, 'paper: the chart shows every model');
   await page.getByRole('radiogroup', { name: 'Columns', exact: true }).getByRole('radio', { name: 'Harnesses', exact: true }).click();
-  await checkTable(page, 'paper, harness columns');
-  check(`test set (${test.total} models) and the paper's result set (${paper.total} models, also with harness columns): every model a row`);
+  await checkTable(page, 'paper, harness columns', false);
+  check(`test set (${test.total} models) and the paper's result set (${paper.total} models, also with harness columns): every model shows at once, with no frame to scroll`);
   assert.deepEqual(errors, [], 'no page errors');
   await page.close();
 }

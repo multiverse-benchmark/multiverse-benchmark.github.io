@@ -73,6 +73,8 @@ interface LeaderboardTableProps {
   onAccessChange: (access: AccessFilter) => void;
   /** Names the view on show; when it changes, the rows start from the first one again. */
   viewKey: string;
+  /** Whether the rows scroll inside a frame of about twelve rows; otherwise every row shows. */
+  framed: boolean;
   /** A row to show: the table brings it into view, marks it for a moment and moves the focus to its name. A new `nonce` asks again. */
   reveal?: { key: string; nonce: number } | null;
   onSelectModel?: (run: MultiverseModel) => void;
@@ -103,6 +105,7 @@ export function LeaderboardTable({
   access,
   onAccessChange,
   viewKey,
+  framed,
   reveal,
   onSelectModel,
 }: LeaderboardTableProps) {
@@ -608,7 +611,7 @@ export function LeaderboardTable({
         </div>
 
         <div className="lb-frame">
-          <div className="lb-scroll" ref={region} role="region" aria-label="Leaderboard table" tabIndex={0}>
+          <div className="lb-scroll" data-framed={framed} ref={region} role="region" aria-label="Leaderboard table" tabIndex={0}>
             <table
               className="lb-table"
               aria-labelledby={captionId}

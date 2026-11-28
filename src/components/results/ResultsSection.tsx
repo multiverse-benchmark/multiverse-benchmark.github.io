@@ -185,6 +185,8 @@ export function ResultsSection(): JSX.Element {
         availableHarnesses={board.harnesses}
         unavailableHarnesses={unavailableHarnesses}
         boardKey={results.set}
+        // Only the validation set leaderboard grows with submissions; the other sets show every model at once.
+        framed={results.set === 'validation'}
         metric={copy.metric}
       />
 

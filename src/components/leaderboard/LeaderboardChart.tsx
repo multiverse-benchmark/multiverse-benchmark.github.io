@@ -31,16 +31,22 @@ import {
 } from "@/lib/leaderboardFilters";
 import type { HarnessOption, TaskSettingFilter } from "@/types/platform";
 
-/** Characters per line of a model name under its bars. */
+/** Characters per line of a model name under its bars, and under a narrower group of bars. */
 const LINE_LIMIT = 14;
+const NARROW_LINE_LIMIT = 11;
 /**
- * How many models fill the chart's frame. A group of bars is as wide as it is with this many
- * models in the frame, whatever the number of models: more of them scroll sideways inside the
- * frame, and fewer leave the rest of the frame empty.
+ * How many models fill the frame of a chart that scrolls (`framed`). A group of bars is as wide
+ * as it is with this many models in the frame, whatever the number of models: more of them
+ * scroll sideways inside the frame, and fewer leave the rest of the frame empty.
  */
 const MODELS_IN_FRAME = 12;
 /** The least width a model's group of bars may have, in a frame too narrow for MODELS_IN_FRAME groups. */
 const GROUP_MIN_WIDTH = 84;
+/**
+ * The least width of a group in a chart that shows all its models at once: narrower, with names
+ * in shorter lines, so that twelve models fit the frame of a laptop screen.
+ */
+const UNFRAMED_GROUP_MIN_WIDTH = 69;
 /** Room for the rate axis on the left. */
 const RATE_AXIS_WIDTH = 48;
 /** The rates the axis names. */
@@ -49,12 +55,12 @@ const RATE_TICKS = [0, 25, 50, 75, 100];
 const PLOT_MARGIN = { top: 18, bottom: 4 };
 
 /** Split a model name into at most two short lines, ellipsising what doesn't fit. */
-function nameLines(name: string): string[] {
+function nameLines(name: string, limit: number): string[] {
   const base = name.split(" (")[0].split("/").pop() ?? name;
   const lines: string[] = [];
   let current = "";
   for (const word of base.split(" ")) {
-    if (current && `${current} ${word}`.length > LINE_LIMIT) {
+    if (current && `${current} ${word}`.length > limit) {
       lines.push(current);
       current = word;
     } else {
@@ -63,7 +69,7 @@ function nameLines(name: string): string[] {
   }
   lines.push(current);
   const clipped = lines.slice(0, 2).map((line) =>
-    line.length > LINE_LIMIT ? `${line.slice(0, LINE_LIMIT - 1)}…` : line,
+    line.length > limit ? `${line.slice(0, limit - 1)}…` : line,
   );
   if (lines.length > 2) clipped[1] = `${clipped[1].replace(/…$/, "")}…`;
   return clipped;
@@ -80,6 +86,8 @@ interface TickProps {
   models?: Map<string, TickModel>;
   /** Shows a model's row in the table. */
   onSelect?: (rowKey: string) => void;
+  /** Characters per line of the name. */
+  lineLimit?: number;
 }
 
 /**
@@ -87,11 +95,11 @@ interface TickProps {
  * a line of its own, as the table shows it after the name. The name is a
  * control: it takes the reader to the model's row in the table.
  */
-function ModelTick({ x = 0, y = 0, payload, models, onSelect }: TickProps) {
+function ModelTick({ x = 0, y = 0, payload, models, onSelect, lineLimit = LINE_LIMIT }: TickProps) {
   const name = payload?.value ?? "";
-  // An empty place of a page that is not full has no name.
+  // An empty place of a frame that is not full has no name.
   if (isEmptyPlace(name)) return null;
-  const lines = nameLines(name);
+  const lines = nameLines(name, lineLimit);
   const model = models?.get(name);
   const select = model && onSelect ? () => onSelect(model.key) : undefined;
   const onKeyDown = (event: KeyboardEvent<SVGGElement>) => {
@@ -143,6 +151,11 @@ interface LeaderboardChartProps {
   harnesses: HarnessOption[];
   /** Names the view on show; when it changes, the chart starts from its first model again. */
   viewKey: string;
+  /**
+   * Whether the chart is a frame of MODELS_IN_FRAME models that scrolls sideways, for a board
+   * that grows with submissions. Otherwise the groups share the frame and every model shows.
+   */
+  framed: boolean;
   /** Shows a model's row in the table; the names under the bars call it. */
   onSelectModel?: (rowKey: string) => void;
 }
@@ -185,10 +198,11 @@ const colorOf = (axis: ColumnAxis, key: string): string =>
 /**
  * The table's numbers as grouped bars: one group per model, one bar per column
  * (task setting or harness). The models keep one order whatever is selected.
- * The frame holds MODELS_IN_FRAME of them; the rest scroll sideways inside it,
- * past the rate axis, which stays in place.
+ * A framed chart holds MODELS_IN_FRAME of them and the rest scroll sideways
+ * inside it, past the rate axis, which stays in place. An unframed chart
+ * shows every model; only a frame too narrow for them (a phone) scrolls.
  */
-export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, subtitle, harnesses, viewKey, onSelectModel }: LeaderboardChartProps) {
+export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, subtitle, harnesses, viewKey, framed, onSelectModel }: LeaderboardChartProps) {
   const series = columns.filter((column) => !column.summary || (axis === "settings" && column.setting === "all"));
   const harnessLabel = (id: string) => harnesses.find((h) => h.id === id)?.label ?? id;
   // A model with no result in any of the columns has no bars and takes no place.
@@ -196,19 +210,24 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
   // One series selected: it is drawn in full with its values, and the rest recede.
   const single = series.some((column) => column.key === selectedKey);
 
-  /* A chart wider than its frame scrolls sideways; the frame says so while it does. */
+  /*
+   * The width of the frame, which follows the window. Whether the plot is wider, and so scrolls
+   * sideways, follows from it (below): read off the page, it would catch the drawing of the
+   * previous result set, which is wider for a moment while the chart redraws.
+   */
   const scroller = useRef<HTMLDivElement>(null);
-  const [scrollable, setScrollable] = useState(false);
+  const [frameWidth, setFrameWidth] = useState(0);
+  const empty = shown.length === 0 || series.length === 0;
   useLayoutEffect(() => {
     const element = scroller.current;
     if (!element) return;
-    const measure = () => setScrollable(element.scrollWidth > element.clientWidth + 1);
+    const measure = () => setFrameWidth(element.clientWidth);
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [shown.length, series.length]);
+  }, [empty]);
   /* Another view starts from its first model. */
   useLayoutEffect(() => {
     scroller.current?.scrollTo({ left: 0 });
@@ -241,8 +260,14 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
     }
     return datum;
   });
-  // What the chart lays out: the models, then empty places up to a full frame.
-  const places = [...data, ...emptyPlaces(data.length)];
+  // What the chart lays out: the models, and in a framed chart empty places up to a full frame.
+  const places = framed ? [...data, ...emptyPlaces(data.length)] : data;
+  // The width of a group; names wrap sooner in a narrower one.
+  const groupMinWidth = framed ? GROUP_MIN_WIDTH : UNFRAMED_GROUP_MIN_WIDTH;
+  const groupWidth = Math.max(groupMinWidth, (frameWidth - RATE_AXIS_WIDTH) / (framed ? MODELS_IN_FRAME : places.length));
+  const lineLimit = groupWidth >= GROUP_MIN_WIDTH ? LINE_LIMIT : NARROW_LINE_LIMIT;
+  // A chart wider than its frame scrolls sideways; the frame says so while it does.
+  const scrollable = frameWidth > 0 && RATE_AXIS_WIDTH + places.length * groupWidth > frameWidth + 1;
   // Two lines of a name, and a third for the reasoning effort where the runs have one.
   const namesHeight = showsEffort ? 61 : 48;
 
@@ -296,9 +321,9 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
           <div
             className="lbch-plot"
             style={{
-              // A group of bars is one MODELS_IN_FRAME-th of the frame less its axis, and GROUP_MIN_WIDTH at least.
-              width: `calc(${RATE_AXIS_WIDTH}px + (100% - ${RATE_AXIS_WIDTH}px) * ${places.length} / ${MODELS_IN_FRAME})`,
-              minWidth: places.length * GROUP_MIN_WIDTH + RATE_AXIS_WIDTH,
+              // Framed, a group of bars is one MODELS_IN_FRAME-th of the frame less its axis; unframed, the groups share the frame.
+              width: framed ? `calc(${RATE_AXIS_WIDTH}px + (100% - ${RATE_AXIS_WIDTH}px) * ${places.length} / ${MODELS_IN_FRAME})` : undefined,
+              minWidth: places.length * groupMinWidth + RATE_AXIS_WIDTH,
             }}
           >
             <ResponsiveContainer width="100%" height="100%">
@@ -307,7 +332,7 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
                 <CartesianGrid vertical={false} stroke="var(--mv-line)" />
                 <XAxis
                   dataKey="name"
-                  tick={<ModelTick models={tickModels} onSelect={onSelectModel} />}
+                  tick={<ModelTick models={tickModels} onSelect={onSelectModel} lineLimit={lineLimit} />}
                   tickLine={false}
                   stroke="var(--mv-line-strong)"
                   interval={0}
