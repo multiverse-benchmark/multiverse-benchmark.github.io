@@ -188,7 +188,8 @@ class CheckFileTests(unittest.TestCase):
         repository = self.candidates / "repository"
         archive_of(document, members, repository)
         relative = self.put(document)
-        with mock.patch.object(check_submission, "ROOT", repository):
+        # A repository that holds this archive and no other submission, whatever this checkout holds.
+        with mock.patch.object(check_submission, "ROOT", repository), mock.patch.object(check_submission, "committed_score_files", return_value=[]):
             self.assertEqual(check_submission.check_file(relative, self.candidates, archive=True)[1], [])
         self.assertIn("the trajectory archive is missing", check_submission.check_file(relative, self.candidates, archive=True)[1][0])
 
