@@ -72,7 +72,7 @@ interface LeaderboardTableProps {
   onFiltersChange: (filters: LeaderboardFilters) => void;
   access: AccessFilter;
   onAccessChange: (access: AccessFilter) => void;
-  /** The page of the ranking to show, counted from 0. The chart above shows the same page, and either can turn it. */
+  /** The page of the ranking to show, counted from 0. While the ranking is in the chart's order, the chart above shows the same page. */
   page: number;
   onPageChange: (page: number) => void;
   /** A row to show: the table turns to its page, brings it into view, marks it for a moment and moves the focus to its name. A new `nonce` asks again. */

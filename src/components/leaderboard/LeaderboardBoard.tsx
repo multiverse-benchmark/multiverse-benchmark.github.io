@@ -183,9 +183,9 @@ export function LeaderboardBoard({
   const [access, setAccess] = useState<AccessFilter>("all");
   // A model whose row the table is asked to show: a name under the chart's bars was activated.
   const [revealed, setRevealed] = useState<{ key: string; nonce: number } | null>(null);
-  // One page for the chart and the table: turning either turns both. The page is kept with the
-  // view it was chosen under (see `pageKey` below).
-  const [pageState, setPageState] = useState({ page: 0, key: "" });
+  // The page of the table and the page of the chart, kept with the view they were chosen under
+  // (see `pageKey` below). While the two list the models in the same order they are one page.
+  const [pageState, setPageState] = useState({ page: 0, chartPage: 0, key: "" });
 
   const totalModels = new Set(models.map((m) => m.modelKey ?? m.name)).size;
   // The harness control lists every harness the board is set up for. Comparing harnesses (the
@@ -267,9 +267,16 @@ export function LeaderboardBoard({
   // The page belongs to the view it was chosen under: any change of view starts at page one
   // again, also a change back to an earlier view.
   const pageKey = `${boardKey}:${axis}:${harness}:${access}:${JSON.stringify(filters)}`;
-  if (pageState.key !== pageKey) setPageState({ page: 0, key: pageKey });
-  const page = pageState.key === pageKey ? pageState.page : 0;
-  const goToPage = (next: number) => setPageState({ page: next, key: pageKey });
+  if (pageState.key !== pageKey) setPageState({ page: 0, chartPage: 0, key: pageKey });
+  const pages = pageState.key === pageKey ? pageState : { page: 0, chartPage: 0 };
+  // The chart and the table share a page while they list the models in the same order, which is
+  // when the table ranks by the average the chart is ordered by: turning either then turns both.
+  // Under another ranking the same page would hold other models in the two, so each turns its own.
+  const sameOrder = ranked.length === chartOrder.length && ranked.every(({ row }, at) => row.key === chartOrder[at].row.key);
+  const goToPage = (next: number) => setPageState({ page: next, chartPage: sameOrder ? next : pages.chartPage, key: pageKey });
+  const goToChartPage = (next: number) => setPageState({ page: sameOrder ? next : pages.page, chartPage: next, key: pageKey });
+  const page = pages.page;
+  const chartPage = sameOrder ? pages.page : pages.chartPage;
 
   return (
     <div className="lbb" data-leaderboard-board data-axis={axis} data-harness={harness} data-setting={setting}>
@@ -296,8 +303,8 @@ export function LeaderboardBoard({
           axis={axis}
           subtitle={chartSubtitle}
           harnesses={harnessesWithResults}
-          page={page}
-          onPageChange={goToPage}
+          page={chartPage}
+          onPageChange={goToChartPage}
           onSelectModel={(key) => setRevealed((last) => ({ key, nonce: (last?.nonce ?? 0) + 1 }))}
         />
       </Suspense>

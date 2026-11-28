@@ -160,6 +160,33 @@ async function checkTable(page, label) {
     shown = await modelsOf();
     assert.deepEqual(shown.chart, shown.table, 'and on page 1');
     check('chart and table: one page for both, turned from either');
+
+    // Ranked by another column the table has another order than the chart, and each turns its own page.
+    const sorts = board.locator('[data-lb-sort]');
+    const average = await sorts.first().getAttribute('data-lb-sort');
+    let independent = false;
+    for (const key of (await sorts.evaluateAll(nodes => nodes.map(node => node.dataset.lbSort))).slice(1)) {
+      await board.locator(`[data-lb-sort="${key}"]`).click();
+      await page.waitForTimeout(300);
+      // Every model in each one's order: only where the orders differ are the pages apart.
+      const tableOrder = (await eachPage(pager, () => board.locator('[data-lb-row]').evaluateAll(nodes => nodes.map(node => node.dataset.lbRow)))).flat();
+      await goToPage(pager, 1);
+      const chartOrder = (await eachPage(chartPager, () => chart.locator('.lbch-tick').evaluateAll(nodes => nodes.map(node => node.dataset.chartModel)))).flat();
+      await goToPage(chartPager, 1);
+      if (tableOrder.join() === chartOrder.join()) continue;
+      assert.equal(await pager.getAttribute('data-page'), '1', 'turning the chart left the table on its page');
+      await goToPage(pager, 2);
+      assert.equal(await chartPager.getAttribute('data-page'), '1', 'turning the table left the chart on its page');
+      independent = true;
+      break;
+    }
+    await board.locator(`[data-lb-sort="${average}"]`).click();
+    await page.waitForTimeout(300);
+    assert.equal(await pager.getAttribute('data-page'), '1');
+    await goToPage(pager, 2);
+    assert.equal(await chartPager.getAttribute('data-page'), '2', 'ranked by the average again, the two share a page again');
+    await goToPage(pager, 1);
+    if (independent) check('chart and table: each turns its own page while the table is ranked by another column');
   }
   await page.screenshot({ path: path.join(output, 'pagination-leaderboard-1440.png') });
 

@@ -133,7 +133,7 @@ interface LeaderboardChartProps {
   /** One sentence on what the bars are, for the selected harness or task setting. */
   subtitle: string;
   harnesses: HarnessOption[];
-  /** The page of the models to show, counted from 0. The table below shows the same page, and either can turn it. */
+  /** The page of the models to show, counted from 0. While the table below ranks the models in the chart's order, it is the table's page too. */
   page: number;
   onPageChange: (page: number) => void;
   /** Shows a model's row in the table; the names under the bars call it. */
