@@ -40,13 +40,13 @@ const NARROW_LINE_LIMIT = 11;
  * scroll sideways inside the frame, and fewer leave the rest of the frame empty.
  */
 const MODELS_IN_FRAME = 12;
-/** The least width a model's group of bars may have, in a frame too narrow for MODELS_IN_FRAME groups. */
-const GROUP_MIN_WIDTH = 84;
+/** The width of a group from which a name wraps at LINE_LIMIT characters; a narrower group wraps sooner. */
+const WIDE_GROUP_WIDTH = 84;
 /**
- * The least width of a group in a chart that shows all its models at once: narrower, with names
- * in shorter lines, so that twelve models fit the frame of a laptop screen.
+ * The least width a model's group of bars may have, in every chart: twelve models then fit the
+ * frame of a laptop screen, and only a narrower frame (a phone) scrolls them sideways.
  */
-const UNFRAMED_GROUP_MIN_WIDTH = 69;
+const GROUP_MIN_WIDTH = 69;
 /** Room for the rate axis on the left. */
 const RATE_AXIS_WIDTH = 48;
 /** The rates the axis names. */
@@ -262,10 +262,9 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
   });
   // What the chart lays out: the models, and in a framed chart empty places up to a full frame.
   const places = framed ? [...data, ...emptyPlaces(data.length)] : data;
-  // The width of a group; names wrap sooner in a narrower one.
-  const groupMinWidth = framed ? GROUP_MIN_WIDTH : UNFRAMED_GROUP_MIN_WIDTH;
-  const groupWidth = Math.max(groupMinWidth, (frameWidth - RATE_AXIS_WIDTH) / (framed ? MODELS_IN_FRAME : places.length));
-  const lineLimit = groupWidth >= GROUP_MIN_WIDTH ? LINE_LIMIT : NARROW_LINE_LIMIT;
+  // The width of a group, by one rule for every chart; names wrap sooner in a narrower one.
+  const groupWidth = Math.max(GROUP_MIN_WIDTH, (frameWidth - RATE_AXIS_WIDTH) / (framed ? MODELS_IN_FRAME : places.length));
+  const lineLimit = groupWidth >= WIDE_GROUP_WIDTH ? LINE_LIMIT : NARROW_LINE_LIMIT;
   // A chart wider than its frame scrolls sideways; the frame says so while it does.
   const scrollable = frameWidth > 0 && RATE_AXIS_WIDTH + places.length * groupWidth > frameWidth + 1;
   // Two lines of a name, and a third for the reasoning effort where the runs have one.
@@ -323,7 +322,7 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
             style={{
               // Framed, a group of bars is one MODELS_IN_FRAME-th of the frame less its axis; unframed, the groups share the frame.
               width: framed ? `calc(${RATE_AXIS_WIDTH}px + (100% - ${RATE_AXIS_WIDTH}px) * ${places.length} / ${MODELS_IN_FRAME})` : undefined,
-              minWidth: places.length * groupMinWidth + RATE_AXIS_WIDTH,
+              minWidth: places.length * GROUP_MIN_WIDTH + RATE_AXIS_WIDTH,
             }}
           >
             <ResponsiveContainer width="100%" height="100%">
