@@ -43,8 +43,6 @@ const MODELS_IN_FRAME = 12;
 const GROUP_MIN_WIDTH = 84;
 /** Room for the rate axis on the left. */
 const RATE_AXIS_WIDTH = 48;
-/** Room for the rate axis on the left and the margin on the right. */
-const AXIS_WIDTH = RATE_AXIS_WIDTH + 16;
 /** The rates the axis names. */
 const RATE_TICKS = [0, 25, 50, 75, 100];
 /** Above the plot, and between the names and the lower edge. */
@@ -299,12 +297,13 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
             className="lbch-plot"
             style={{
               // A group of bars is one MODELS_IN_FRAME-th of the frame less its axis, and GROUP_MIN_WIDTH at least.
-              width: `calc(${AXIS_WIDTH}px + (100% - ${AXIS_WIDTH}px) * ${places.length} / ${MODELS_IN_FRAME})`,
-              minWidth: places.length * GROUP_MIN_WIDTH + AXIS_WIDTH,
+              width: `calc(${RATE_AXIS_WIDTH}px + (100% - ${RATE_AXIS_WIDTH}px) * ${places.length} / ${MODELS_IN_FRAME})`,
+              minWidth: places.length * GROUP_MIN_WIDTH + RATE_AXIS_WIDTH,
             }}
           >
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={places} margin={{ ...PLOT_MARGIN, right: AXIS_WIDTH - RATE_AXIS_WIDTH, left: 0 }} barCategoryGap="20%" barGap={2}>
+              {/* No margin on the right: MODELS_IN_FRAME groups fill the frame exactly, and the next one starts at its edge. */}
+              <BarChart data={places} margin={{ ...PLOT_MARGIN, right: 0, left: 0 }} barCategoryGap="20%" barGap={2}>
                 <CartesianGrid vertical={false} stroke="var(--mv-line)" />
                 <XAxis
                   dataKey="name"

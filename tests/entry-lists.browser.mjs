@@ -28,7 +28,6 @@ const constant = name => Number(chartSource.match(new RegExp(`const ${name} = (\
 const MODELS_IN_FRAME = constant('MODELS_IN_FRAME');
 const GROUP_MIN_WIDTH = constant('GROUP_MIN_WIDTH');
 const RATE_AXIS_WIDTH = constant('RATE_AXIS_WIDTH');
-const AXIS_WIDTH = RATE_AXIS_WIDTH + 16;
 
 async function openPage(width, height = 1000) {
   const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
@@ -126,13 +125,18 @@ async function checkTable(page, label) {
   ticks.forEach(tick => assert.equal(tick.effort, efforts[tick.key], `chart and table agree on the effort of ${tick.key}`));
   const frameWidth = await scroller.evaluate(node => node.clientWidth);
   const group = ticks.length > 1 ? ticks[1].centre - ticks[0].centre : null;
-  const wanted = Math.max(GROUP_MIN_WIDTH, (frameWidth - AXIS_WIDTH) / MODELS_IN_FRAME);
+  const wanted = Math.max(GROUP_MIN_WIDTH, (frameWidth - RATE_AXIS_WIDTH) / MODELS_IN_FRAME);
   if (group !== null) assert(Math.abs(group - wanted) < 1, `chart: a group of bars is ${group.toFixed(1)}px wide, ${wanted.toFixed(1)}px wanted`);
   const sideways = await scroller.evaluate(node => node.scrollWidth > node.clientWidth + 1);
   assert.equal(sideways, total > MODELS_IN_FRAME, `chart: it scrolls sideways exactly when it has more than ${MODELS_IN_FRAME} models`);
   assert.equal(await chart.locator('[data-chart-scroll-hint]').count(), sideways ? 1 : 0, 'chart: the hint shows exactly while it scrolls');
   if (sideways) {
     assert((await chart.locator('[data-chart-scroll-hint]').innerText()).includes(`all ${total} models`), 'chart: the hint names the number of models');
+    // At the start, the first MODELS_IN_FRAME groups fill the frame and nothing of the next one shows.
+    if (wanted > GROUP_MIN_WIDTH) {
+      const right = await scroller.evaluate(node => node.getBoundingClientRect().right);
+      assert(ticks[MODELS_IN_FRAME].centre - group / 2 >= right - 1, 'chart: the next group starts at the right edge of the frame');
+    }
     // The rate axis stays in place while the bars scroll, level with the lines of the grid.
     await scroller.evaluate(node => { node.scrollLeft = node.scrollWidth; });
     const levels = await chart.evaluate(node => ({
