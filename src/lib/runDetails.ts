@@ -93,6 +93,12 @@ function spread(details: RunDetails, read: (settings: ModelSettings) => string):
 /** The message that carried the developer instructions in the runs of the leaderboard's baselines. */
 export const DEFAULT_INSTRUCTION_PLACEMENT = 'system';
 
+/** Two settings records disagree when a setting that both recorded has different values. */
+const disagree = (one: ModelSettings, other: ModelSettings): boolean =>
+  (Object.keys(one) as (keyof ModelSettings)[]).some(
+    key => other[key] !== undefined && JSON.stringify(one[key]) !== JSON.stringify(other[key]),
+  );
+
 /** The developer instructions were carried by another message than the default one. */
 const nonDefaultPlacement = (details: RunDetails): boolean =>
   Boolean(details.instructionPlacement) && details.instructionPlacement !== DEFAULT_INSTRUCTION_PLACEMENT;
@@ -114,11 +120,13 @@ export function runWarnings(details: RunDetails): string[] {
   if (rerun > 0) warnings.push(`${tasksText(rerun)} ${rerun === 1 ? 'was' : 'were'} run again after a scored result.`);
   // One sentence for any run setting that is not at its default; the line of that setting names the default.
   if (nonDefaultPlacement(details)) warnings.push('The tasks ran under a different setting than the default.');
-  // The settings records are listed with the most frequent first: the tasks of the others ran under different settings.
+  // The settings records are listed with the most frequent first. The tasks of a record that
+  // disagrees with it on a setting ran under different settings; a record that only holds
+  // more or fewer settings (a detail of the server that an earlier invocation did not record) did not.
   const [most, ...others] = details.modelSettings;
-  if (others.length > 0) {
-    const differing = others.reduce((sum, group) => sum + group.tasks, 0);
-    warnings.push(`${tasksText(differing)} ran under different model settings than the other ${most.tasks}; each value below has its number of tasks.`);
+  const differing = others.filter(group => disagree(group.settings, most.settings)).reduce((sum, group) => sum + group.tasks, 0);
+  if (differing > 0) {
+    warnings.push(`${tasksText(differing)} ran under different model settings than the other ${details.tasks - differing}; each value below has its number of tasks.`);
   }
   return warnings;
 }
