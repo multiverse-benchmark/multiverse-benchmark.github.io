@@ -135,15 +135,15 @@ How a submitted model's runs are added to the run data is described in [docs/run
 
 ## Leaderboard submissions
 
-The validation set leaderboard of v1.1.0 shows the baselines (`src/data/leaderboard.v1.1.0.json`) and the submitted entries, one score file each under `submissions/v1.1.0/`. `scripts/build_board.py` puts them together into `src/data/leaderboard.v1.1.0.validation.json`, which is generated and not committed: `npm run build`, `npm run build:linked`, and the development server write it before anything else. An entry's confidence intervals are computed there with the baselines' procedure, which needs NumPy once there is a submission.
+The validation set leaderboard of v1.1.0 shows the baselines (`src/data/leaderboard.v1.1.0.json`) and the submitted entries, each a score file with its trajectory archive under `submissions/v1.1.0/`. `scripts/build_board.py` puts them together into `src/data/leaderboard.v1.1.0.validation.json`, which is generated and not committed: `npm run build`, `npm run build:linked`, and the development server write it before anything else. An entry's confidence intervals are computed there with the baselines' procedure, which needs NumPy once there is a submission.
 
 Every entry of that leaderboard has run details, which the page shows on request under the model: the settings of the action model (context window, output limit, temperature, reasoning, and the route of its requests), the limit on model calls, and which message carried the developer instructions. A submitted entry states them in its score file. For the baselines they are in `src/data/leaderboard.v1.1.0.run-details.json`, which `scripts/export_run_details.py` writes from the settings every result file of the baselines' run records holds.
 
-A submission arrives as a pull request that adds one score file, opened by the `multiverse submit` command of the code repository. `.github/workflows/submission-check.yml` checks it and comments the result. [submissions/README.md](submissions/README.md) describes what is checked and what a maintainer does.
+A submission arrives as a pull request that adds two files, a score file and the trajectory archive beside it, opened by the `multiverse submit` command of the code repository. `.github/workflows/submission-check.yml` checks it and comments the result. When the site is built, `scripts/export_submission_runs.py` converts each archive into the run files of the task explorer. [submissions/README.md](submissions/README.md) describes what is checked and what a maintainer does.
 
 ## Deployment
 
-`.github/workflows/deploy.yml` builds the site and deploys `dist` to GitHub Pages. It is started by hand (**Actions → Deploy to GitHub Pages → Run workflow**), with **Settings → Pages → Source** set to GitHub Actions. A change under `submissions/` on `main`, such as a merged submission, starts it too. The site's public address, the optional Google Analytics measurement ID, and the optional Search Console verification token are build variables; [docs/seo-and-analytics.md](docs/seo-and-analytics.md) describes them.
+`.github/workflows/deploy.yml` builds the site and deploys `dist` to GitHub Pages. It is started by hand (**Actions → Deploy to GitHub Pages → Run workflow**), with **Settings → Pages → Source** set to GitHub Actions. A change under `submissions/v1.1.0/` on `main`, such as a merged submission, starts it too. The site's public address, the optional Google Analytics measurement ID, and the optional Search Console verification token are build variables; [docs/seo-and-analytics.md](docs/seo-and-analytics.md) describes them.
 
 ## License
 
