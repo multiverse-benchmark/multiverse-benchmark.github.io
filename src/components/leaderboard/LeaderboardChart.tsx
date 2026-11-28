@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import {
   Bar,
   BarChart,
@@ -47,6 +47,21 @@ const RATE_AXIS_WIDTH = 48;
 const RATE_TICKS = [0, 25, 50, 75, 100];
 /** Above the plot, and between the names and the lower edge. */
 const PLOT_MARGIN = { top: 18, bottom: 4 };
+
+/**
+ * The height of the chart's horizontal scrollbar in this browser: 0 where scrollbars float over
+ * the content (macOS by default), about 10px where they take room.
+ */
+function scrollbarHeight(): number {
+  const probe = document.createElement("div");
+  probe.className = "lbch-scroll";
+  probe.style.cssText = "position:absolute;top:-9999px;left:0;width:100px;height:100px;overflow-x:scroll";
+  probe.appendChild(document.createElement("div")).style.cssText = "width:200px;height:1px";
+  document.body.appendChild(probe);
+  const height = probe.offsetHeight - probe.clientHeight;
+  probe.remove();
+  return height;
+}
 
 /** Split a model name into at most two short lines, ellipsising what doesn't fit. */
 function nameLines(name: string, limit: number): string[] {
@@ -211,6 +226,9 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
    */
   const scroller = useRef<HTMLDivElement>(null);
   const [frameWidth, setFrameWidth] = useState(0);
+  // The frame keeps room for a scrollbar on every board (leaderboard.css, .lbch-scroll).
+  const [scrollbar, setScrollbar] = useState(0);
+  useLayoutEffect(() => setScrollbar(scrollbarHeight()), []);
   const empty = shown.length === 0 || series.length === 0;
   useLayoutEffect(() => {
     const element = scroller.current;
@@ -269,7 +287,7 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
   const showsBestHarness = series.some((column) => column.harness === BEST_HARNESS);
 
   return (
-    <div className="lbch mv-card" data-leaderboard-chart data-chart-axis={axis}>
+    <div className="lbch mv-card" data-leaderboard-chart data-chart-axis={axis} style={{ "--lbch-scrollbar": `${scrollbar}px` } as CSSProperties}>
       <div className="lbch-head">
         <div>
           <h3 className="lbch-title">{title}</h3>

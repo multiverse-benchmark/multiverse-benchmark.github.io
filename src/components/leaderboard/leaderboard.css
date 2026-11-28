@@ -267,18 +267,16 @@
 }
 
 /*
- * No scrollbar: it would take height from the card only while the chart scrolls, so the card
- * would change height with the result set. A trackpad, Shift with the wheel, or the arrow keys
- * (the frame takes the focus) scroll it, and the line under it says so.
+ * The frame is as tall as the plot and a scrollbar (--lbch-scrollbar, measured in
+ * LeaderboardChart.tsx), whether or not the chart scrolls: the scrollbar then takes room the
+ * frame already has, and the card keeps its height when the result set changes. Neither
+ * scrollbar-gutter nor overflow: overlay reserves room for a horizontal scrollbar.
  */
 .lbch-scroll {
+  height: calc(var(--lbch-plot-height) + var(--lbch-scrollbar, 0px));
   overflow-x: auto;
   overflow-y: hidden;
-  scrollbar-width: none;
-}
-
-.lbch-scroll::-webkit-scrollbar {
-  display: none;
+  scrollbar-width: thin;
 }
 
 .lbch-scroll:focus-visible {
