@@ -916,6 +916,13 @@
   opacity: 0.62;
 }
 
+/* The reasoning effort of the run, after the name: muted, in one piece, and not part of the link. */
+.lb-model-effort {
+  color: var(--mv-ink-3);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
 /* The end of the name holds the room of the mark and the mark moves into it: the line cannot break between the two. */
 .lb-model-label.has-mark {
   padding-right: 25px;

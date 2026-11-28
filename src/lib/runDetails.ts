@@ -71,10 +71,26 @@ function temperatureText(settings: ModelSettings): string {
   return Number.isInteger(value) ? value.toFixed(1) : String(value);
 }
 
+/** The reasoning effort a settings record names, in lower case ("high"); empty where it names none. */
+const effortOf = (settings: ModelSettings): string => (settings.thinking_level ? settings.thinking_level.toLowerCase() : '');
+
+/**
+ * The reasoning effort of an entry, for beside the name of its model: the
+ * effort of its most frequent settings record ("high"), "no reasoning" where
+ * that record says reasoning is off, and nothing where it names no effort or
+ * the entry has no run details.
+ */
+export function effortLabel(details: RunDetails | undefined): string | null {
+  const settings = details?.modelSettings[0]?.settings;
+  if (!settings) return null;
+  if (settings.supports_thinking === false) return 'no reasoning';
+  return effortOf(settings) || null;
+}
+
 function reasoningText(settings: ModelSettings): string {
   if (settings.supports_thinking === false) return 'off';
   const parts = [
-    settings.thinking_level ? settings.thinking_level.toLowerCase() : '',
+    effortOf(settings),
     settings.thinking_budget_tokens != null ? `budget of ${tokens(settings.thinking_budget_tokens)}` : '',
     settings.thinking_contract === 'adaptive' ? 'adaptive' : '',
   ].filter(Boolean);
