@@ -492,7 +492,12 @@ export const LEADERBOARD_CONTACT = {
     questions: 'For questions, contact',
   },
   test: {
-    lead: 'A model-submission-based leaderboard for the hidden test set is coming soon in collaboration with MLCommons.',
+    lead: 'A model-submission-based leaderboard for the hidden test set is coming soon in collaboration with',
+    partner: 'MLCommons',
+    // The question after the partner's name, and the answer it shows on request.
+    why: 'Why?',
+    reason:
+      'We make the test set leaderboard model-submission-based and keep it strictly hidden to prevent test set leakage. To support fair comparison across model providers, the test set development and access have been restricted to only the project lead and the vendors, who have no access to foundational model training. Also, we delegate the test set and the leaderboard maintenance to MLCommons, a nonprofit organization specializing in AI benchmarking.',
     contact: 'Contact',
     details: 'to show your interest in the test set leaderboard.',
   },

@@ -13,6 +13,7 @@ import type { UnavailableHarnessCopy } from '../leaderboard/LeaderboardControls'
 import { RUNS_COPY } from '../runs/copy';
 import { keepReadingPosition } from '../site/ReleaseSwitch';
 import { RESULT_EXPLORER_URL } from '../site/SiteChrome';
+import { WhyNote } from './WhyNote';
 
 const CSV_FILE_NAME: Record<ResultSet, string> = {
   'paper-validation': `multiverse-${PAPER_RELEASE}-validation-results.csv`,
@@ -155,7 +156,10 @@ export function ResultsSection(): JSX.Element {
             <a className="res-contact-email" href={`mailto:${LEADERBOARD_CONTACT.email}`} data-res-contact-email>{LEADERBOARD_CONTACT.email}</a>.
           </p>
         </> : <>
-          <p className="res-callout-lead">{LEADERBOARD_CONTACT.test.lead}</p>
+          <p className="res-callout-lead">
+            {LEADERBOARD_CONTACT.test.lead} <strong>{LEADERBOARD_CONTACT.test.partner}</strong>.{' '}
+            <WhyNote label={LEADERBOARD_CONTACT.test.why} text={LEADERBOARD_CONTACT.test.reason} />
+          </p>
           <p className="res-callout-more">
             {LEADERBOARD_CONTACT.test.contact}{' '}
             <a className="res-contact-email" href={`mailto:${LEADERBOARD_CONTACT.email}`} data-res-contact-email>{LEADERBOARD_CONTACT.email}</a>{' '}

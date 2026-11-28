@@ -141,7 +141,68 @@
 }
 
 .res-contact {
+  /* The answer of a "Why?" in the callout is placed under the callout. */
+  position: relative;
   margin-bottom: 22px;
+}
+
+.res-callout-lead strong {
+  font-weight: 700;
+}
+
+/* A question after a statement of the callout, which shows its answer on request (WhyNote.tsx). */
+.res-why-button {
+  padding: 0 1px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--mv-green-dark);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.res-why-button:hover,
+.res-why-button[aria-expanded='true'] {
+  color: var(--mv-ink);
+  text-decoration-style: solid;
+}
+
+.res-why-button:focus-visible {
+  outline: 3px solid var(--mv-focus);
+  outline-offset: 2px;
+}
+
+.res-why-note {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 5;
+  width: min(100%, 68ch);
+  padding: 12px 16px;
+  border: 1px solid var(--mv-line-strong);
+  border-radius: var(--mv-radius-sm);
+  background: var(--mv-card);
+  box-shadow: var(--mv-shadow);
+  color: var(--mv-ink);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.res-why-note[hidden] {
+  display: none;
+}
+
+/* Beside the icon of the callout the answer starts where the text of the callout starts. */
+@media (min-width: 700px) {
+  .res-why-note {
+    left: 76px;
+    width: min(calc(100% - 76px), 68ch);
+  }
 }
 
 /* Under the leaderboard: the link to the result explorer, where there is one, and the download at the right. */
