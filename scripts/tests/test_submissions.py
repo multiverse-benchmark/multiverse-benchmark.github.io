@@ -214,6 +214,18 @@ class CheckFileTests(unittest.TestCase):
         document["entry"]["submitter"]["name"] = check_submission.BASELINE_SUBMITTER.swapcase()
         self.assertIn(note, check_submission.report_of(relative, document, [], archived=True))
 
+    def test_the_report_says_when_a_pull_request_replaces_an_entry_of_the_leaderboard(self):
+        document, _ = submission_like("kimi_k3")
+        relative = "submissions/v1.1.0/trial_model-bare.json"
+        note = "This replaces an entry that is on the leaderboard"
+        self.assertNotIn(note, check_submission.report_of(relative, document, [], archived=True))
+        existing = {"entry": {"submitter": {"name": "Another `Lab`"}}}
+        report = check_submission.report_of(relative, document, [], archived=True, replaces=existing)
+        self.assertIn(f"**{note}** (`trial_model-bare`, submitted by `Another 'Lab'`)", report)
+        self.assertIn("Merge it only if it is a correction from that entry's submitter.", report)
+        # A committed file that cannot be read still counts as an entry that is replaced.
+        self.assertIn(note, check_submission.report_of(relative, document, [], archived=True, replaces={}))
+
     def test_the_report_keeps_submitted_text_inside_code_blocks(self):
         document, _ = submission_like("kimi_k3", name="Trial `@someone` Model")
         report = check_submission.report_of("submissions/v1.1.0/trial_model-bare.json", document, [], archived=True)

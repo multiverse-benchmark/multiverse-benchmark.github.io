@@ -46,6 +46,7 @@ The scores are the submitter's own: the run is not repeated. The checks establis
 
 ## For maintainers
 
+- A pull request for an entry that is on the leaderboard already replaces its two files; that is how a correction is sent. The check's comment then says so in bold and names the entry's submitter. Merge such a pull request only when it comes from that submitter.
 - Read the comment of the check on the pull request. It lists the entry, its success rates, and the paths in which the code of the run differs from the public code. A submission of a new model normally differs by its model configuration only.
 - Merge the pull request when the check passes and the entry is in order. The merge starts the deployment (`.github/workflows/deploy.yml`), which checks every score file again and rebuilds the leaderboard.
 - The deployment also converts the trajectory archive of every entry into the run files of the task explorer (`scripts/export_submission_runs.py`). The run files are part of the built site only, not of this repository. An entry whose archive is missing, is not the file its score file names, or cannot be converted stays on the leaderboard without trajectories in the explorer, and its run details link to the archive. The deployment goes on and shows a warning on its workflow run.

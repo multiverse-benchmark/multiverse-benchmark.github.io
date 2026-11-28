@@ -189,8 +189,12 @@ def archive_errors(document: dict, archive, reference: dict) -> list[str]:
     return problems
 
 
-def report_of(relative: str, document: dict | None, errors: list[str], archived: bool) -> str:
-    """The result of one file in Markdown. Text from the file stays inside code blocks."""
+def report_of(relative: str, document: dict | None, errors: list[str], archived: bool, replaces: dict | None = None) -> str:
+    """The result of one file in Markdown. Text from the file stays inside code blocks.
+
+    `replaces` is the score file that this repository has at the same path, when the checked file
+    comes from a pull request: the entry is then on the leaderboard, and merging replaces it.
+    """
     safe = lambda text: str(text).replace("`", "'")
     lines = [f"### `{safe(relative)}`", ""]
     if errors:
@@ -220,6 +224,9 @@ def report_of(relative: str, document: dict | None, errors: list[str], archived:
     ]
     if entry["submitter"]["name"].casefold() == BASELINE_SUBMITTER.casefold():
         lines += ["", f"The submitter is {BASELINE_SUBMITTER}, the name of the maintainers' own entries. Merge this only if the pull request comes from the maintainers."]
+    if replaces is not None:
+        owner = replaces.get("entry", {}).get("submitter", {}).get("name") if isinstance(replaces.get("entry"), dict) else None
+        lines += ["", f"**This replaces an entry that is on the leaderboard** (`{safe(entry['id'])}`, submitted by `{safe(owner)}`). Merge it only if it is a correction from that entry's submitter."]
     changed = document["run"]["code"].get("changed_paths")
     if changed:
         lines += ["", "Paths in which the code of the run differs from the public code:", "", "```text", *(safe(path) for path in changed[:50]), "```"]
@@ -240,7 +247,11 @@ def main() -> None:
     for relative in files:
         document, errors = check_file(relative, args.candidates, archive=not args.no_archive)
         failed += bool(errors)
-        reports.append(report_of(relative, document, errors, archived=not args.no_archive))
+        # A file of a pull request at a path this repository has stands for an entry that exists.
+        existing = None
+        if args.candidates.resolve() != ROOT.resolve() and (ROOT / relative).is_file():
+            existing = read_score_file(ROOT / relative)[0] or {}
+        reports.append(report_of(relative, document, errors, archived=not args.no_archive, replaces=existing))
         print(f"{'FAILED' if errors else 'ok':7s}{relative}")
         for error in errors:
             print(f"         - {error}")
