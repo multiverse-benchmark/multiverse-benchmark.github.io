@@ -69,7 +69,7 @@ def submission_like(baseline: str, *, model_id="trial_model", name="Trial Model"
             "harness": harness, "submitter": {"name": "Trial Lab"}, "submitted_on": "2026-11-28",
         },
         "run": {
-            "api_version": REFERENCE["api_version"], "agent": "llm_agent" if harness == "bare" else "harness_agent",
+            "api_version": REFERENCE["api_version"], "agent": "bare_harness_agent" if harness == "bare" else "end_user_harness_agent",
             "action_model": "trial_model", "user_simulator_model": REFERENCE["user_simulator_model"],
             "verifier_model": REFERENCE["verifier_model"], "verifier_votes": REFERENCE["verifier_votes"],
             "max_model_calls_allowed": REFERENCE["max_model_calls_allowed"],
