@@ -117,4 +117,10 @@ If you use MultiVerse in your work, please cite the paper:
 
 ## License
 
-`LICENSE.md` is the license of this repository. The desktop in `gui-src` has its own license file (`gui-src/LICENSE.upstream`), and the tool source shown in the tool explorer has the license file of the code repository (`public/data/<release>/tool-source/LICENSE`). A file that carries its own notice keeps it. The task data follows the license of the dataset.
+`LICENSE.md` (Apache 2.0) is the license of the code in this repository.
+
+- **Data.** The data under `public/data` (the tasks, saved states, task lists, and runs of each release, and the worked example) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as is the [dataset](https://huggingface.co/datasets/google/MultiVerse). The license text is `public/data/LICENSE`.
+- **Tool source.** The API code under `public/data/<release>/tool-source/` is a copy of the code repository's files and is licensed under Apache 2.0, like the code repository (`public/data/<release>/tool-source/LICENSE`). Every Python file carries its license header.
+- **Desktop.** The desktop in `gui-src` has its own license file (`gui-src/LICENSE.upstream`).
+
+A file that carries its own notice keeps it.
