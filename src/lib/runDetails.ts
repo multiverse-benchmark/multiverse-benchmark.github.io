@@ -202,7 +202,7 @@ export function runDetailLines(details: RunDetails): RunDetailLine[] {
   }
   if (details.instructionPlacement) {
     const note = nonDefaultPlacement(details) ? ` (default: the ${DEFAULT_INSTRUCTION_PLACEMENT} message)` : '';
-    lines.push({ key: 'instructions', label: 'Developer instructions', values: [`in the ${details.instructionPlacement} message${note}`] });
+    lines.push({ key: 'instructions', label: 'Instructions', values: [`in the ${details.instructionPlacement} message${note}`] });
   }
   if (details.rerunTasks != null && details.retriedTasks != null) {
     lines.push({
