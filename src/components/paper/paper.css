@@ -95,8 +95,8 @@
 
   /* model groups: proprietary (closed) vs open-weight (open) */
   /* Open-weight models take the accent, so that their positions stand out; proprietary models a muted purple. */
-  --mv-closed: #8577b0;
-  --mv-closed-tint: #f2eff9;
+  --mv-closed: #a5679b;
+  --mv-closed-tint: #f6eef4;
   --mv-open: var(--mv-purple);
   --mv-open-tint: var(--mv-purple-tint);
   --mv-open-ink: var(--mv-purple-dark);
@@ -187,8 +187,8 @@
   --mv-partial: #e0b356;
   --mv-partial-tint: #2b230f;
 
-  --mv-closed: #7a68b8;
-  --mv-closed-tint: #1f1b30;
+  --mv-closed: #a3619b;
+  --mv-closed-tint: #2b1d2a;
   --mv-open: var(--mv-purple);
   --mv-open-tint: var(--mv-purple-tint);
   --mv-open-ink: var(--mv-purple-dark);
