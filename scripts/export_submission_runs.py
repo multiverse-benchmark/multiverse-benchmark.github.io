@@ -53,7 +53,7 @@ of the release and no other task, and the index has a row for exactly those.
 
 Usage:
   python3 scripts/export_submission_runs.py --site dist
-  python3 scripts/export_submission_runs.py --site dist --archive my_model-bare=/path/to/archive.tar.gz
+  python3 scripts/export_submission_runs.py --site dist --archive inkling_2_mini-bare=/path/to/archive.tar.gz
 """
 from __future__ import annotations
 

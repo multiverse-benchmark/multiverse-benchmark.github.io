@@ -10,11 +10,12 @@ The project page of MultiVerse, a tool-use benchmark for real-world task delegat
 ```bash
 npm ci
 npm --prefix gui-src ci
+python3 -m pip install numpy
 npm run build:gui
 npm run dev
 ```
 
-The development server prints its address. The exported data is in `public/data`, so opening a task needs no evaluation server and no credentials.
+The development server and every build first run `scripts/build_board.py`, which needs Python 3 with NumPy because the leaderboard has a submitted entry. The development server prints its address. The exported data is in `public/data`, so opening a task needs no evaluation server and no credentials.
 
 ## Build and preview
 
@@ -29,7 +30,7 @@ Vite uses a relative base and task links use URL fragments, so the site works at
 
 ## Checks
 
-The data checks use Python's standard library:
+The data checks use Python's standard library; `validate:submissions` and the unit tests also need NumPy:
 
 ```bash
 npm run validate:data          # exported tasks and states of both releases
@@ -49,6 +50,7 @@ BASE_URL=http://localhost:4173/ npm run test:browser      # task explorer
 BASE_URL=http://localhost:4173/ npm run test:task-views   # focused view, hints, run view
 BASE_URL=http://localhost:4173/ npm run test:runs         # runs and result explorer
 BASE_URL=http://localhost:4173/ npm run test:leaderboard  # leaderboard and its intervals
+BASE_URL=http://localhost:4173/ npm run test:pages        # pages of entries in every view
 BASE_URL=http://localhost:4173/ npm run test:tools        # tool explorer
 BASE_URL=http://localhost:4173/ npm run test:tools:wrap
 BASE_URL=http://localhost:4173/ npm run test:gui          # desktop, all 35 services
@@ -139,7 +141,7 @@ The validation set leaderboard of v1.1.0 shows the baselines (`src/data/leaderbo
 
 Every entry of that leaderboard has run details, which the page shows on request under the model: the settings of the action model (context window, output limit, temperature, reasoning, and the route of its requests), the limit on model calls, and which message carried the developer instructions. A submitted entry states them in its score file. For the baselines they are in `src/data/leaderboard.v1.1.0.run-details.json`, which `scripts/export_run_details.py` writes from the settings every result file of the baselines' run records holds.
 
-A submission arrives as a pull request that adds two files, a score file and the trajectory archive beside it, opened by the `multiverse submit` command of the code repository. `.github/workflows/submission-check.yml` checks it and comments the result. When the site is built, `scripts/export_submission_runs.py` converts each archive into the run files of the task explorer. [submissions/README.md](submissions/README.md) describes what is checked and what a maintainer does.
+A submission arrives as a pull request that adds two files, a score file and the trajectory archive beside it, opened by the `multiverse submit` command of the code repository. `.github/workflows/submission-check.yml` checks it and comments the result. The deployment then runs `scripts/export_submission_runs.py` on the built site, which converts each archive into the run files of the task explorer; a local `npm run build` does not add them. [submissions/README.md](submissions/README.md) describes what is checked and what a maintainer does.
 
 ## Deployment
 

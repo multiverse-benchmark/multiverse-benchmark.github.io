@@ -4,8 +4,8 @@ The viewer reads `public/data/v1.1.0/runs/index.json` (schema version `1`).
 The index is for the `validation` split of `v1.1.0`. It must not contain hidden
 test tasks.
 
-Each item in `models` identifies one submission, with one scored run per
-submitted task. An entry given as a plain string uses that string as both its
+Each item in `models` identifies one entry, a model under a harness, with one
+scored run per task it has a result for. An entry given as a plain string uses that string as both its
 storage key and its base model id, and takes the top-level `harness`. An entry
 given as an object names its own harness:
 
@@ -30,7 +30,7 @@ given as an object names its own harness:
 }
 ```
 
-- `id` must be unique across submissions. Keep it stable: it identifies the
+- `id` must be unique across entries. Keep it stable: it identifies the
   storage directory, matrix column, trajectory selection and deep link.
 - `modelId` identifies the base model. Different harness entries can share it.
 - `harness` must match the run files exactly. Known harness ids use the display
@@ -40,23 +40,23 @@ given as an object names its own harness:
 - Each task's `cells` array follows `models` order. A code contains the overall
   `P`/`F` outcome followed by four `p`/`f`/`n` verifier results in `verifiers`
   order. `n` means not applicable, not missing.
-- Use `null` for an unsubmitted task/entry pair. Omitted trailing slots and an
+- Use `null` for a task/entry pair without a result. Omitted trailing slots and an
   absent task row are also unavailable. Never remove an interior slot and shift
-  later entries. Missing submissions are not failures and do not count toward
+  later entries. Missing results are not failures and do not count toward
   the number of scored runs.
 - Non-completed termination reasons are keyed by task id and **entry id** in
   `terminations`. An early termination does not override the scored outcome.
 
-A submitted run is stored at `runs/<entry.id>/<taskId>.json.gz`. Its JSON keeps
+A run is stored at `runs/<entry.id>/<taskId>.json.gz`. Its JSON keeps
 the base `modelId`, plus the matching `taskId` and `harness`. The loader checks
 all three before displaying it. The verifier and trajectory fields are the same
 for every run. Links use
 `?release=v1.1.0#task=<taskId>&section=trajectories&model=<entry.id>`.
 
 The TypeScript reader normalizes these entries to `RunModel`, whose `id` is the
-submission key and whose `modelId` and `harness` preserve the source identities.
+entry key and whose `modelId` and `harness` preserve the source identities.
 `RunIndex.cell(taskId, entryId)` returns `undefined` when a result is unavailable;
-`scoredCount(taskId)` and `passedCount(taskId)` count submitted results only.
+`scoredCount(taskId)` and `passedCount(taskId)` count the results that exist only.
 `RunIndex.models` lists the entries in the leaderboard's order, whatever the
 order of the file's columns: by the number of tasks passed, most first, and
 among equals in the order of the file.
@@ -72,7 +72,9 @@ each is on exactly one page of each view, the CSV under the leaderboard holds
 all of them, and a link to a run opens the page of the list that holds its
 entry.
 
-This describes what the viewer reads. Two scripts write it.
+## Scripts that write the run data
+
+The sections above describe what the viewer reads. Two scripts write it.
 
 `scripts/export_runs.py` writes and checks the runs of the baselines under the
 bare harness, into `public/data/v1.1.0/runs/`. It replaces the whole runs
