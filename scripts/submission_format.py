@@ -55,6 +55,7 @@ BARE_HARNESS = "bare"
 # end-user harness, as a run records them (`multiverse_inference_identity.agent`).
 BARE_HARNESS_AGENT = "bare_harness_agent"
 END_USER_HARNESS_AGENT = "end_user_harness_agent"
+AGENTS = (BARE_HARNESS_AGENT, END_USER_HARNESS_AGENT)
 ACCESS = ("open", "closed")
 
 # The checks of a case, under the names the result files use.
@@ -852,10 +853,8 @@ def _check_run(run: Any, reference: dict, errors: list[str]) -> None:
           f"run.{field} is {run[field]!r}; the leaderboard requires"
           f" {reference[field]!r}"
       )
-  if run["agent"] not in (BARE_HARNESS_AGENT, END_USER_HARNESS_AGENT):
-    errors.append(
-        f"run.agent must be {BARE_HARNESS_AGENT!r} or {END_USER_HARNESS_AGENT!r}"
-    )
+  if run["agent"] not in AGENTS:
+    errors.append(f"run.agent must be one of: {', '.join(AGENTS)}")
   if not _text(run["action_model"], 120):
     errors.append("run.action_model must name the model of the run")
   if "resolved_model_name" in run and not _text(
@@ -1094,14 +1093,11 @@ def check_submission(document: Any, reference: dict) -> list[str]:
   if isinstance(document["entry"], dict) and isinstance(document["run"], dict):
     harness = document["entry"].get("harness")
     agent = document["run"].get("agent")
-    expected = (
-        BARE_HARNESS_AGENT if harness == BARE_HARNESS else END_USER_HARNESS_AGENT
-    )
-    if harness in HARNESSES and agent in (
-        BARE_HARNESS_AGENT,
-        END_USER_HARNESS_AGENT,
-    ) and agent != expected:
-      errors.append(f"run.agent must be {expected!r} under the {harness} harness")
+    expected = AGENTS[0] if harness == BARE_HARNESS else AGENTS[1]
+    if harness in HARNESSES and agent in AGENTS and agent != expected:
+      errors.append(
+          f"run.agent must be {expected!r} under the {harness} harness"
+      )
   _check_tasks(document["tasks"], reference, errors)
   if isinstance(document["tasks"], dict) and all(
       isinstance(task, dict) for task in document["tasks"].values()
