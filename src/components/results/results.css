@@ -152,6 +152,9 @@
 
 /* A question after a statement of the callout, which shows its answer on request (WhyNote.tsx). */
 .res-why-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 0 1px;
   border: 0;
   border-radius: 3px;
@@ -159,15 +162,29 @@
   color: var(--mv-green-dark);
   font: inherit;
   font-weight: 650;
+  vertical-align: baseline;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* The information sign before the question is not underlined; the question is. */
+.res-why-button span {
   text-decoration: underline dotted;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  cursor: pointer;
+}
+
+.res-why-button svg {
+  flex: none;
 }
 
 .res-why-button:hover,
 .res-why-button[aria-expanded='true'] {
   color: var(--mv-ink);
+}
+
+.res-why-button:hover span,
+.res-why-button[aria-expanded='true'] span {
   text-decoration-style: solid;
 }
 

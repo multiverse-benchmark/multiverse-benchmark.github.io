@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { Info } from 'lucide-react';
 
 /**
  * A short question after a statement ("Why?") that shows its answer on request.
@@ -44,7 +45,8 @@ export function WhyNote({ label, text }: { label: string; text: string }) {
   return (
     <span ref={root} className="res-why" data-res-why onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
       <button type="button" className="res-why-button" aria-expanded={open} aria-controls={id} onClick={toggle}>
-        {label}
+        <Info size={14} strokeWidth={2} aria-hidden="true" />
+        <span>{label}</span>
       </button>
       <span id={id} className="res-why-note" role="note" hidden={!open} data-res-why-note>
         {text}
