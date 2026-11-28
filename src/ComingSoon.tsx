@@ -24,7 +24,7 @@ function requestedItem(): ComingSoonItem {
 
 export default function ComingSoon() {
   const item = COMING_SOON[requestedItem()];
-  useEffect(() => { document.title = `MultiVerse ${item.name} · Coming soon`; }, [item]);
+  useEffect(() => { document.title = `MultiVerse ${item.name}: Coming soon`; }, [item]);
   return <>
     <SiteHeader brandHref={HOME_URL} navigation={navigation} releaseSwitch={false} />
     <main className="soon page-width">
