@@ -227,8 +227,10 @@ def report_of(relative: str, document: dict | None, errors: list[str], archived:
     if replaces is not None:
         owner = replaces.get("entry", {}).get("submitter", {}).get("name") if isinstance(replaces.get("entry"), dict) else None
         lines += ["", f"**This replaces an entry that is on the leaderboard** (`{safe(entry['id'])}`, submitted by `{safe(owner)}`). Merge it only if it is a correction from that entry's submitter."]
-    changed = document["run"]["code"].get("changed_paths")
-    if changed:
+    changed = document["run"].get("code", {}).get("changed_paths")
+    if "code" not in document["run"]:
+        lines += ["", "The run records no commits of its code (a run completed before 2026-11-30 need not)."]
+    elif changed:
         lines += ["", "Paths in which the code of the run differs from the public code:", "", "```text", *(safe(path) for path in changed[:50]), "```"]
     elif changed is None:
         lines += ["", "The submission does not say how the code of the run differs from the public code."]

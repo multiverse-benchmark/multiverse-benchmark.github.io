@@ -88,18 +88,6 @@
    }
   ],
   "developer_instruction_placement": "system",
-  "code": {
-   "commits": [
-    "05b749576437ff14400c668192772cf695538437",
-    "7c0dd3c1b3b0ec0b4ba93094ab0a01f5ef9e23f4",
-    "c870a41020f4fa39c0e353d8f98a5197982cbc6e"
-   ],
-   "dirty": false,
-   "changed_paths": [
-    "multiverse/model_registry/configs/vllm-inkling-2-mini.json",
-    "multiverse/models/configs/vllm-inkling-2-mini.json"
-   ]
-  },
   "datasets": {
    "ST": "10b4e8453a7cf927405a83b2ef27b35d62037bd357edeedafbac5fcbf265e950",
    "IF": "4efcd301c11c28299af108e698020fa8e3ed1e318036db029bf11bc1b88d1cb4",

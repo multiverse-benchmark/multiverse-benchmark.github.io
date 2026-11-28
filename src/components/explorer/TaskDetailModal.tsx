@@ -1,9 +1,3 @@
-/*
- * Copyright (c) MLCommons and its affiliates.
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
- */
-
 import { useEffect, useState, type ReactNode } from "react";
 import { AlertCircle, BookOpen, Bot, Braces, FileCheck2, GitCompareArrows, ListTree, Loader2, LockKeyhole, Maximize2, MessagesSquare, Minimize2, Monitor, ScrollText } from "lucide-react";
 import { Button } from "@/components/ui/button";
