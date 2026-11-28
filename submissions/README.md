@@ -3,7 +3,7 @@
 This folder holds the submitted entries of the validation set leaderboard. An entry is one model under one harness, evaluated on the 400 validation tasks of a release. Each entry is two files, side by side:
 
 ```text
-submissions/<release>/<entry>.json                     the score file, for example submissions/v1.1.0/my_model-bare.json
+submissions/<release>/<entry>.json                     the score file, for example submissions/v1.1.0/inkling_2_mini-bare.json
 submissions/<release>/<entry>.trajectories.tar.gz      the trajectory archive: the trajectory and the verifier votes of every task
 submissions/reference/<release>.validation.json        what a score file is checked against
 ```
