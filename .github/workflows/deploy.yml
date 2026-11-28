@@ -41,17 +41,16 @@ jobs:
       - run: npm run validate:tools
       - run: npm run validate:showcase
       - run: npm run test:calendar
+      # The build ends with the trajectories of the submitted entries, for the task explorer
+      # (npm run build:runs): each entry's trajectory archive, which lies beside its score file, is
+      # converted into the built site. With no submissions it does nothing. An entry whose archive is
+      # missing or cannot be converted is left out with a warning; this does not stop a deployment.
       - run: npm run build
         env:
           VITE_SITE_URL: ${{ vars.VITE_SITE_URL || 'https://multiverse-benchmark.com/' }}
           VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID }}
           VITE_GOOGLE_SITE_VERIFICATION: ${{ vars.VITE_GOOGLE_SITE_VERIFICATION }}
           GITHUB_TOKEN: ${{ github.token }}
-      # The trajectories of the submitted entries, for the task explorer: each entry's trajectory
-      # archive, which lies beside its score file, is converted into the built site. With no
-      # submissions it does nothing. An entry whose archive is missing or cannot be converted is
-      # left out with a warning; this step does not stop a deployment.
-      - run: PYTHONPATH=scripts python3 scripts/export_submission_runs.py --site dist --keep-going
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

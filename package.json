@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run build:gui && npm run build:board && tsc --noEmit && vite build",
-    "build:linked": "npm run build:gui && npm run build:board && tsc --noEmit && MV_LINK_PUBLIC=1 vite build && cp -al public/. dist/",
+    "build": "npm run build:gui && npm run build:board && tsc --noEmit && vite build && npm run build:runs",
+    "build:linked": "npm run build:gui && npm run build:board && tsc --noEmit && MV_LINK_PUBLIC=1 vite build && cp -al public/. dist/ && npm run build:runs",
     "build:board": "python3 scripts/build_board.py",
+    "build:runs": "PYTHONPATH=scripts python3 scripts/export_submission_runs.py --site dist --keep-going",
     "preview": "vite preview",
     "validate:data": "python3 scripts/validate_export.py public/data/v1.0.0 && python3 scripts/validate_export.py public/data/v1.1.0",
     "validate:leaderboard": "python3 scripts/export_leaderboard.py --validate-only",

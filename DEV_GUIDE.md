@@ -24,7 +24,7 @@ npm run build
 npm run preview
 ```
 
-`npm run build` builds the desktop in `gui-src` into `public/gui`, type-checks the site, builds it, and copies `public/` into `dist/`. The two releases together hold about 730 MB of data under `public/`. Where disk space is short, `npm run build:linked` builds the same site and hard-links the files of `public/` into `dist/` instead of copying them.
+`npm run build` builds the desktop in `gui-src` into `public/gui`, type-checks the site, builds it, copies `public/` into `dist/`, and converts the trajectory archives of the submitted entries into run files in `dist/`. The two releases together hold about 730 MB of data under `public/`. Where disk space is short, `npm run build:linked` builds the same site and hard-links the files of `public/` into `dist/` instead of copying them.
 
 Vite uses a relative base and task links use URL fragments, so the site works at a domain root and beneath a repository path without a rewrite rule.
 
@@ -151,7 +151,7 @@ The validation set leaderboard of v1.1.0 shows the baselines (`src/data/leaderbo
 
 Every entry of that leaderboard has run details, which the page shows on request under the model: the settings of the action model (context window, output limit, temperature, reasoning, and the route of its requests), the limit on model calls, and which message carried the developer instructions. A submitted entry states them in its score file. For the baselines they are in `src/data/leaderboard.v1.1.0.run-details.json`, which `scripts/export_run_details.py` writes from the settings every result file of the baselines' run records holds.
 
-A submission arrives as a pull request that adds two files, a score file and the trajectory archive beside it, opened by the `multiverse submit` command of the code repository. `.github/workflows/submission-check.yml` checks it and comments the result. The deployment then runs `scripts/export_submission_runs.py` on the built site, which converts each archive into the run files of the task explorer; a local `npm run build` does not add them. [submissions/README.md](submissions/README.md) describes what is checked and what a maintainer does.
+A submission arrives as a pull request that adds two files, a score file and the trajectory archive beside it, opened by the `multiverse submit` command of the code repository. `.github/workflows/submission-check.yml` checks it and comments the result. The last step of `npm run build` and `npm run build:linked` (`npm run build:runs`, `scripts/export_submission_runs.py`) converts each archive into the run files of the task explorer, in the deployment as in a local build. [submissions/README.md](submissions/README.md) describes what is checked and what a maintainer does.
 
 ## Deployment
 

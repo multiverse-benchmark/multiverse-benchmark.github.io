@@ -83,10 +83,11 @@ bare harness, into `public/data/v1.1.0/runs/`. It replaces the whole runs
 directory, so files added there by hand do not survive it.
 
 `scripts/export_submission_runs.py` adds the runs of the submitted entries. It
-works on a built site, never on `public/`:
+works on a built site, never on `public/`, and is the last step of
+`npm run build` and `npm run build:linked`:
 
 ```sh
-python3 scripts/export_submission_runs.py --site dist
+npm run build:runs   # PYTHONPATH=scripts python3 scripts/export_submission_runs.py --site dist --keep-going
 ```
 
 For every score file under `submissions/v1.1.0/` it reads the trajectory
