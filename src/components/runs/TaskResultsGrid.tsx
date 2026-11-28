@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Check, X } from 'lucide-react';
 import type { ExplorerTaskType } from '@/types';
 import { pageRange, pageSlice } from '@/lib/pagination';
+import { entryEffort } from '@/lib/entryEffort';
 import { dataRoot } from '@/lib/release';
 import { RUNS_RELEASE, harnessName, runHash, useRunIndex, type Loaded, type RunIndex } from '@/lib/runs';
 import { fetchStaticJson } from '@/lib/staticData';
@@ -10,6 +11,12 @@ import { Segmented, type SegmentedOption } from '../paper/shared';
 import { TERMINATION_COPY } from './copy';
 import { HarnessBadge } from './HarnessBadge';
 import './runs.css';
+
+/** Under the name of an entry: the reasoning effort of its run, as the leaderboard shows it after the name. */
+function EntryEffort({ modelId, harness }: { modelId: string; harness: string }) {
+  const effort = entryEffort(modelId, harness);
+  return effort ? <span className="rg-model-effort" data-rg-effort title={`Reasoning effort: ${effort}`}>({effort})</span> : null;
+}
 
 /*
  * The result explorer of the deep dive: the results behind the validation
@@ -85,7 +92,7 @@ function Grid({ index, tasks }: { index: RunIndex; tasks: TaskEntry[] }) {
         <thead>
           <tr>
             <th scope="col" className="rg-task-head">Task</th>
-            {entries.map(model => <th key={model.id} scope="col" className="rg-model-head" data-rg-entry={model.id}><span className="rg-model-name">{model.name}</span><HarnessBadge harness={model.harness} /></th>)}
+            {entries.map(model => <th key={model.id} scope="col" className="rg-model-head" data-rg-entry={model.id}><span className="rg-model-name">{model.name}</span><EntryEffort modelId={model.modelId} harness={model.harness} /><HarnessBadge harness={model.harness} /></th>)}
             <th scope="col" className="rg-passed-head" title={paged ? `Of all ${index.models.length} entries` : undefined}>Runs passed{paged && <span className="rg-passed-note"> of all entries</span>}</th>
           </tr>
         </thead>

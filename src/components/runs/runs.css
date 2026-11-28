@@ -41,6 +41,8 @@
 .rg-task a:hover { color: var(--mv-purple); text-decoration: underline; text-underline-offset: 3px; }
 .rg-model-head { width: var(--rg-model-width); }
 .rg-model-name { display: flex; align-items: center; justify-content: center; min-height: 4.2em; white-space: normal; overflow-wrap: normal; }
+/* The reasoning effort of the entry's run, under its name. */
+.rg-model-effort { display: block; color: var(--mv-ink-3); font-size: 11px; font-weight: 400; line-height: 1.3; }
 .rg-model-head .run-harness { margin-top: 6px; padding: 2px; font-size: 10px; }
 .rg-passed-head { width: var(--rg-total-width); border-left: 1px solid var(--mv-line); }
 .rg-passed { border-left: 1px solid var(--mv-line); color: var(--mv-ink-3); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
