@@ -95,6 +95,8 @@ export interface Submission {
   scoreFile: string;
   /** Tasks that were run again after a scored result, as the submitter counted them; the newest result of a task counts. */
   rerunTasks: number;
+  /** The pull request the entry came from, for entries submitted on or after 2026-11-30 (scripts/build_board.py). */
+  pullRequest?: { number: number; url: string };
 }
 export interface ResultRow {
   model: Model;

@@ -36,7 +36,10 @@ import argparse
 import copy
 import hashlib
 import json
+import os
 import sys
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 import check_submission
@@ -57,6 +60,9 @@ WARNING_REASONS = ("rerun_after_score", "developer_instruction_placement", "acti
 OUT = ROOT / "src" / "data" / f"leaderboard.{RELEASE}.{SPLIT}.json"
 # This repository on GitHub, for the address of a file in it.
 REPOSITORY = "multiverse-benchmark/multiverse-benchmark.github.io"
+# An entry submitted on or after this day came as a pull request of this repository; the run
+# details link the submitter's name to it.
+PULL_REQUESTS_FROM = "2026-11-30"
 METRIC_SEVERAL_HARNESSES = "Success rate (%) for one scored trajectory per model, harness and task"
 
 
@@ -132,7 +138,38 @@ def entry_info(relative: str, document: dict) -> dict:
     }
     if "url" in entry["submitter"]:
         info["submitterUrl"] = entry["submitter"]["url"]
+    if entry["submitted_on"] >= PULL_REQUESTS_FROM and (pull := pull_request_of(relative)):
+        info["pullRequest"] = pull
     return info
+
+
+def pull_request_of(relative: str) -> dict | None:
+    """The merged pull request of this repository that last changed a score file, or None.
+
+    GitHub is asked with the token in GITHUB_TOKEN (the deployment's own); without one nothing is
+    asked. The commits that changed the file are read newest first, and the first one that
+    belongs to a pull request merged into main names it.
+    """
+    token = os.environ.get("GITHUB_TOKEN")
+    if not token:
+        return None
+
+    def get(path: str):
+        request = urllib.request.Request(
+            f"https://api.github.com/repos/{REPOSITORY}/{path}",
+            headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+        )
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.load(response)
+
+    try:
+        for commit in get(f"commits?path={urllib.parse.quote(relative)}&per_page=100"):
+            for pull in get(f"commits/{commit['sha']}/pulls"):
+                if pull.get("merged_at") and pull["base"]["ref"] == "main":
+                    return {"number": pull["number"], "url": pull["html_url"]}
+    except OSError as error:
+        print(f"Could not ask GitHub for the pull request of {relative}: {error}", file=sys.stderr)
+    return None
 
 
 def run_details(run: dict, tasks: int, **more) -> dict:

@@ -488,7 +488,12 @@ export function LeaderboardTable({
                 <div data-lb-run-line="submitter">
                   <dt>Submitted by</dt>
                   <dd>
-                    {submission?.submitterUrl ? (
+                    {/* An entry that came as a pull request links to it: GitHub shows who opened it and when. */}
+                    {submission?.pullRequest ? (
+                      <a href={submission.pullRequest.url} target="_blank" rel="noreferrer" onClick={stay} title={`Pull request #${submission.pullRequest.number}`}>
+                        {submitter}
+                      </a>
+                    ) : submission?.submitterUrl ? (
                       <a href={submission.submitterUrl} target="_blank" rel="noreferrer" onClick={stay}>
                         {submitter}
                       </a>

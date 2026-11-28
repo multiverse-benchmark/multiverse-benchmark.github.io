@@ -144,6 +144,8 @@ export interface MultiverseModel {
     trajectories: string;
     scoreFile: string;
     rerunTasks: number;
+    /** The pull request the entry came from, for entries submitted on or after 2026-11-30. */
+    pullRequest?: { number: number; url: string };
   };
 }
 
