@@ -22,7 +22,7 @@
 /* Under the list of runs of a task: which entries are shown, and the pages. */
 .tr-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 14px; border-top: 1px solid var(--mv-line); color: var(--mv-ink-3); font-size: 12px; }
 .rg-passed-note { display: block; color: var(--mv-ink-3); font-size: 11px; font-weight: 400; }
-.rg-scroll-hint { display: none; margin: 0; padding: 8px 18px; border-bottom: 1px solid var(--mv-line); color: var(--mv-ink-3); font-size: 12px; }
+.rg-scroll-hint { margin: 0; padding: 8px 18px; border-bottom: 1px solid var(--mv-line); color: var(--mv-ink-3); font-size: 12px; }
 .rg-status { margin: 0; padding: 18px; border: 1px solid var(--mv-line); border-radius: var(--mv-radius-sm); color: var(--mv-ink-3); }
 
 /* One continuous matrix; task names and model headings stay visible on scroll. */
@@ -57,8 +57,9 @@
 .rg-cell:hover .rg-mark { box-shadow: 0 0 0 1px currentColor; }
 .rg-cell:focus-visible, .rg-task a:focus-visible { outline: 2px solid var(--mv-focus); outline-offset: 1px; }
 
-@media (max-width: 1280px) {
-  .rg-scroll-hint { display: block; }
+/* On a wide screen the task column gives way, down to 240px, so that 13 entries fit beside it as 12 do. 1086px: the widest panel less the last column. */
+@media (min-width: 801px) {
+  .rg-panel { --rg-task-width: clamp(240px, calc(1086px - var(--rg-model-count) * var(--rg-model-width)), 312px); }
 }
 
 @media (max-width: 800px) {

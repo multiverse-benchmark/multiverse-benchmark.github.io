@@ -34,9 +34,12 @@ import {
 import type { HarnessOption, TaskSettingFilter } from "@/types/platform";
 
 /** Characters per line of a model name under its bars. */
-const LINE_LIMIT = 14;
-/** The least width a model's group of bars may have; a narrower chart scrolls sideways instead. */
-const GROUP_MIN_WIDTH = 84;
+const LINE_LIMIT = 11;
+/**
+ * The least width a model's group of bars may have; a narrower chart scrolls sideways instead.
+ * A full page of models fits the widest chart at this width.
+ */
+const GROUP_MIN_WIDTH = 69;
 /** Room for the axis on the left and the margin on the right. */
 const AXIS_WIDTH = 64;
 
@@ -100,7 +103,7 @@ function ModelTick({ x = 0, y = 0, payload, models, onSelect }: TickProps) {
       {...(select ? { role: "button", tabIndex: 0, "aria-label": `Show ${name} in the table`, onClick: select, onKeyDown } : {})}
     >
       {select && <title>Show {name} in the table</title>}
-      {/* 11px: the longest line of a name (14 characters) then fits the narrowest group of bars. */}
+      {/* 11px: the longest line of a name (LINE_LIMIT characters) then fits the narrowest group of bars. */}
       <text textAnchor="middle" fill="var(--mv-ink-2)" fontSize={11}>
         {lines.map((line, i) => (
           <tspan key={i} x={0} dy={i === 0 ? 15 : 13}>

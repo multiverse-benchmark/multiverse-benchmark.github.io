@@ -11,7 +11,7 @@
  * Entries on one page, in every view. This is the number to change for
  * another page size.
  */
-export const ENTRIES_PER_PAGE = 10;
+export const ENTRIES_PER_PAGE = 15;
 
 /** How many pages `items` entries take; an empty list still has its one page. */
 export const pageCountOf = (items: number): number => Math.max(1, Math.ceil(items / ENTRIES_PER_PAGE));

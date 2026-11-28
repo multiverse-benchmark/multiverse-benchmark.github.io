@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Check, X } from 'lucide-react';
 import type { ExplorerTaskType } from '@/types';
 import { pageRange, pageSlice } from '@/lib/pagination';
@@ -71,6 +71,19 @@ function Grid({ index, tasks }: { index: RunIndex; tasks: TaskEntry[] }) {
   const [page, setPage] = useState(0);
   const entries = pageSlice(index.models, page);
   const paged = index.models.length > entries.length;
+  // Whether the columns are wider than the panel, which the hint above the table says.
+  const scroller = useRef<HTMLDivElement>(null);
+  const [scrollable, setScrollable] = useState(false);
+  useLayoutEffect(() => {
+    const element = scroller.current;
+    if (!element) return;
+    const measure = () => setScrollable(element.scrollWidth > element.clientWidth + 1);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [entries.length]);
   const rows = useMemo(() => {
     const shown = tasks.filter(task => index.scoredCount(task.id) > 0 && (setting === 'all' || task.taskType === setting));
     return order === 'tasks' ? shown : [...shown].sort((a, b) => index.passedCount(a.id) - index.passedCount(b.id));
@@ -85,8 +98,8 @@ function Grid({ index, tasks }: { index: RunIndex; tasks: TaskEntry[] }) {
         <Pager page={page} items={index.models.length} onChange={setPage} label="Pages of entries in the result explorer" />
       </div>
     </div>
-    <p className="rg-scroll-hint">Scroll sideways to see all results.</p>
-    <div className="rg-scroll" tabIndex={0} role="group" aria-label="Results of each model on each task, scrollable">
+    {scrollable && <p className="rg-scroll-hint" data-rg-scroll-hint>Scroll sideways to see all results.</p>}
+    <div ref={scroller} className="rg-scroll" tabIndex={0} role="group" aria-label="Results of each model on each task, scrollable">
       <table className="rg-table">
         <caption className="mv-visually-hidden">Outcome of each model and harness on each validation task. A cell links to the run. A dash means no submitted run.</caption>
         <thead>
