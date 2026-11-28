@@ -214,6 +214,14 @@
   display: none;
 }
 
+.res-why-paragraph {
+  display: block;
+}
+
+.res-why-paragraph + .res-why-paragraph {
+  margin-top: 0.75em;
+}
+
 /* Beside the icon of the callout the answer starts where the text of the callout starts. */
 @media (min-width: 700px) {
   .res-why-note {
