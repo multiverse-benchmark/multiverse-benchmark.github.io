@@ -232,7 +232,6 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
     const run = series.map((column) => scoreFor(row, column.harness, column.setting)?.run).find(Boolean) ?? row.best;
     return [row.best.name, { key: row.key, effort: effortLabel(run.runDetails) }];
   }));
-  const showsEffort = [...tickModels.values()].some((model) => model.effort);
 
   const data: Datum[] = shown.map((row) => {
     const datum: Datum = { name: row.best.name };
@@ -261,8 +260,9 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
   const lineLimit = groupWidth >= WIDE_GROUP_WIDTH ? LINE_LIMIT : NARROW_LINE_LIMIT;
   // A chart wider than its frame scrolls sideways; the frame says so while it does.
   const scrollable = frameWidth > 0 && RATE_AXIS_WIDTH + places.length * groupWidth > frameWidth + 1;
-  // Two lines of a name, and a third for the reasoning effort where the runs have one.
-  const namesHeight = showsEffort ? 61 : 48;
+  // Two lines of a name and a third for the reasoning effort, also on a board whose runs have none,
+  // so that the bars are as tall on every board and keep their height when the result set changes.
+  const namesHeight = 61;
 
   const title = axis === "settings" ? "Success rate by task setting" : "Success rate by harness";
   const hasIntervals = data.some((datum) => series.some((column) => intervalFor(datum, column.key)));
@@ -413,11 +413,10 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
         </div>
         </div>
       )}
-      {scrollable && (
-        <p className="lbch-scroll-hint" data-chart-scroll-hint>
-          Scroll sideways to see all {shown.length} models.
-        </p>
-      )}
+      {/* The line keeps its place when it is empty, so the card keeps its height when the result set changes. */}
+      <p className="lbch-scroll-hint" data-chart-scroll-hint={scrollable ? "" : undefined} aria-hidden={!scrollable}>
+        {scrollable ? `Scroll sideways to see all ${shown.length} models.` : "\u00a0"}
+      </p>
     </div>
   );
 }

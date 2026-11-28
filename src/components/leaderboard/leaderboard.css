@@ -266,10 +266,19 @@
   transform: translateY(50%);
 }
 
+/*
+ * No scrollbar: it would take height from the card only while the chart scrolls, so the card
+ * would change height with the result set. A trackpad, Shift with the wheel, or the arrow keys
+ * (the frame takes the focus) scroll it, and the line under it says so.
+ */
 .lbch-scroll {
   overflow-x: auto;
   overflow-y: hidden;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+
+.lbch-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 .lbch-scroll:focus-visible {
