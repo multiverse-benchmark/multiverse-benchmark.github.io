@@ -93,12 +93,18 @@ function spread(details: RunDetails, read: (settings: ModelSettings) => string):
 /** The message that carried the developer instructions in the runs of the leaderboard's baselines. */
 export const DEFAULT_INSTRUCTION_PLACEMENT = 'system';
 
+/** The developer instructions were carried by another message than the default one. */
+const nonDefaultPlacement = (details: RunDetails): boolean =>
+  Boolean(details.instructionPlacement) && details.instructionPlacement !== DEFAULT_INSTRUCTION_PLACEMENT;
+
 /**
  * What a reader should know before comparing the entry with the others: tasks
- * that were run again after they had a scored result, developer instructions
- * outside the default message, and tasks that ran under other settings of the
- * model than the rest of the entry (for example with a larger context
- * window). Empty for a run under the defaults. The limit on one model request
+ * that were run again after they had a scored result, a run setting that is
+ * not at its default (the message that carried the developer instructions),
+ * and tasks that ran under other settings of the model than the rest of the
+ * entry (for example with a larger context window). Empty for a run under the
+ * defaults. A setting off its default gets one general sentence here, and its
+ * line of the run details names the default. The limit on one model request
  * is a line of the run details and raises no warning: a slow self-hosted
  * model needs a longer one.
  */
@@ -106,9 +112,8 @@ export function runWarnings(details: RunDetails): string[] {
   const warnings: string[] = [];
   const rerun = details.rerunTasks ?? 0;
   if (rerun > 0) warnings.push(`${tasksText(rerun)} ${rerun === 1 ? 'was' : 'were'} run again after a scored result.`);
-  if (details.instructionPlacement && details.instructionPlacement !== DEFAULT_INSTRUCTION_PLACEMENT) {
-    warnings.push(`The developer instructions were placed in the ${details.instructionPlacement} message; the default is the ${DEFAULT_INSTRUCTION_PLACEMENT} message.`);
-  }
+  // One sentence for any run setting that is not at its default; the line of that setting names the default.
+  if (nonDefaultPlacement(details)) warnings.push('The tasks ran under a different setting than the default.');
   // The settings records are listed with the most frequent first: the tasks of the others ran under different settings.
   const [most, ...others] = details.modelSettings;
   if (others.length > 0) {
@@ -145,7 +150,8 @@ export function runDetailLines(details: RunDetails): RunDetailLine[] {
     lines.push({ key: 'request', label: 'Limit on one model request', values: details.requestLimitsSeconds.map(seconds => `${seconds} s`) });
   }
   if (details.instructionPlacement) {
-    lines.push({ key: 'instructions', label: 'Developer instructions', values: [`in the ${details.instructionPlacement} message`] });
+    const note = nonDefaultPlacement(details) ? ` (default: the ${DEFAULT_INSTRUCTION_PLACEMENT} message)` : '';
+    lines.push({ key: 'instructions', label: 'Developer instructions', values: [`in the ${details.instructionPlacement} message${note}`] });
   }
   if (details.rerunTasks != null && details.retriedTasks != null) {
     lines.push({
