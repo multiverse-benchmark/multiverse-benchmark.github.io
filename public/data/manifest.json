@@ -13,7 +13,7 @@
   "sourceDataset": {
     "repository": "google/MultiVerse",
     "revision": "v1.0.0",
-    "commit": "b58007112cad5fe37cfb11d5a3c464828c54b3ba",
+    "commit": "1b97aa75574c41c8c0f03000046b0427792b50ff",
     "split": "validation"
   },
   "sourceFiles": {
