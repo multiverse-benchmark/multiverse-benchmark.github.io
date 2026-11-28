@@ -17,12 +17,6 @@ Inputs:
                 (results/validation/<model>/<task>.json.gz) and the stored
                 outcome of every assertion that was evaluated on a saved final
                 state (evidence/assertions/runs/<run>/evidence/result.json)
-  --text-edits  optional: a JSON file of exact replacements in the text of the
-                runs of named tasks ({task id: [[text, replacement], ...]}),
-                applied in order to the messages, the recorded thoughts, the
-                rationales, the assertion message and the final response.
-                Tool calls and their outputs are never changed. The file is
-                not part of this repository.
 
 A run counts as the result export says: it passes when the assertion code and
 every applicable LLM verifier pass, and an LLM verifier's verdict is the
@@ -334,49 +328,13 @@ def replayed_assertion(row: dict, records: Path, listed: dict) -> dict | None:
     return matches[0]["candidate"]
 
 
-def edit_text(run: dict, edits: list[list[str]]) -> int:
-    """Apply the replacements of --text-edits to the text of a run, in order. Returns how many were made.
-
-    The text is what the system, the user, the agent and the judges wrote: the
-    messages and thoughts of the trajectory, the final response, the
-    rationales, and the assertion message. Tool calls and their outputs are
-    left as they are.
-    """
-    made = 0
-
-    def edited(text):
-        nonlocal made
-        if not isinstance(text, str):
-            return text
-        for old, new in edits:
-            count = text.count(old)
-            if count:
-                made += count
-                text = text.replace(old, new)
-        return text
-
-    for step in run["steps"]:
-        if step["action"] in ("system", "user", "thought", "response"):
-            for field in ("content", "reasoning"):
-                if field in step:
-                    step[field] = edited(step[field])
-    run["finalResponse"] = edited(run["finalResponse"])
-    for verifier in run["verifiers"]:
-        if "message" in verifier:
-            verifier["message"] = edited(verifier["message"])
-        for vote in verifier.get("votes", []):
-            vote["text"] = edited(vote["text"])
-    return made
-
-
-def write_run(arguments: tuple[dict, dict, str, str, tuple[str, ...], list[list[str]], str]) -> dict:
-    row, listed, records, out, forbidden_strings, edits, canary = arguments
+def write_run(arguments: tuple[dict, dict, str, str, tuple[str, ...], str]) -> dict:
+    row, listed, records, out, forbidden_strings, canary = arguments
     try:
         record = json.loads(record_bytes(row, Path(records), listed))
         run = run_of(record, row, replayed_assertion(row, Path(records), listed), canary)
     except Exception as error:
         raise RuntimeError(f"{row['modelId']} / {row['taskId']}: {error}") from error
-    replacements = edit_text(run, edits) if edits else 0
     text = json.dumps(run, ensure_ascii=False, separators=(",", ":"))
     for forbidden in forbidden_strings:
         assert forbidden not in text, f"{row['modelId']} / {row['taskId']}: the run contains {forbidden!r}"
@@ -386,7 +344,6 @@ def write_run(arguments: tuple[dict, dict, str, str, tuple[str, ...], list[list[
     target.write_bytes(data)
     return {
         "taskId": row["taskId"], "modelId": row["modelId"], "bytes": len(data), "steps": len(run["steps"]),
-        "replacements": replacements,
         "code": cell_code(run["passed"], [entry.get("passed") if entry["applicable"] else None for entry in run["verifiers"]]),
     }
 
@@ -482,7 +439,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--validation", type=Path, help="the result export of the validation set")
     parser.add_argument("--records", type=Path, help="the folder with the result records and the stored assertion outcomes")
-    parser.add_argument("--text-edits", type=Path, metavar="FILE", help="exact replacements in the text of the runs of named tasks")
     parser.add_argument("--workers", type=int, default=4, help="number of records read at a time")
     parser.add_argument("--validate-only", action="store_true", help="check the exported files without the inputs")
     args = parser.parse_args()
@@ -505,21 +461,16 @@ def main() -> None:
         staging = OUT.with_name("runs.new")
         shutil.rmtree(staging, ignore_errors=True)
         forbidden_strings = forbidden_text(args.records, args.validation.parent)
-        text_edits = json.loads(args.text_edits.read_text()) if args.text_edits else {}
-        assert set(text_edits) <= set(tasks), "--text-edits names a task that is not in the release"
         canaries = page_canaries()
         jobs = [
             (
                 row, listed[(row["taskId"], row["modelId"])], str(args.records), str(staging), forbidden_strings,
-                text_edits.get(row["taskId"], []), canaries[row["taskId"]],
+                canaries[row["taskId"]],
             )
             for row in rows
         ]
         with multiprocessing.Pool(args.workers) as pool:
             written = pool.map(write_run, jobs, chunksize=8)
-        if text_edits:
-            edited_runs = [entry for entry in written if entry["replacements"]]
-            print(f"  --text-edits: {sum(entry['replacements'] for entry in edited_runs):,} replacements in {len(edited_runs):,} runs of {len({entry['taskId'] for entry in edited_runs})} tasks")
         by_cell = {(entry["taskId"], entry["modelId"]): entry for entry in written}
         terminations: dict[str, dict[str, str]] = {}
         for row in rows:
