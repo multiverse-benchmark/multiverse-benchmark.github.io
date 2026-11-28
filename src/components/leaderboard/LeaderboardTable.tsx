@@ -72,8 +72,9 @@ interface LeaderboardTableProps {
   onFiltersChange: (filters: LeaderboardFilters) => void;
   access: AccessFilter;
   onAccessChange: (access: AccessFilter) => void;
-  /** Changes whenever the view does, which sends the table back to page one. */
-  resetKey: string;
+  /** The page of the ranking to show, counted from 0. The chart above shows the same page, and either can turn it. */
+  page: number;
+  onPageChange: (page: number) => void;
   /** A row to show: the table turns to its page, brings it into view, marks it for a moment and moves the focus to its name. A new `nonce` asks again. */
   reveal?: { key: string; nonce: number } | null;
   onSelectModel?: (run: MultiverseModel) => void;
@@ -103,7 +104,8 @@ export function LeaderboardTable({
   onFiltersChange,
   access,
   onAccessChange,
-  resetKey,
+  page: requestedPage,
+  onPageChange,
   reveal,
   onSelectModel,
 }: LeaderboardTableProps) {
@@ -117,12 +119,6 @@ export function LeaderboardTable({
   const root = useRef<HTMLDivElement>(null);
   const region = useRef<HTMLDivElement>(null);
 
-  // The page belongs to the view it was chosen under: any change of view starts at page one
-  // again, also a change back to an earlier view.
-  const [pageState, setPageState] = useState({ page: 0, resetKey });
-  if (pageState.resetKey !== resetKey) setPageState({ page: 0, resetKey });
-  const requestedPage = pageState.resetKey === resetKey ? pageState.page : 0;
-  const goToPage = (page: number) => setPageState({ page, resetKey });
 
   const update = (patch: Partial<LeaderboardFilters>) => onFiltersChange({ ...filters, ...patch });
   const search = filters.search.trim().toLowerCase();
@@ -136,6 +132,7 @@ export function LeaderboardTable({
   const selected = columns.find((column) => column.key === selectedKey) ?? columns[0];
   const entries = ranked.filter(({ row }) => matchesSearch(row.best, search));
   const page = clampPage(requestedPage, entries.length);
+  const goToPage = onPageChange;
   const firstIndex = page * ENTRIES_PER_PAGE;
   const pageRows = pageSlice(entries, page);
 
@@ -148,7 +145,7 @@ export function LeaderboardTable({
     if (!reveal) return;
     const at = entries.findIndex(({ row }) => row.key === reveal.key);
     if (at < 0) return;
-    setPageState({ page: pageOfIndex(at), resetKey });
+    onPageChange(pageOfIndex(at));
     setAwaited(reveal.key);
     // Only a new request runs this: the rows and the view are read as they are at that moment.
     // eslint-disable-next-line react-hooks/exhaustive-deps

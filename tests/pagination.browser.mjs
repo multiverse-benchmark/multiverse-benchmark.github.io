@@ -144,6 +144,23 @@ async function checkTable(page, label) {
   await chart.locator('.lbch-tick').first().click();
   await page.waitForFunction(key => document.activeElement?.closest('[data-lb-row]')?.dataset.lbRow === key, first);
   check('chart: a model name leads to its row of the table, by keyboard and by click');
+
+  // The chart and the table show the same page: turning either turns both, and in the default ranking they hold the same models.
+  if (total > PAGE_SIZE) {
+    const modelsOf = async () => ({
+      chart: await chart.locator('.lbch-tick').evaluateAll(nodes => nodes.map(node => node.dataset.chartModel)),
+      table: await board.locator('[data-lb-row]').evaluateAll(nodes => nodes.map(node => node.dataset.lbRow)),
+    });
+    await goToPage(pager, 2);
+    assert.equal(await chartPager.getAttribute('data-page'), '2', 'the chart follows the page of the table');
+    let shown = await modelsOf();
+    assert.deepEqual(shown.chart, shown.table, 'the chart and the table show the same models on page 2');
+    await goToPage(chartPager, 1);
+    assert.equal(await pager.getAttribute('data-page'), '1', 'the table follows the page of the chart');
+    shown = await modelsOf();
+    assert.deepEqual(shown.chart, shown.table, 'and on page 1');
+    check('chart and table: one page for both, turned from either');
+  }
   await page.screenshot({ path: path.join(output, 'pagination-leaderboard-1440.png') });
 
   // The other result sets page the same way.

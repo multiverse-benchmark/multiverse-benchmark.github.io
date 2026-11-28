@@ -183,6 +183,9 @@ export function LeaderboardBoard({
   const [access, setAccess] = useState<AccessFilter>("all");
   // A model whose row the table is asked to show: a name under the chart's bars was activated.
   const [revealed, setRevealed] = useState<{ key: string; nonce: number } | null>(null);
+  // One page for the chart and the table: turning either turns both. The page is kept with the
+  // view it was chosen under (see `pageKey` below).
+  const [pageState, setPageState] = useState({ page: 0, key: "" });
 
   const totalModels = new Set(models.map((m) => m.modelKey ?? m.name)).size;
   // The harness control lists every harness the board is set up for. Comparing harnesses (the
@@ -261,6 +264,13 @@ export function LeaderboardBoard({
     .map(({ row }) => row)
     .filter((row) => !search || row.best.name.toLowerCase().includes(search) || row.best.provider.toLowerCase().includes(search));
 
+  // The page belongs to the view it was chosen under: any change of view starts at page one
+  // again, also a change back to an earlier view.
+  const pageKey = `${boardKey}:${axis}:${harness}:${access}:${JSON.stringify(filters)}`;
+  if (pageState.key !== pageKey) setPageState({ page: 0, key: pageKey });
+  const page = pageState.key === pageKey ? pageState.page : 0;
+  const goToPage = (next: number) => setPageState({ page: next, key: pageKey });
+
   return (
     <div className="lbb" data-leaderboard-board data-axis={axis} data-harness={harness} data-setting={setting}>
       {/* The controls lead: they drive both the chart and the table under them. */}
@@ -286,7 +296,8 @@ export function LeaderboardBoard({
           axis={axis}
           subtitle={chartSubtitle}
           harnesses={harnessesWithResults}
-          resetKey={`${boardKey}:${access}:${search}`}
+          page={page}
+          onPageChange={goToPage}
           onSelectModel={(key) => setRevealed((last) => ({ key, nonce: (last?.nonce ?? 0) + 1 }))}
         />
       </Suspense>
@@ -305,7 +316,8 @@ export function LeaderboardBoard({
         onFiltersChange={setFilters}
         access={access}
         onAccessChange={setAccess}
-        resetKey={`${boardKey}:${axis}:${harness}:${access}:${JSON.stringify(filters)}`}
+        page={page}
+        onPageChange={goToPage}
         reveal={revealed}
         onSelectModel={onSelectModel}
       />

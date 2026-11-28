@@ -133,8 +133,9 @@ interface LeaderboardChartProps {
   /** One sentence on what the bars are, for the selected harness or task setting. */
   subtitle: string;
   harnesses: HarnessOption[];
-  /** Changes when the list of models does (result set, model group, search), which sends the chart back to its first page. */
-  resetKey: string;
+  /** The page of the models to show, counted from 0. The table below shows the same page, and either can turn it. */
+  page: number;
+  onPageChange: (page: number) => void;
   /** Shows a model's row in the table; the names under the bars call it. */
   onSelectModel?: (rowKey: string) => void;
 }
@@ -180,15 +181,13 @@ const colorOf = (axis: ColumnAxis, key: string): string =>
  * (task setting or harness). The models keep one order whatever is selected,
  * and are shown a page at a time, with as many on a page as the table has.
  */
-export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, subtitle, harnesses, resetKey, onSelectModel }: LeaderboardChartProps) {
+export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, subtitle, harnesses, page: requestedPage, onPageChange, onSelectModel }: LeaderboardChartProps) {
   const series = columns.filter((column) => !column.summary || (axis === "settings" && column.setting === "all"));
   const harnessLabel = (id: string) => harnesses.find((h) => h.id === id)?.label ?? id;
   // A model with no result in any of the columns has no bars and takes no place.
   const charted = rows.filter((row) => series.some((column) => scoreFor(row, column.harness, column.setting)));
-  // The page belongs to the list it was chosen in: any other list starts at its first page.
-  const [pageState, setPageState] = useState({ page: 0, resetKey });
-  if (pageState.resetKey !== resetKey) setPageState({ page: 0, resetKey });
-  const page = clampPage(pageState.resetKey === resetKey ? pageState.page : 0, charted.length);
+  // The table's page; a chart with fewer models than the table has rows stays on its last page.
+  const page = clampPage(requestedPage, charted.length);
   const shown = pageSlice(charted, page);
   // One series selected: it is drawn in full with its values, and the rest recede.
   const single = series.some((column) => column.key === selectedKey);
@@ -376,7 +375,7 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
       )}
       {charted.length > shown.length && (
         <div className="lbch-pages">
-          <Pager page={page} items={charted.length} onChange={(next) => setPageState({ page: next, resetKey })} label="Pages of the chart" />
+          <Pager page={page} items={charted.length} onChange={onPageChange} label="Pages of the chart" />
           <span data-chart-count>Models {pageRange(page, charted.length)}</span>
         </div>
       )}
