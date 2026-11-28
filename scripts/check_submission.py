@@ -48,7 +48,7 @@ SCORE_FILE = re.compile(r"submissions/(?P<release>v\d+\.\d+\.\d+)/(?P<entry>[a-z
 ARCHIVE_FILE = re.compile(r"submissions/(?P<release>v\d+\.\d+\.\d+)/(?P<entry>[a-z0-9_]+-[a-z]+)" + re.escape(fmt.ARCHIVE_SUFFIX))
 BASELINES = {"v1.1.0": ROOT / "src" / "data" / "leaderboard.v1.1.0.json"}
 # The submitter of the baselines and of every other entry the maintainers add themselves.
-BASELINE_SUBMITTER = "MultiVerse admin"
+BASELINE_SUBMITTER = "MultiVerse maintainers"
 SPLIT = "validation"
 
 

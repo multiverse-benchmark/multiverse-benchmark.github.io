@@ -211,7 +211,7 @@ class CheckFileTests(unittest.TestCase):
         relative = "submissions/v1.1.0/trial_model-bare.json"
         note = "Merge this only if the pull request comes from the maintainers."
         self.assertNotIn(note, check_submission.report_of(relative, document, [], archived=True))
-        document["entry"]["submitter"]["name"] = "multiverse ADMIN"
+        document["entry"]["submitter"]["name"] = check_submission.BASELINE_SUBMITTER.swapcase()
         self.assertIn(note, check_submission.report_of(relative, document, [], archived=True))
 
     def test_the_report_keeps_submitted_text_inside_code_blocks(self):
@@ -233,7 +233,7 @@ class BoardTests(unittest.TestCase):
         board = build_board.build([])
         build_board.validate(board, [])
         self.assertEqual(board.pop("entries"), {})
-        self.assertEqual(board.pop("baselineSubmitter"), "MultiVerse admin")
+        self.assertEqual(board.pop("baselineSubmitter"), "MultiVerse maintainers")
         details = board.pop("runDetails")
         self.assertEqual(sorted(details), sorted(model["id"] for model in BASELINES["models"]))
         for harnesses in details.values():
