@@ -7,7 +7,7 @@ import { EnvironmentDemo } from './EnvironmentDemo';
  * simulator, the failure and success cases, and the verifiers.
  */
 export function HowItWorks() {
-  // `environment` is the anchor older links to the desktop use.
+  // Links to #environment land here.
   return <div id="environment" className="how-example">
     <EnvironmentDemo />
   </div>;

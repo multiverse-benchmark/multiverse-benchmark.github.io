@@ -1,6 +1,6 @@
 import type { HtmlTagDescriptor, Plugin } from 'vite';
 
-// The confirmed public destination. VITE_SITE_URL also supports project-path hosting.
+// The site's public address. VITE_SITE_URL also supports project-path hosting.
 const PUBLIC_SITE_URL = 'https://multiverse-benchmark.com/';
 const xmlEscape = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[char]!);
 

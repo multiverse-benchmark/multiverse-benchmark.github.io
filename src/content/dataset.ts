@@ -74,4 +74,3 @@ export function datasetCopy(dataset: DatasetStats) {
     },
   };
 }
-export type DatasetCopy = ReturnType<typeof datasetCopy>;

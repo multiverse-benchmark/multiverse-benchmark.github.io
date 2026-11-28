@@ -135,9 +135,7 @@ export const AGGREGATES: Record<AggregateId, RowHarness> = {
 
 /** The paper's terms for the two model groups. */
 export const ACCESS_LABEL: Record<Access, string> = { closed: 'Proprietary', open: 'Open-weight' };
-export const ACCESS_ORDER: Access[] = ['closed', 'open'];
 
-export const isAggregate = (scope: HarnessScope): scope is AggregateId => scope === 'average' || scope === 'best';
 export const rowKey = (row: ResultRow) => `${row.model.id}:${row.harness.id}`;
 
 /** Round half up to one decimal, the same rule the exports use for the paper's printed values. */

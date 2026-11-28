@@ -63,10 +63,10 @@ export const ABC_BENCHMARKS = [...(data.benchmarks as AbcBenchmark[])].sort((a, 
 export const ABC_CATEGORIES = data.categories as AbcCategory[];
 export const ABC_ITEMS = ABC_CATEGORIES.flatMap(category => category.items);
 
-/** Authored from the assessment notes, separate from the generated paper marks. */
+/** Explanations of the marks, written for this page; the marks themselves come from the paper. */
 export const ABC_EXPLANATIONS: Record<string, Record<string, string>> = explanations;
 
-/** Original checklist definitions transcribed from the user-supplied ABC v5 PDF. */
+/** The checklist's definitions as worded in the Agentic Benchmark Checklist (v5). */
 export const ABC_DEFINITION_SOURCE = definitions.source;
 export const ABC_DEFINITIONS: Record<string, { definition: string; page: number; figure: number; sourceId: string; verbatim?: boolean }> = definitions.items;
 

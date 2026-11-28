@@ -279,7 +279,7 @@ const runInView = dialog => dialog.locator('[data-run]').evaluate(node => {
   await narrow.page.close();
   check('result explorer: absent on v1.0.0; fits a phone-width page');
 
-  // The main page has neither explorer; its links and older links to a task lead to the deep dive.
+  // The main page has neither explorer; its links to a task lead to the deep dive.
   const main = await openPage(1440);
   await main.page.goto(new URL('index.html', base).href, { waitUntil: 'load' });
   await main.page.locator('[data-res]').waitFor();

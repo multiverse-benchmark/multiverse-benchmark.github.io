@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import argparse
 import ast
-from collections import Counter
 import hashlib
 import io
 import json
@@ -165,8 +164,8 @@ def check_credentials(path: str, source: str) -> None:
                 r"\bsk-proj-[A-Za-z0-9_-]{60,}\b"]
     for pattern in patterns:
         for match in re.finditer(pattern, source):
-            # Reviewed unit-test SecretScanningAlert fixture: the entire token
-            # suffix is one repeated character and is explicitly '(redacted)'.
+            # A unit-test fixture whose token is one repeated character
+            # followed by '(redacted)'.
             if ("/tests/" in path and match.group().startswith("ghp_")
                     and len(set(match.group()[4:])) == 1
                     and source[match.end():match.end() + 11].startswith(" (redacted)")):

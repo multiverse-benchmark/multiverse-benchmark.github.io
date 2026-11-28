@@ -115,6 +115,3 @@ export function useResultSet(): ResultSet {
 export function useRelease(): Release {
   return releaseOf(useResultSet());
 }
-
-/** The selection at this moment, for code outside React. */
-export const currentRelease = (): Release => releaseOf(current);

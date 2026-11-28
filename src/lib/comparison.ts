@@ -36,7 +36,6 @@ export const COMPARISON_COLUMNS = data.columns as ComparisonColumn[];
 export const COMPARISON_GROUPS = data.groups as ComparisonGroup[];
 /** Thresholds of the low / mid / high buckets, per bucket column id. */
 export const BUCKET_RULES = data.bucketRules as Record<string, Record<'low' | 'mid' | 'high', string>>;
-export const OTHER_BENCHMARKS_REVIEWED = data.otherBenchmarksReviewed;
 
 /** Columns that mark a given design principle (P2 and P10 have more than one). */
 export const columnsForPrinciple = (principle: number) => COMPARISON_COLUMNS.filter(column => column.principle === principle);

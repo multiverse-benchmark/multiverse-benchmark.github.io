@@ -1,5 +1,4 @@
 """Leaderboard submissions: the check of a score file and the board built from the score files."""
-import copy
 import hashlib
 import io
 import json

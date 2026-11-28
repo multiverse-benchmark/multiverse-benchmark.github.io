@@ -84,9 +84,8 @@ VERIFIERS = (
 )
 VERIFIER_IDS = tuple(verifier for verifier, _, _ in VERIFIERS)
 TERMINATIONS = ("completed", "context_window", "malformed", "output_limit", "policy_block")
-# Text that would name a working document or a file of the machine that made
-# the export must not be exported. (A path alone is not a sign of one: the
-# simulated services hold file paths of their own.)
+# Strings that must never appear in an exported run. (A file path alone is not
+# one of them: the simulated services hold file paths of their own.)
 WORKING_DOCUMENTS = ("colab.research.google.com",)
 
 

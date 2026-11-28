@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Check, ChevronRight, Copy, FileText } from "lucide-react";
-import { asRecord, formatValue, humanize } from "./utils";
+import { formatValue } from "./utils";
 
 export function EmptyDetail({ children }: { children: ReactNode }) {
   return <div className="flex items-start gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-sm leading-relaxed text-slate-500">
@@ -64,26 +64,4 @@ export function RawDisclosure({ value, label = "View source fields", open = fals
     </summary>
     {expanded && <div className="px-3 pb-3"><CodePanel value={value} label={label} /></div>}
   </details>;
-}
-
-export function FieldList({ value, omit = [] }: { value: unknown; omit?: string[] }) {
-  const fields = Object.entries(asRecord(value)).filter(([key]) => !omit.includes(key));
-  if (!fields.length) return null;
-  return <div className="space-y-3">{fields.map(([key, item]) => {
-    const label = humanize(key);
-    if (typeof item === "string") {
-      return <div key={key} className="space-y-1.5">
-        <h4 className="text-xs font-medium text-slate-500">{label}</h4>
-        {/(?:^|_)code(?:$|_)/.test(key)
-          ? <CodePanel value={item} label={label} />
-          : <TextPanel>{item || <span className="italic text-slate-400">Empty string</span>}</TextPanel>}
-      </div>;
-    }
-    if (item !== null && typeof item === "object") {
-      return <RawDisclosure key={key} value={item} label={`${label}${Array.isArray(item) ? ` (${item.length})` : ""}`} />;
-    }
-    return <div key={key} className="flex flex-wrap items-baseline justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs">
-      <span className="text-slate-500">{label}</span><span className="font-mono text-slate-700">{formatValue(item)}</span>
-    </div>;
-  })}</div>;
 }

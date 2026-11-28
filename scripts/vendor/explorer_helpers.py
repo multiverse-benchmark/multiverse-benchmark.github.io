@@ -296,7 +296,7 @@ def _task_to_frontend(
 
 
 def _initialization_literals(code: str) -> dict:
-    """Read JSON literals passed through the vendor's temp-file DB loader.
+    """Read JSON literals passed through the task's temp-file database loader.
 
     Recognize only a direct ``service.SimulationEngine.db`` assignment followed
     by a literal ``_tmp.write(...)`` and ``_db.load_state(_tmp.name)``. This is

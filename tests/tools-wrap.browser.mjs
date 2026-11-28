@@ -180,7 +180,7 @@ try {
   assert(reflow.find(item => item.width === 320).inlineHeight > reflow.find(item => item.width === 1440).inlineHeight);
   check('Viewport resizing and expanded-view transitions remeasure rows and keep the selected line visible', { reflow });
 
-  // The committed 1,926-file snapshot has no literal tabs. This isolated browser
+  // The committed snapshot has no literal tabs. This isolated browser
   // response changes only indentation/separator whitespace to exercise tab stops;
   // no source asset or index is changed on disk or on the server.
   const tabLines = [...tokenLines];

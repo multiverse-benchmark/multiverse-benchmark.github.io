@@ -33,14 +33,13 @@ export interface AppProps {
   onClose: () => void
   setRefreshHandler?: (handler: (() => void) | null) => void  // Register refresh button click handler
   openWindow?: (config: OpenWindowConfig) => void  // Open a new window with custom content
-  // Note: Admin functionality is now handled by Desktop.tsx, not individual apps
 }
 
 // App module loaders - dynamically import app components
 // This map is populated by the discovery mechanism
 const appLoaders: Record<string, () => Promise<{ default: ComponentType<AppProps> }>> = {}
 
-// Register app loaders from gui/apps/*/frontend
+// Register app loaders from apps/*/frontend
 // Uses Vite's import.meta.glob for dynamic discovery
 const appModules = import.meta.glob<{ default: ComponentType<AppProps> }>(
   '../../apps/*/frontend/App.tsx'

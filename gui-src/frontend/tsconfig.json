@@ -22,5 +22,5 @@
       "@shared/*": ["src/*"]
     }
   },
-  "include": ["src", "../../APIs/*/gui/frontend"]
+  "include": ["src"]
 }

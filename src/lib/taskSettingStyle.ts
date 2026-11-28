@@ -4,13 +4,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import {
-  LayoutGrid,
-  ListChecks,
-  MessageSquare,
-  MessagesSquare,
-  type LucideIcon,
-} from "lucide-react";
 import type { TaskSettingFilter } from "@/types/platform";
 
 /**
@@ -24,14 +17,6 @@ export const SETTING_COLORS: Record<TaskSettingFilter, string> = {
   "multi-turn": "var(--mv-user)",
   "instruction-following": "var(--mv-trust)",
   "multi-turn-instruction-following": "var(--mv-task)",
-};
-
-export const SETTING_ICONS: Record<TaskSettingFilter, LucideIcon> = {
-  all: LayoutGrid,
-  "single-turn": MessageSquare,
-  "multi-turn": MessagesSquare,
-  "instruction-following": ListChecks,
-  "multi-turn-instruction-following": ListChecks,
 };
 
 /**

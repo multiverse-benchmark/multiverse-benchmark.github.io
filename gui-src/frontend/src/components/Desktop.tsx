@@ -56,7 +56,6 @@ interface OpenWindow {
   size: { width: number; height: number }
   zIndex: number
   refreshHandler?: (() => void) | null
-  // Note: adminHandler is now managed by Desktop, not by individual apps
 }
 
 // Layout constants
