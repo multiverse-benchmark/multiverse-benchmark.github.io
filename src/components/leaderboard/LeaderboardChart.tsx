@@ -217,9 +217,6 @@ const colorOf = (axis: ColumnAxis, key: string): string =>
     ? SETTING_COLORS[key as TaskSettingFilter] ?? "var(--mv-ink-2)"
     : HARNESS_COLORS[key] ?? "var(--mv-ink-2)";
 
-/** Colours that stand out less from the other series, so the others recede further when one of them is selected. */
-const RECEDE_FURTHER = new Set(["var(--lbch-teal)", "var(--lbch-sky)"]);
-
 /**
  * The table's numbers as grouped bars: one group per model, one bar per column
  * (task setting or harness). The models keep one order whatever is selected.
@@ -234,7 +231,6 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
   const shown = rows.filter((row) => series.some((column) => scoreFor(row, column.harness, column.setting)));
   // One series selected: it is drawn in full with its values, and the rest recede.
   const single = series.some((column) => column.key === selectedKey);
-  const recedeFurther = single && RECEDE_FURTHER.has(colorOf(axis, selectedKey));
 
   /*
    * The width of the frame, which follows the window. Whether the plot is wider, and so scrolls
@@ -447,8 +443,8 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
                       fill={colorOf(axis, column.key)}
                       // The other series stay in colour: lighter, not washed out
                       // (the class sets the step of each theme).
-                      fillOpacity={full ? 1 : recedeFurther ? 0.42 : 0.62}
-                      className={full ? undefined : recedeFurther ? "lbch-bar-receded lbch-bar-receded-further" : "lbch-bar-receded"}
+                      fillOpacity={full ? 1 : 0.62}
+                      className={full ? undefined : "lbch-bar-receded"}
                       radius={[3, 3, 0, 0]}
                       isAnimationActive={false}
                       // A real 0% still draws a hairline; a column with no result draws nothing.

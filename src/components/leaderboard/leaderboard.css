@@ -20,19 +20,19 @@
  */
 .lbch {
   --lbch-blue: #2b4fda;
-  --lbch-teal: #0e9f9a;
+  --lbch-teal: #008a7e;
   --lbch-violet: #7c5ce0;
   --lbch-pink: #ef6b7b;
-  --lbch-sky: #3fa8e8;
+  --lbch-sky: #1a7fd4;
   --lbch-gray: var(--mv-ink-3);
 }
 
 :root[data-theme='dark'] .lbch {
   --lbch-blue: #6f8cf0;
-  --lbch-teal: #1fa69e;
+  --lbch-teal: #26b3a8;
   --lbch-violet: #9d87ef;
   --lbch-pink: #e86f7e;
-  --lbch-sky: #3d9fdb;
+  --lbch-sky: #4aa0ea;
   --lbch-gray: #737985;
 }
 
@@ -44,15 +44,6 @@
 
 :root[data-theme='dark'] .lbch .lbch-bar-receded path {
   fill-opacity: 0.78;
-}
-
-/* Teal and sky blue stand out less from the others, so the others recede further. */
-.lbch .lbch-bar-receded-further path {
-  fill-opacity: 0.42;
-}
-
-:root[data-theme='dark'] .lbch .lbch-bar-receded-further path {
-  fill-opacity: 0.6;
 }
 
 /* ======================================================================
