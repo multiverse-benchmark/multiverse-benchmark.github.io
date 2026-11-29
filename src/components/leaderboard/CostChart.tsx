@@ -97,7 +97,8 @@ function CostTip({ active, payload }: { active?: boolean; payload?: { payload: P
       <p>Average success rate: <b>{point.rate.toFixed(1)}%</b></p>
       {point.api && <>
         <p>Cost: <b>{dollars(point.api.cost)}</b> with prompt caching ({dollars(point.api.costNoCache)} without)</p>
-        <p className="lbch-tip-n">List prices on {PRICES_ON}{point.api.price ? ` (${point.api.price} until ${point.api.priceUntil})` : ""}; cache reads {point.api.caching === "recorded" ? "recorded" : "estimated"} as {Math.round(point.api.cacheShare * 100)}% of the input</p>
+        {/* The date of the prices and the meaning of the asterisk are in the notes under the chart. */}
+        <p className="lbch-tip-n">Cache reads {point.api.caching === "recorded" ? "recorded" : "estimated"} as {Math.round(point.api.cacheShare * 100)}% of the input</p>
         {point.api.detail && <p className="lbch-tip-n">{point.api.detail}</p>}
       </>}
       {point.gpu && <>
