@@ -13,6 +13,8 @@ import {
 import { formatContext, formatParams } from "@/lib/modelSize";
 import { effortLabel, runDetailLines, runWarnings } from "@/lib/runDetails";
 import { HARNESS_ABBR } from "@/lib/taskSettingStyle";
+import { SUBMITTED_ENTRIES_NOTE } from "@/content/paper";
+import { WhyNote } from "@/components/results/WhyNote";
 import { EntryTrajectories } from "./EntryTrajectories";
 import type {
   ContextLengthRange,
@@ -672,14 +674,19 @@ export function LeaderboardTable({
         </div>
 
         <div className="lb-footer">
-          {/* Only a framed table counts its models: its rows do not all show at once. */}
+          {/*
+            Only a framed table counts its models: its rows do not all show at once. A framed
+            table is the board that grows with submissions, so the note about submitted entries
+            follows the count.
+          */}
           {framed && <p className="lb-count" data-lb-count>
             {entries.length === 0
               ? `No matching models (${totalModels} in total)`
               : entries.length < totalModels
                 ? `${entries.length} of ${totalModels} models`
                 : `${totalModels} models`}
-            {tall && <span data-lb-scroll-down>. Scroll the table to see all of them.</span>}
+            {tall ? <span data-lb-scroll-down>. Scroll the table to see all of them.</span> : "."}{" "}
+            <WhyNote label={SUBMITTED_ENTRIES_NOTE.label} text={SUBMITTED_ENTRIES_NOTE.text} />
           </p>}
           <dl className="lb-key" data-lb-key>
             {keyItems.map((item) => (

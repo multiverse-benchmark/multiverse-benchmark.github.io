@@ -506,6 +506,20 @@ export const LEADERBOARD_CONTACT = {
 } as const;
 
 /**
+ * After the model count of the validation set leaderboard: what the
+ * leaderboard can and cannot confirm about a submitted entry. The same text is
+ * in submissions/README.md, README.md and the code repository's submission
+ * guide.
+ */
+export const SUBMITTED_ENTRIES_NOTE = {
+  label: 'About submitted entries',
+  text: [
+    'The validation set leaderboard accepts submissions so that results are easy to access and share across the community, and it relies on the trust and good faith of each submitter. The checks confirm that an entry’s numbers follow from its published trajectories and verifier votes, but neither the evaluation nor the verification is run again, so results submitted by anyone other than the maintainers are not guaranteed to be accurate or free of fabrication.',
+    'For a controlled comparison, run the evaluation yourself. If you suspect that a submission is fabricated, comment on its pull request, tagging @multiverse-benchmark.',
+  ],
+} as const;
+
+/**
  * At the harness control of the latest release's leaderboard: why the
  * end-user harnesses cannot be selected, where results under them are, and
  * that such results can be submitted. The names of the harnesses come from

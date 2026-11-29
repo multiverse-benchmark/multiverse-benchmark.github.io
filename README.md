@@ -102,6 +102,16 @@ comment. Once a maintainer merges it, the site is rebuilt with the new entry:
 the model is on the leaderboard, and its trajectories can be read in the task
 explorer like those of the baselines.
 
+**About submitted entries.** The validation set leaderboard accepts
+submissions so that results are easy to access and share across the community,
+and it relies on the trust and good faith of each submitter. The checks
+confirm that an entry's numbers follow from its published trajectories and
+verifier votes, but neither the evaluation nor the verification is run again,
+so results submitted by anyone other than the maintainers are not guaranteed
+to be accurate or free of fabrication. For a controlled comparison, run the
+evaluation yourself. If you suspect that a submission is fabricated, comment
+on its pull request, tagging @multiverse-benchmark.
+
 [submissions/README.md](submissions/README.md) describes the two files, what
 is checked, and what a maintainer does.
 

@@ -1239,9 +1239,21 @@
 }
 
 .lb-count {
+  position: relative;
   margin: 0;
   color: var(--mv-ink-3);
   font-size: 12px;
+}
+
+/*
+ * The note about submitted entries opens above the count line, over the table, from its left
+ * edge: the card of the leaderboard cuts off what reaches below it.
+ */
+.lb-count .res-why-note {
+  top: auto;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: min(100%, 68ch);
 }
 
 /* ---- narrower tiers --------------------------------------------------- */

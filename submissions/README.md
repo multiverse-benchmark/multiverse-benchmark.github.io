@@ -22,6 +22,8 @@ The leaderboard takes at most one submission pull request per GitHub account, an
 
 The pull request is checked automatically and the result is posted as a comment. A maintainer then merges it, and the site is rebuilt with the new entry. Its trajectories are then in the task explorer like those of the baselines: the entry has a column in the result explorer, and the "Trajectories" tab of every validation task shows its run with the verifier results.
 
+**About submitted entries.** The validation set leaderboard accepts submissions so that results are easy to access and share across the community, and it relies on the trust and good faith of each submitter. The checks confirm that an entry's numbers follow from its published trajectories and verifier votes, but neither the evaluation nor the verification is run again, so results submitted by anyone other than the maintainers are not guaranteed to be accurate or free of fabrication. For a controlled comparison, run the evaluation yourself. If you suspect that a submission is fabricated, comment on its pull request, tagging @multiverse-benchmark. The leaderboard shows the same text under "About submitted entries", after the number of models (`SUBMITTED_ENTRIES_NOTE` in `src/content/paper.ts`).
+
 ## What is checked
 
 The same checks run in `multiverse submit` and on the pull request (`scripts/check_submission.py`, with the format in `scripts/submission_format.py`):
