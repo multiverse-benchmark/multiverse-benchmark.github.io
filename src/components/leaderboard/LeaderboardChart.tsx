@@ -268,12 +268,21 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
     // One turn of the wheel is a run of events with short gaps between them.
     let lastWheel = -Infinity;
     let turnMovesChart = false;
+    let turnOverTip = false;
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) || !fromMouseWheel(event)) return;
-      const room = element.scrollWidth - element.clientWidth;
-      if (room <= 1) return;
       const sameTurn = event.timeStamp - lastWheel < 400;
       lastWheel = event.timeStamp;
+      // Over the tooltip of a model the wheel scrolls the tooltip, and a turn that starts there leaves the bars where they are.
+      const overTip = event.target instanceof Element && event.target.closest(".lbch-tip") !== null;
+      if (!sameTurn) turnOverTip = overTip;
+      if (overTip) return;
+      if (turnOverTip) {
+        event.preventDefault();
+        return;
+      }
+      const room = element.scrollWidth - element.clientWidth;
+      if (room <= 1) return;
       // A wheel may count in lines or pages instead of pixels.
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientWidth : 1);
       const next = Math.min(room, Math.max(0, element.scrollLeft + delta));
@@ -412,25 +421,27 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
                     if (!active || !payload?.length) return null;
                     const datum = payload[0].payload as Datum;
                     if (isEmptyPlace(datum.name)) return null;
+                    const hasCi = series.some((column) => intervalFor(datum, column.key));
+                    const hasSd = series.some((column) => datum[`${column.key}:sd`] !== undefined);
                     return (
+                      // One line per bar: rate and interval, in columns under a single heading, so the tooltip needs no scrolling.
                       <div className="lbch-tip" tabIndex={0} aria-label={`Results for ${datum.name}`}>
-                        <p className="lbch-tip-name">{datum.name}</p>
+                        <p className="lbch-tip-head">
+                          <span className="lbch-tip-name">{datum.name}</span>
+                          {hasCi && <span className="lbch-tip-col">95% CI</span>}
+                          {hasSd && <span className="lbch-tip-col">SD ({runCount} runs)</span>}
+                        </p>
                         {series.map((column) => {
                           if (datum[column.key] === undefined) return null;
                           const interval = intervalFor(datum, column.key);
-                          return <div key={column.key} className="lbch-tip-series">
-                            <p className="lbch-tip-row">
-                              <span className="lbch-swatch" style={{ background: colorOf(axis, column.key) }} aria-hidden />
-                              <span>{column.name}</span>
-                              <b>{datum[`${column.key}:label`] as string}%</b>
-                            </p>
-                            <p className="lbch-tip-n">
-                              {datum[`${column.key}:h`] ? `${datum[`${column.key}:h`]}, ` : ""}
-                              {datum[`${column.key}:n`] as number} tasks
-                            </p>
-                            {interval && <p className="lbch-tip-uncertainty">95% CI: {formatPoints(interval[0])}–{formatPoints(interval[1])}%</p>}
-                            {datum[`${column.key}:sd`] !== undefined && <p className="lbch-tip-uncertainty">SD across {runCount} runs: {datum[`${column.key}:sd`] as string} percentage points</p>}
-                          </div>;
+                          const harness = datum[`${column.key}:h`] as string | undefined;
+                          return <p key={column.key} className="lbch-tip-series lbch-tip-row">
+                            <span className="lbch-swatch" style={{ background: colorOf(axis, column.key) }} aria-hidden />
+                            <span className="lbch-tip-label">{column.name}{harness && <span className="lbch-tip-harness"> {harness}</span>}</span>
+                            <b>{datum[`${column.key}:label`] as string}%</b>
+                            {hasCi && <span className="lbch-tip-col">{interval ? `${formatPoints(interval[0])}–${formatPoints(interval[1])}` : ""}</span>}
+                            {hasSd && <span className="lbch-tip-col">{(datum[`${column.key}:sd`] as string | undefined) ?? ""}</span>}
+                          </p>;
                         })}
                       </div>
                     );

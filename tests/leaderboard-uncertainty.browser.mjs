@@ -21,7 +21,8 @@ const expectedCell = (model, setting, harness, dataset = source) => {
 };
 const orderedModels = dataset => [...dataset.models].sort((a, b) => dataset.results.Average[b.id].bare.mean - dataset.results.Average[a.id].bare.mean);
 const formatEndpoint = value => Number(value.toPrecision(12)).toFixed(1);
-const intervalText = cell => `95% CI: ${formatEndpoint(cell.ci95[0])}–${formatEndpoint(cell.ci95[1])}%`;
+// The tooltip has one line per bar, the interval in a column headed "95% CI".
+const intervalText = cell => `${formatEndpoint(cell.ci95[0])}–${formatEndpoint(cell.ci95[1])}`;
 const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE || undefined, headless: true, args: ['--no-sandbox'] });
 const report = { base, intervalsChecked: 0, averageBarsChecked: 0, tableIntervalsChecked: 0, csvIntervalsChecked: 0, checks: [], errors: [] };
 await mkdir(output, { recursive: true });
@@ -123,8 +124,8 @@ try {
   const tip = await chart.locator('.lbch-tip').innerText();
   assert.equal(await chart.locator('.lbch-tip-series').count(), 5, 'Paper tooltip includes Average and all four task settings');
   assert((await chart.locator('.lbch-tip-series').first().innerText()).includes(intervalText(source.results.Average[models[0].id].bare)), 'Paper Average tooltip uses its own exported CI');
-  assert(tip.includes('95% CI: 73.0–87.3%'));
-  assert(tip.includes('SD across 3 runs: 3.5 percentage points'));
+  assert(tip.includes('95% CI') && tip.includes('73.0–87.3'));
+  assert(tip.includes('SD (3 runs)') && /\b3\.5\b/.test(tip));
   await page.mouse.move(0, 0);
   for (const harness of source.harnesses.slice(1)) {
     await group('Harness').getByRole('radio', { name: harness.name, exact: true }).click();

@@ -318,9 +318,13 @@
 }
 
 .lbch-tip {
-  max-width: min(380px, calc(100vw - 48px));
+  /* Wide enough for the longest task setting with both columns; never scrolls sideways. */
+  max-width: min(480px, calc(100vw - 32px));
   max-height: calc(var(--lbch-plot-height) - 2rem);
+  overflow-x: hidden;
   overflow-y: auto;
+  /* Scrolling the tooltip stops at its end, as the bars stop at theirs. */
+  overscroll-behavior: contain;
   pointer-events: auto;
   padding: 8px 12px;
   border: 1px solid var(--mv-line);
@@ -347,21 +351,48 @@
   font-weight: 650;
 }
 
-.lbch-tip-series + .lbch-tip-series {
-  margin-top: 7px;
-  padding-top: 7px;
-  border-top: 1px solid var(--mv-line);
+/* The tooltip of a bar group: a heading line, then one line per bar with its rate and interval in columns. */
+.lbch-tip-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.lbch-tip-head .lbch-tip-name {
+  margin-right: auto;
 }
 
 .lbch-tip-row {
   display: flex;
   align-items: center;
   gap: 7px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.lbch-tip-label {
+  white-space: nowrap;
+}
+
+.lbch-tip-harness {
+  color: var(--mv-ink-3);
+}
+
+.lbch-tip-col {
+  min-width: 70px;
+  color: var(--mv-ink-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .lbch-tip-row b {
+  min-width: 44px;
   margin-left: auto;
   padding-left: 12px;
+  text-align: right;
   color: var(--mv-ink);
   font-family: var(--lb-numeric);
   font-variant-numeric: tabular-nums;
