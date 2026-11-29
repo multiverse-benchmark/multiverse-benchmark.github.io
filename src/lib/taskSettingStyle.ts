@@ -1,29 +1,30 @@
 import type { TaskSettingFilter } from "@/types/platform";
 
 /**
- * One colour per task setting, shared by the filter tabs and the chart bars.
- * They are the project page's own role colours (src/components/paper/paper.css),
- * so the leaderboard reads as part of the page.
+ * One colour per task setting, for the bars of the leaderboard chart. The
+ * colours are the chart's own (--lbch-* in src/components/leaderboard/leaderboard.css,
+ * with a step for each theme): Average takes the page's accent blue, and
+ * neighbouring bars stay distinct, also for colour-blind readers.
  */
 export const SETTING_COLORS: Record<TaskSettingFilter, string> = {
-  all: "var(--mv-ink-2)",
-  "single-turn": "var(--mv-realism)",
-  "multi-turn": "var(--mv-user)",
-  "instruction-following": "var(--mv-trust)",
-  "multi-turn-instruction-following": "var(--mv-task)",
+  all: "var(--lbch-blue)",
+  "single-turn": "var(--lbch-teal)",
+  "instruction-following": "var(--lbch-gold)",
+  "multi-turn": "var(--lbch-violet)",
+  "multi-turn-instruction-following": "var(--lbch-coral)",
 };
 
 /**
  * One colour per harness, for the chart that compares harnesses. The bare
  * harness, the reference the others are read against, is neutral; the four
- * end-user harnesses take the page's role colours.
+ * end-user harnesses take the chart's colours.
  */
 export const HARNESS_COLORS: Record<string, string> = {
-  none: "var(--mv-ink-3)",
-  hermes: "var(--mv-task)",
-  opencode: "var(--mv-user)",
-  openhands: "var(--mv-trust)",
-  openclaw: "var(--mv-realism)",
+  none: "var(--lbch-gray)",
+  hermes: "var(--lbch-violet)",
+  opencode: "var(--lbch-gold)",
+  openhands: "var(--lbch-teal)",
+  openclaw: "var(--lbch-blue)",
 };
 
 /** Short names of the harnesses, for the tag beside a number in the "Best harness" view. */

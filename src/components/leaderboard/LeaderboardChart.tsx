@@ -441,7 +441,10 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
                       dataKey={column.key}
                       name={column.name}
                       fill={colorOf(axis, column.key)}
-                      fillOpacity={full ? 0.92 : 0.36}
+                      // The other series stay in colour: lighter, not washed out
+                      // (the class sets the step of each theme).
+                      fillOpacity={full ? 1 : 0.62}
+                      className={full ? undefined : "lbch-bar-receded"}
                       radius={[3, 3, 0, 0]}
                       isAnimationActive={false}
                       // A real 0% still draws a hairline; a column with no result draws nothing.
@@ -454,7 +457,7 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
                         width={2}
                         stroke="var(--mv-ink)"
                         strokeWidth={1.1}
-                        strokeOpacity={full ? 0.8 : 0.28}
+                        strokeOpacity={full ? 0.8 : 0.45}
                         isAnimationActive={false}
                         pointerEvents="none"
                       />}

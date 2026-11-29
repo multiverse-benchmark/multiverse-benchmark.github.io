@@ -13,6 +13,39 @@
   line-height: 1.6;
 }
 
+/*
+ * The colours of the chart's bars (src/lib/taskSettingStyle.ts). Each theme has
+ * its own steps; adjacent bars stay apart for colour-blind readers too. Gray is
+ * the bare harness, the neutral reference of the harness chart.
+ */
+.lbch {
+  --lbch-blue: #2b4fda;
+  --lbch-teal: #0e9f9a;
+  --lbch-gold: #c98a00;
+  --lbch-violet: #7c5ce0;
+  --lbch-coral: #e8743b;
+  --lbch-gray: var(--mv-ink-3);
+}
+
+:root[data-theme='dark'] .lbch {
+  --lbch-blue: #6f8cf0;
+  --lbch-teal: #1fa69e;
+  --lbch-gold: #bb8f1c;
+  --lbch-violet: #9d87ef;
+  --lbch-coral: #e2763f;
+  --lbch-gray: #737985;
+}
+
+/* The series that are not selected: lighter on a light card; on a dark card a
+   lower opacity would darken them towards the card, so they stay brighter. */
+.lbch .lbch-bar-receded path {
+  fill-opacity: 0.62;
+}
+
+:root[data-theme='dark'] .lbch .lbch-bar-receded path {
+  fill-opacity: 0.78;
+}
+
 /* ======================================================================
    Controls: one row, before the chart and the table that they drive
    ====================================================================== */
@@ -217,7 +250,7 @@
 }
 
 .lbch-legend li[data-receded='true'] {
-  opacity: 0.5;
+  opacity: 0.72;
 }
 
 .lbch-legend b {
