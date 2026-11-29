@@ -149,7 +149,7 @@ export function CostChart({ set, models }: CostChartProps): JSX.Element | null {
   return (
     <section className="lbch mv-card cost-chart" data-cost-chart={set} aria-labelledby={titleId}>
       <div className="lbch-head">
-        <h3 className="lbch-title" id={titleId}>Cost vs. success rate</h3>
+        <h3 className="lbch-title" id={titleId}>Cost vs. success rate (bare harness)</h3>
         {/* Two keys: the colour is the model group, the shape how the model was run, and so what its cost is. */}
         <ul className="lbch-legend" aria-label="Legend">
           <li><span className="lbch-swatch cost-swatch" style={{ background: "var(--mv-closed)" }} aria-hidden /><b>Proprietary</b></li>
