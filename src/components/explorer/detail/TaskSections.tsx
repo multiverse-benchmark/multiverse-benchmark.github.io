@@ -83,11 +83,9 @@ export function TaskInstructions({ task }: { task: MultiverseTask }) {
   const instructions = task.instructions;
   const developer = instructions?.developer ?? {};
   const chunks = Array.isArray(developer.developer_instruction_chunks) ? developer.developer_instruction_chunks : [];
-  const hasInstructions = hasValue(developer.instruction_text) || chunks.length > 0;
-  if (!hasInstructions) return <EmptyDetail>No developer/user instructions are included in this task.</EmptyDetail>;
+  if (chunks.length === 0) return <EmptyDetail>No developer/user instructions are included in this task.</EmptyDetail>;
   return <div className="space-y-7">
     <DetailSection title="Developer/user instructions">
-      {hasValue(developer.instruction_text) && <TextPanel>{formatValue(developer.instruction_text)}</TextPanel>}
       <InstructionItems value={chunks} />
     </DetailSection>
   </div>;
