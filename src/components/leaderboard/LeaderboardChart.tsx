@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import {
   Bar,
   BarChart,
@@ -61,6 +61,19 @@ function scrollbarHeight(): number {
   const height = probe.offsetHeight - probe.clientHeight;
   probe.remove();
   return height;
+}
+
+/**
+ * Whether a wheel event comes from the wheel of a mouse rather than a trackpad. Browsers do not say,
+ * so this reads the steps: a mouse wheel turns in notches, which Firefox counts in lines and Chrome
+ * and Safari in steps of 120 of the older wheelDeltaY; a trackpad sends small steps in pixels, and
+ * Chrome and Safari give it a wheelDeltaY of exactly -3 times deltaY.
+ */
+function fromMouseWheel(event: WheelEvent): boolean {
+  if (event.deltaMode !== WheelEvent.DOM_DELTA_PIXEL) return true;
+  const legacy = (event as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY;
+  if (typeof legacy !== "number" || legacy === 0) return false;
+  return legacy % 120 === 0 && legacy !== -3 * event.deltaY;
 }
 
 /** Split a model name into at most two short lines, ellipsising what doesn't fit. */
@@ -244,6 +257,40 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
   useLayoutEffect(() => {
     scroller.current?.scrollTo({ left: 0 });
   }, [viewKey]);
+  /*
+   * The wheel of a mouse, which cannot scroll sideways, moves the bars sideways. A turn of the wheel
+   * that moves them stops at their end; the next turn scrolls the page. A trackpad and a touch screen
+   * scroll sideways on their own and keep the browser's behaviour, as does a zoom with the Control key.
+   */
+  useEffect(() => {
+    const element = scroller.current;
+    if (!element || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    // One turn of the wheel is a run of events with short gaps between them.
+    let lastWheel = -Infinity;
+    let turnMovesChart = false;
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) || !fromMouseWheel(event)) return;
+      const room = element.scrollWidth - element.clientWidth;
+      if (room <= 1) return;
+      const sameTurn = event.timeStamp - lastWheel < 400;
+      lastWheel = event.timeStamp;
+      // A wheel may count in lines or pages instead of pixels.
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientWidth : 1);
+      const next = Math.min(room, Math.max(0, element.scrollLeft + delta));
+      const moves = Math.abs(next - element.scrollLeft) >= 0.5;
+      if (!sameTurn) turnMovesChart = moves;
+      event.preventDefault();
+      if (turnMovesChart) {
+        if (moves) element.scrollLeft = next;
+      } else {
+        // A turn that starts with the bars at their end scrolls the page; Chrome does not always pass
+        // it on by itself after a turn that moved them.
+        window.scrollBy({ top: delta });
+      }
+    };
+    element.addEventListener("wheel", onWheel, { passive: false });
+    return () => element.removeEventListener("wheel", onWheel);
+  }, [empty]);
 
   // Under each group of bars: the model's name and the reasoning effort of the run the bars show.
   const tickModels = new Map<string, TickModel>(shown.map((row) => {
