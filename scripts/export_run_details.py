@@ -2,7 +2,7 @@
 """Export the settings the v1.1.0 validation baselines were run under.
 
 The leaderboard shows, on request, the settings of a run that can affect its
-result: the action model's limits on input and output, its sampling and
+result: the agent model's limits on input and output, its sampling and
 reasoning settings and the route of its requests, the limit on model calls,
 and which message carried the developer instructions. A submitted entry states
 them in its score file (scripts/submission_format.py). This script reads the
