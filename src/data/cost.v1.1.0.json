@@ -11,6 +11,7 @@
           "cost": 412.27,
           "costNoCache": 1860.05,
           "caching": "estimated",
+          "cacheShare": 0.891,
           "price": "introductory"
         },
         {
@@ -18,35 +19,40 @@
           "effort": "high",
           "cost": 1004.69,
           "costNoCache": 5264.53,
-          "caching": "recorded"
+          "caching": "recorded",
+          "cacheShare": 0.876
         },
         {
           "id": "claude_opus_5_5",
           "effort": "high",
           "cost": 450.64,
           "costNoCache": 2175.82,
-          "caching": "recorded"
+          "caching": "recorded",
+          "cacheShare": 0.879
         },
         {
           "id": "gpt_6_astra",
           "effort": "high",
           "cost": 760.79,
           "costNoCache": 3058.03,
-          "caching": "estimated"
+          "caching": "estimated",
+          "cacheShare": 0.881
         },
         {
           "id": "gpt_6_1_sol",
           "effort": "high",
           "cost": 128.3,
           "costNoCache": 613.99,
-          "caching": "estimated"
+          "caching": "estimated",
+          "cacheShare": 0.876
         },
         {
           "id": "claude_sonnet_5_5",
           "effort": "high",
           "cost": 223.82,
           "costNoCache": 971.62,
-          "caching": "recorded"
+          "caching": "recorded",
+          "cacheShare": 0.86
         },
         {
           "id": "gemini_3_8_flash_thinking",
@@ -54,6 +60,7 @@
           "cost": 205.96,
           "costNoCache": 1271.18,
           "caching": "estimated",
+          "cacheShare": 0.954,
           "price": "introductory"
         },
         {
@@ -61,7 +68,8 @@
           "effort": "high",
           "cost": 38.92,
           "costNoCache": 249.88,
-          "caching": "estimated"
+          "caching": "estimated",
+          "cacheShare": 0.907
         },
         {
           "id": "gpt_5_6_sol",
@@ -69,6 +77,7 @@
           "cost": 287.06,
           "costNoCache": 1314.82,
           "caching": "estimated",
+          "cacheShare": 0.884,
           "price": "promotional"
         },
         {
@@ -76,21 +85,24 @@
           "effort": "high",
           "cost": 215.55,
           "costNoCache": 1053.94,
-          "caching": "estimated"
+          "caching": "estimated",
+          "cacheShare": 0.912
         },
         {
           "id": "kimi_k3",
           "effort": "high",
           "cost": 246.12,
           "costNoCache": 1164.57,
-          "caching": "estimated"
+          "caching": "estimated",
+          "cacheShare": 0.895
         },
         {
           "id": "glm_5_3",
           "effort": "high",
           "cost": 194.22,
           "costNoCache": 733.47,
-          "caching": "estimated"
+          "caching": "estimated",
+          "cacheShare": 0.913
         }
       ],
       "selfHosted": [
@@ -121,6 +133,7 @@
           "cost": 451.32,
           "costNoCache": 2120.1,
           "caching": "estimated",
+          "cacheShare": 0.892,
           "price": "introductory"
         },
         {
@@ -128,35 +141,40 @@
           "effort": "high",
           "cost": 1091.09,
           "costNoCache": 5669.01,
-          "caching": "recorded"
+          "caching": "recorded",
+          "cacheShare": 0.875
         },
         {
           "id": "claude_opus_5_5",
           "effort": "high",
           "cost": 487.12,
           "costNoCache": 2304.8,
-          "caching": "recorded"
+          "caching": "recorded",
+          "cacheShare": 0.876
         },
         {
           "id": "gpt_6_astra",
           "effort": "high",
           "cost": 842.39,
           "costNoCache": 3280.85,
-          "caching": "estimated"
+          "caching": "estimated",
+          "cacheShare": 0.875
         },
         {
           "id": "gpt_6_1_sol",
           "effort": "high",
           "cost": 147.66,
           "costNoCache": 697.0,
-          "caching": "estimated"
+          "caching": "estimated",
+          "cacheShare": 0.874
         },
         {
           "id": "claude_sonnet_5_5",
           "effort": "high",
           "cost": 254.36,
           "costNoCache": 1107.3,
-          "caching": "recorded"
+          "caching": "recorded",
+          "cacheShare": 0.861
         },
         {
           "id": "gemini_3_8_flash_thinking",
@@ -164,6 +182,7 @@
           "cost": 237.91,
           "costNoCache": 1497.99,
           "caching": "estimated",
+          "cacheShare": 0.956,
           "price": "introductory"
         },
         {
@@ -171,7 +190,8 @@
           "effort": "high",
           "cost": 45.61,
           "costNoCache": 280.09,
-          "caching": "estimated"
+          "caching": "estimated",
+          "cacheShare": 0.904
         },
         {
           "id": "gpt_5_6_sol",
@@ -179,6 +199,7 @@
           "cost": 323.42,
           "costNoCache": 1493.91,
           "caching": "estimated",
+          "cacheShare": 0.886,
           "price": "promotional"
         },
         {
@@ -186,21 +207,24 @@
           "effort": "high",
           "cost": 264.76,
           "costNoCache": 1388.37,
-          "caching": "estimated"
+          "caching": "estimated",
+          "cacheShare": 0.924
         },
         {
           "id": "kimi_k3",
           "effort": "high",
           "cost": 270.48,
           "costNoCache": 1274.39,
-          "caching": "estimated"
+          "caching": "estimated",
+          "cacheShare": 0.895
         },
         {
           "id": "glm_5_3",
           "effort": "high",
           "cost": 218.94,
           "costNoCache": 828.89,
-          "caching": "estimated"
+          "caching": "estimated",
+          "cacheShare": 0.915
         }
       ],
       "selfHosted": []

@@ -20,7 +20,8 @@ import type { MultiverseModel } from "@/types/platform";
  */
 
 type CostSet = keyof typeof costData.sets;
-interface ApiCost { id: string; effort: string; cost: number; costNoCache: number; caching: string; price?: string }
+/** cacheShare: the share of the input tokens read from the cache, from 0 to 1, as recorded or as estimated. */
+interface ApiCost { id: string; effort: string; cost: number; costNoCache: number; caching: string; cacheShare: number; price?: string }
 interface GpuCost { id: string; effort: string; cost: number; gpus: { gpu: string; hours: number; rate: number }[] }
 
 interface Point {
@@ -83,7 +84,7 @@ function CostTip({ active, payload }: { active?: boolean; payload?: { payload: P
       <p>Average success rate: <b>{point.rate.toFixed(1)}%</b></p>
       {point.api && <>
         <p>Cost: <b>{dollars(point.api.cost)}</b> with prompt caching ({dollars(point.api.costNoCache)} without)</p>
-        <p className="lbch-tip-n">List prices on {PRICES_ON}{point.api.price ? ` (${point.api.price})` : ""}; cache reads {point.api.caching === "recorded" ? "as recorded" : "estimated"}</p>
+        <p className="lbch-tip-n">List prices on {PRICES_ON}{point.api.price ? ` (${point.api.price})` : ""}; cache reads {point.api.caching === "recorded" ? "recorded" : "estimated"} as {Math.round(point.api.cacheShare * 100)}% of the input</p>
       </>}
       {point.gpu && <>
         <p>Cost: <b>{dollars(point.gpu.cost, 2)}</b> of RunPod GPU time</p>
