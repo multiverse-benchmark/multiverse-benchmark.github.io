@@ -1,6 +1,8 @@
 name: Leaderboard submission check
 # Checks the files of the submissions a pull request adds under submissions/ (score files and the
-# trajectory archives beside them) and comments the result.
+# trajectory archives beside them) and comments the result. First, when the pull request is opened or
+# reopened, it applies the limit of one submission pull request per GitHub account, and one per model,
+# in any seven days (scripts/submission_limit.py); a pull request closed by the limit is not checked.
 #
 # It runs on pull_request_target, so that the workflow and the scripts are those of
 # the base branch and a pull request cannot change its own check. Nothing a pull
@@ -13,6 +15,8 @@ on:
       - 'submissions/**'
 permissions:
   contents: read
+  # Labels are issue labels: the limit marks the pull requests it closes.
+  issues: write
   pull-requests: write
 concurrency:
   group: submission-check-${{ github.event.pull_request.number }}
@@ -42,16 +46,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Apply the limit on submissions
+        id: limit
+        if: github.event.action != 'synchronize'
+        env:
+          ACTION: ${{ github.event.action }}
+          SENDER: ${{ github.event.sender.login }}
+        run: |
+          python3 scripts/submission_limit.py --repository "$GITHUB_REPOSITORY" --number "$PULL_REQUEST" \
+            --action "$ACTION" --sender "$SENDER"
       - name: Read the files of the pull request
+        if: steps.limit.outputs.closed != 'true'
         run: |
           python3 scripts/read_pull_request.py --repository "$GITHUB_REPOSITORY" --number "$PULL_REQUEST" \
             --out "$WORK/candidates" --list "$WORK/files.txt" --report "$WORK/report.md"
       - name: Check the score files and their trajectory archives
+        if: steps.limit.outputs.closed != 'true'
         run: |
           mapfile -t files < "$WORK/files.txt"
           python3 scripts/check_submission.py --candidates "$WORK/candidates" --report "$WORK/report.md" "${files[@]}"
       - name: Comment the result on the pull request
-        if: always()
+        if: always() && steps.limit.outputs.closed != 'true'
         run: |
           test -s "$WORK/report.md" || printf '## Leaderboard submission check\n\nThe check did not finish. See the workflow run.\n' > "$WORK/report.md"
           gh pr comment "$PULL_REQUEST" --repo "$GITHUB_REPOSITORY" --edit-last --body-file "$WORK/report.md" \
