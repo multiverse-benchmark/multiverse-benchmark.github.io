@@ -9,9 +9,9 @@ import type { TaskSettingFilter } from "@/types/platform";
 export const SETTING_COLORS: Record<TaskSettingFilter, string> = {
   all: "var(--lbch-blue)",
   "single-turn": "var(--lbch-teal)",
-  "instruction-following": "var(--lbch-gold)",
-  "multi-turn": "var(--lbch-violet)",
-  "multi-turn-instruction-following": "var(--lbch-coral)",
+  "instruction-following": "var(--lbch-violet)",
+  "multi-turn": "var(--lbch-pink)",
+  "multi-turn-instruction-following": "var(--lbch-sky)",
 };
 
 /**
@@ -22,9 +22,9 @@ export const SETTING_COLORS: Record<TaskSettingFilter, string> = {
 export const HARNESS_COLORS: Record<string, string> = {
   none: "var(--lbch-gray)",
   hermes: "var(--lbch-violet)",
-  opencode: "var(--lbch-gold)",
-  openhands: "var(--lbch-teal)",
-  openclaw: "var(--lbch-blue)",
+  opencode: "var(--lbch-pink)",
+  openhands: "var(--lbch-blue)",
+  openclaw: "var(--lbch-teal)",
 };
 
 /** Short names of the harnesses, for the tag beside a number in the "Best harness" view. */
