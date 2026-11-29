@@ -150,8 +150,8 @@ class CheckFileTests(unittest.TestCase):
 
     def test_a_failed_check_cannot_be_reported_as_not_applicable(self):
         document, _ = submission_like("kimi_k3")
-        task_id = next(task_id for task_id, task in REFERENCE["tasks"].items() if "rubrics" in task["checks"])
-        document["tasks"][task_id]["checks"]["rubrics"] = fmt.NOT_APPLICABLE
+        task_id = next(task_id for task_id, task in REFERENCE["tasks"].items() if "instruction" in task["checks"])
+        document["tasks"][task_id]["checks"]["instruction"] = fmt.NOT_APPLICABLE
         document["tasks"][task_id]["passed"] = fmt.case_passed(document["tasks"][task_id]["checks"])
         document["summary"] = fmt.summary_of(document["tasks"])
         self.assertIn("the checks with a verdict are", " ".join(self.errors(document)))

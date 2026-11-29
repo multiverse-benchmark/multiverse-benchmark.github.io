@@ -74,7 +74,7 @@ VERIFIERS = (
     ("assertion", "assertionPassed", None),
     ("dbdiff", "dbJudgePassed", "dblevel"),
     ("response", "responseJudgePassed", "final_response"),
-    ("instruction", "instructionJudgePassed", "rubrics"),
+    ("instruction", "instructionJudgePassed", "instruction"),
 )
 VERIFIER_IDS = tuple(verifier for verifier, _, _ in VERIFIERS)
 TERMINATIONS = ("completed", "context_window", "malformed", "output_limit", "policy_block")
