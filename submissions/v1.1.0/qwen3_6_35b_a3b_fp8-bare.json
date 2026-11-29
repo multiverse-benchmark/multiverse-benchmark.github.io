@@ -59,7 +59,7 @@
    "MTIF": "5c3607347174f662a3e25d544af57969323a924cc90921ee0c2341b9cf9689ac"
   },
   "completed_at": "2026-11-29T01:46:44.876581Z",
-  "token_usage": {
+  "agent_token_usage": {
    "input_tokens": 463705710,
    "uncached_input_tokens": 463705710,
    "output_tokens": 1866465,
