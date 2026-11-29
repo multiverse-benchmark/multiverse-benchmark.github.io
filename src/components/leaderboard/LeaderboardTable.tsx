@@ -673,7 +673,7 @@ export function LeaderboardTable({
                   </th>
                   {framed && (
                     <th scope="col" className="lb-th lb-th-date" title="The day the evaluation finished (UTC): when its last case was scored">
-                      Date
+                      Eval date
                     </th>
                   )}
                   {columns.map((column) => {
