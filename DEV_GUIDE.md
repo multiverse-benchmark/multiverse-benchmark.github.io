@@ -5,8 +5,6 @@ How to run and build the MultiVerse project page, how its data is laid out and r
 - Code and simulated service APIs: [google-deepmind/MultiVerse](https://github.com/google-deepmind/MultiVerse)
 - Dataset: [google/MultiVerse](https://huggingface.co/datasets/google/MultiVerse) on the Hugging Face Hub
 
-**Contents.** Working on the site: [Run locally](#run-locally) · [Build and preview](#build-and-preview) · [Checks](#checks) · [Deployment](#deployment). How it is made: [Pages](#pages) · [Releases](#releases) · [Data](#data) · [Regenerate the data](#regenerate-the-data) · [Leaderboard submissions](#leaderboard-submissions).
-
 ## Run locally
 
 ```bash
