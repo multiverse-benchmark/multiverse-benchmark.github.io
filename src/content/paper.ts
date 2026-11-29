@@ -498,7 +498,7 @@ export const LEADERBOARD_CONTACT = {
     why: 'Why?',
     reason: [
       'We make the test set leaderboard model-submission-based in order to keep the hidden test set strictly hidden to prevent leakage and contamination.',
-      'To support fair comparison across model providers, the test set development and access have been restricted to only the project lead and the vendors, who have no access to foundational model training. Also, we delegate the test set and the leaderboard maintenance to MLCommons, a nonprofit organization specializing in AI benchmarking.',
+      'To support fair comparison across model providers, the test set development and access have been restricted to only the project lead and the vendors, who had no access to foundational model training during its development. Also, we delegate the test set and the leaderboard maintenance to MLCommons, a nonprofit organization specializing in AI benchmarking.',
     ],
     contact: 'Contact',
     details: 'to show your interest in the test set leaderboard.',
