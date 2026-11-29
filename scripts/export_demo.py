@@ -21,9 +21,9 @@ def read_authored_sample(raw):
     task["task_id"] = task.pop("colab_id")
     task["user_simulation_metadata"]["query"] = task["user_simulation_metadata"].pop("initial_query")
     task["environment_config"]["available_services"] = task["environment_config"].pop("tools_needed_for_task")
-    (trajectory,) = task["gold_trajectories"]
-    trajectory["tool_call_count"] = trajectory.pop("number_of_api_calls")
-    return task, trajectory.pop("action_description")
+    (gold_trajectory,) = task["gold_trajectories"]
+    gold_trajectory["tool_call_count"] = gold_trajectory.pop("number_of_api_calls")
+    return task, gold_trajectory.pop("action_description")
 
 
 def main():
