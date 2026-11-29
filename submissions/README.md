@@ -27,7 +27,7 @@ The pull request is checked automatically and the result is posted as a comment.
 The same checks run in `multiverse submit` and on the pull request (`scripts/check_submission.py`, with the format in `scripts/submission_format.py`):
 
 - The pull request adds or changes only the files of submissions: score files, each named after its entry, and the trajectory archives beside them. An archive changes only together with its score file.
-- The run used the released task files of the release (by their sha256), the API version, the user simulator, the verifier with three votes, and the limit on model calls that the baselines used, and came from committed code. A run completed on or after 2026-11-30 must record the commits of its code; for an earlier run that record is optional.
+- The run used the released task files of the release (by their sha256), the API version, the user simulator, the verifier with three votes, and the limit on model calls that the baselines used, and came from committed code. A run completed on or after 2026-11-30 08:00 UTC must record the commits of its code; for an earlier run that record is optional.
 - The limit on one model request is a setting of `multiverse eval` (240 seconds by default; a slow self-hosted model may need more). It is not fixed for a submission: the score file lists the limits its cases ran under, the check confirms them against the trajectories, and the comment on the pull request shows them.
 - The score file has a result for each of the 400 validation tasks and for no other task, with the task's own setting.
 - Every check that applies to a task has a verdict. Which checks apply is a property of the task, so a failed check cannot be reported as not applicable.
