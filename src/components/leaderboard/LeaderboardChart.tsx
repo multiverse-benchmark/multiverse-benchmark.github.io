@@ -258,35 +258,28 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
     scroller.current?.scrollTo({ left: 0 });
   }, [viewKey]);
   /*
-   * The wheel of a mouse, which cannot scroll sideways, moves the bars sideways. A turn of the wheel
-   * that moves them stops at their end; the next turn scrolls the page. A trackpad and a touch screen
-   * scroll sideways on their own and keep the browser's behaviour, as does a zoom with the Control key.
+   * The wheel of a mouse, which cannot scroll sideways, moves the bars sideways. Once the bars reach
+   * their end, the rest of the scroll moves the page, without waiting for the next turn of the wheel.
+   * A trackpad and a touch screen scroll sideways on their own and keep the browser's behaviour, as
+   * does a zoom with the Control key.
    */
   useEffect(() => {
     const element = scroller.current;
     if (!element || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    // One turn of the wheel is a run of events with short gaps between them.
-    let lastWheel = -Infinity;
-    let turnMovesChart = false;
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) || !fromMouseWheel(event)) return;
-      const sameTurn = event.timeStamp - lastWheel < 400;
-      lastWheel = event.timeStamp;
       const room = element.scrollWidth - element.clientWidth;
       if (room <= 1) return;
       // A wheel may count in lines or pages instead of pixels.
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientWidth : 1);
       const next = Math.min(room, Math.max(0, element.scrollLeft + delta));
-      const moves = Math.abs(next - element.scrollLeft) >= 0.5;
-      if (!sameTurn) turnMovesChart = moves;
+      const sideways = next - element.scrollLeft;
       event.preventDefault();
-      if (turnMovesChart) {
-        if (moves) element.scrollLeft = next;
-      } else {
-        // A turn that starts with the bars at their end scrolls the page; Chrome does not always pass
-        // it on by itself after a turn that moved them.
-        window.scrollBy({ top: delta });
-      }
+      if (Math.abs(sideways) >= 0.5) element.scrollLeft = next;
+      // What the bars could not take scrolls the page. Chrome does not always pass it on by itself
+      // while the wheel keeps turning over the bars.
+      const rest = delta - sideways;
+      if (Math.abs(rest) >= 0.5) window.scrollBy({ top: rest });
     };
     element.addEventListener("wheel", onWheel, { passive: false });
     return () => element.removeEventListener("wheel", onWheel);
