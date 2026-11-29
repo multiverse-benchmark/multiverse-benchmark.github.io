@@ -87,7 +87,14 @@ has the details. In short:
 2. Run `multiverse submit` on the four finished evaluations. It checks them
    and writes two files: a score file and an archive of the trajectories.
 3. Run it again with `--publish`. It opens a pull request in this repository
-   that adds the two files under `submissions/`.
+   that adds the two files under `submissions/`, from a fork under your GitHub
+   account (it makes the fork if you have none).
+
+`--publish` needs a GitHub account and a token that can fork a public
+repository and open a pull request: log in with the
+[GitHub CLI](https://cli.github.com/) (`gh auth login`), or set `GITHUB_TOKEN`
+or `GH_TOKEN` to a personal access token (classic) with the `public_repo`
+scope.
 
 The pull request is checked automatically, and the result is posted on it as a
 comment. Once a maintainer merges it, the site is rebuilt with the new entry:
