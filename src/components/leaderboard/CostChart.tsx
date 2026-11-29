@@ -51,6 +51,7 @@ interface Point {
 const PLACE: Record<CostSet, Record<string, [anchor: "start" | "end", dy: number]>> = {
   validation: {
     claude_fable_5_1: ["end", -5],
+    claude_opus_5_5: ["end", 2],
     gpt_6_1_sol: ["end", 0],
     claude_sonnet_5_5: ["start", -4],
     gemini_3_8_flash_thinking: ["start", 4],
@@ -65,7 +66,7 @@ const PLACE: Record<CostSet, Record<string, [anchor: "start" | "end", dy: number
 };
 
 const PRICES_ON = "29 November 2026";
-const X_TICKS = [20, 50, 100, 200, 500, 1000, 2000];
+const X_TICKS = [10, 20, 50, 100, 200, 500, 1000, 2000];
 const dollars = (value: number, digits = 0) =>
   `$${value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 const hours = (value: number) => `${value.toFixed(1)} h`;
@@ -166,7 +167,7 @@ export function CostChart({ set, models }: CostChartProps): JSX.Element | null {
                 type="number"
                 dataKey="cost"
                 scale="log"
-                domain={[15, 2500]}
+                domain={[7, 2500]}
                 allowDataOverflow
                 ticks={X_TICKS}
                 tickFormatter={(value: number) => dollars(value)}
