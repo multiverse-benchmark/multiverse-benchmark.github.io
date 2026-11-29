@@ -246,7 +246,7 @@ def run_of(
     passed = all(entry["passed"] for entry in verifiers if entry["applicable"])
     assert passed is row["passed"], "the verdicts do not give the outcome of the result export"
     assert terminations is None or row["terminationReason"] in terminations, f"unknown termination {row['terminationReason']!r}"
-    steps = steps_of(record.get("model_logs") or [])
+    steps = steps_of(record.get("trajectory") or [])
     assert steps, "no trajectory"
 
     def count(name: str) -> int | None:

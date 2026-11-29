@@ -40,7 +40,7 @@ def entry_like(baseline: str, folder: Path, **identity) -> tuple[dict, Path, dic
     document, members = submission_like(baseline, **identity)
     for task_id, data in members.items():
         record = json.loads(data)
-        record["model_logs"] = copy.deepcopy(MESSAGES)
+        record["trajectory"] = copy.deepcopy(MESSAGES)
         record["final_response_text"] = "Done."
         record["contamination_canary"] = CANARIES[task_id]
         members[task_id] = fmt.canonical_json(record)
@@ -212,7 +212,7 @@ class SubmissionRunsTests(unittest.TestCase):
             self.assertEqual(check_submission.archive_errors(document, archive, REFERENCE), [])
         task = next(iter(members))
         record = json.loads(members[task])
-        record["model_logs"] = []
+        record["trajectory"] = []
         members[task] = fmt.canonical_json(record)
         document["tasks"][task] = {**fmt.task_entry(record, record["setting"], members[task]), "attempts": document["tasks"][task]["attempts"]}
         with open(pack(document, members, self.folder), "rb") as archive:
@@ -326,7 +326,7 @@ class SubmissionRunsTests(unittest.TestCase):
         document, _, members = entry_like("kimi_k3", self.folder)
         task = next(iter(members))
         record = json.loads(members[task])
-        record["model_logs"][3]["data"]["content"] = "cut off here: \ud83d"
+        record["trajectory"][3]["data"]["content"] = "cut off here: \ud83d"
         data, code = runs.run_file(record, runs.row_of(task, document["tasks"][task], "trial_model"), CANARIES[task], "bare")
         text = gzip.decompress(data).decode("utf-8")
         self.assertIn("cut off here: �", text)
@@ -335,7 +335,7 @@ class SubmissionRunsTests(unittest.TestCase):
     def test_a_trajectory_without_messages_is_a_problem_of_the_archive(self):
         document, members = submission_like("kimi_k3")
         for task, data in members.items():
-            record = {**json.loads(data), "model_logs": []}
+            record = {**json.loads(data), "trajectory": []}
             members[task] = fmt.canonical_json(record)
             document["tasks"][task] = {**fmt.task_entry(record, record["setting"], members[task]), "attempts": document["tasks"][task]["attempts"]}
         archive = pack(document, members, self.folder)

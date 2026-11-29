@@ -98,7 +98,7 @@ try {
   const box = await rendered.last().boundingBox();
   assert(box && box.y < 1000 && box.y + box.height > 0, 'The final source step is reachable in the dialog scrollbar');
   await noOverflow();
-  check('Complete reference trajectory is simultaneously rendered and final step reachable', { sourceSteps: steps.length, displayedSteps: steps.length - collapsed });
+  check('Complete gold trajectory is simultaneously rendered and final step reachable', { sourceSteps: steps.length, displayedSteps: steps.length - collapsed });
 
   await tab('Service states').click();
   await page.getByRole('navigation', { name: 'State services' }).waitFor();

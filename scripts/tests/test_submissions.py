@@ -36,7 +36,7 @@ def record_of(task_id: str, setting: str, code: str) -> dict:
     record = {
         "schema_version": 1, "task_id": task_id, "setting": setting, "sample_id": f"00001_{task_id}",
         "api_version": REFERENCE["api_version"], "user_simulator_model": REFERENCE["user_simulator_model"],
-        "verifier_model": REFERENCE["verifier_model"], "model_logs": [dict(message) for message in MESSAGES], "termination_reason": "completed",
+        "verifier_model": REFERENCE["verifier_model"], "trajectory": [dict(message) for message in MESSAGES], "termination_reason": "completed",
         "action_model_behavior": dict(MODEL_SETTINGS), "developer_instruction_placement": "system",
         "number_of_model_calls": 3, "number_of_tool_calls": 2, "number_of_turns": 1,
         "final_assertion_outcome": code[1] == "p", "verifier_dimension_status": {},

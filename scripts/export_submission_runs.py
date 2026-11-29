@@ -111,7 +111,7 @@ def code_of(task: dict) -> str:
     return export_runs.cell_code(task["passed"], [VERDICT[task["checks"][check_name(dimension)]] for _, _, dimension in export_runs.VERIFIERS])
 
 
-def viewer_messages(logs: list[dict]) -> list[dict]:
+def viewer_messages(trajectory: list[dict]) -> list[dict]:
     """The messages of a trajectory archive in the form export_runs.steps_of reads.
 
     An archive keeps the reasoning a provider returned outside the content of a
@@ -119,7 +119,7 @@ def viewer_messages(logs: list[dict]) -> list[dict]:
     details, which is where steps_of looks for it.
     """
     messages = []
-    for message in logs:
+    for message in trajectory:
         data = dict(message["data"])
         reasoning = data.pop(fmt.REASONING_TEXT, None)
         if reasoning:
@@ -130,7 +130,7 @@ def viewer_messages(logs: list[dict]) -> list[dict]:
 
 def run_file(record: dict, row: dict, canary: str, harness: str) -> tuple[bytes, str]:
     """The run file of one trajectory record, and the cell its verdicts give."""
-    record = {**record, "model_logs": viewer_messages(record.get("model_logs") or [])}
+    record = {**record, "trajectory": viewer_messages(record.get("trajectory") or [])}
     run = export_runs.run_of(record, row, None, canary, harness=harness, terminations=None)
     code = export_runs.cell_code(run["passed"], [entry.get("passed") if entry["applicable"] else None for entry in run["verifiers"]])
     text = LONE_SURROGATE.sub("�", json.dumps(run, ensure_ascii=False, separators=(",", ":")))
