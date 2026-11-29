@@ -225,9 +225,9 @@ def build(submissions: list[tuple[str, dict]], notes: dict[str, dict] | None = N
     board["entries"] = {}
     # Who ran the baselines; a submitted entry names its own submitter.
     board["baselineSubmitter"] = check_submission.BASELINE_SUBMITTER
-    # The settings each entry was run under, by model and harness.
+    # The settings each entry was run under, by model and harness, and the day its evaluation finished.
     board["runDetails"] = {
-        model: {harness: run_details(run, run["tasks"]) for harness, run in harnesses.items()}
+        model: {harness: run_details(run, run["tasks"], completedOn=run["completed_at"][:10]) for harness, run in harnesses.items()}
         for model, harnesses in json.loads(RUN_DETAILS.read_text())["models"].items()
     }
     if submissions:

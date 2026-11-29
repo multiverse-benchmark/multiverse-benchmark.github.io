@@ -108,6 +108,15 @@ def board_errors(document: dict, baselines: dict[str, dict], others: list[dict])
             errors.append(f"another submission gives {model['id']!r} the name, developer and access {identity(other_model)}")
         if other_model["id"] != model["id"] and same_name(other_model):
             errors.append(f"the model name {model['name']!r} is taken by the submission {other['entry']['id']}")
+    # The row of an entry on the board is "<model id>_w_<method id>" with a method, so a model id that holds "_w_"
+    # could name the row of another model with a method: one row is one model with one method.
+    row = fmt.entry_model_id(document["entry"])
+    pair = lambda entry: (entry["model"]["id"], (entry.get("method") or {}).get("id"))
+    if document["entry"].get("method") and row in baselines:
+        errors.append(f"the row {row!r} of this entry is the id of a baseline model")
+    for other in others:
+        if fmt.entry_model_id(other["entry"]) == row and pair(other["entry"]) != pair(document["entry"]):
+            errors.append(f"the row {row!r} of this entry is the row of the submission {other['entry']['id']}, another model or method")
     return errors
 
 

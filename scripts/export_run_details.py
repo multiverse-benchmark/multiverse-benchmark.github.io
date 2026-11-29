@@ -31,6 +31,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import re
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -56,12 +57,12 @@ def dig(record: dict, path: tuple[str, ...]):
     return value
 
 
-def read_settings(path: str) -> tuple[str, str]:
-    """The model settings and the run-level settings of one result file, each as canonical JSON text."""
+def read_settings(path: str) -> tuple[str, str, str]:
+    """The model settings and the run-level settings of one result file, each as canonical JSON text, and when it was scored."""
     with gzip.open(path, "rb") as stream:
         record = json.load(stream)
     run = {name: dig(record, where) for name, where in RUN_FIELDS.items()}
-    return fmt.canonical_json(fmt.model_settings_of(record)).decode("ascii"), json.dumps(run, sort_keys=True)
+    return fmt.canonical_json(fmt.model_settings_of(record)).decode("ascii"), json.dumps(run, sort_keys=True), str(record.get("scored_at") or "")
 
 
 def export(records: Path, workers: int) -> dict:
@@ -73,8 +74,10 @@ def export(records: Path, workers: int) -> dict:
     with ProcessPoolExecutor(max_workers=workers) as pool:
         settings = list(pool.map(read_settings, paths, chunksize=16))
     models: dict[str, dict] = {}
-    for row, (behavior, run) in zip(rows, settings):
-        entry = models.setdefault(row["model"], {"behaviors": {}, "runs": set(), "tasks": set()})
+    for row, (behavior, run, scored_at) in zip(rows, settings):
+        entry = models.setdefault(row["model"], {"behaviors": {}, "runs": set(), "tasks": set(), "completed_at": ""})
+        # The evaluation finished when its last case was scored, as a submission's `run.completed_at` says.
+        entry["completed_at"] = max(entry["completed_at"], scored_at)
         assert row["task_id"] not in entry["tasks"], f"{row['model']}: two results of {row['task_id']}"
         entry["tasks"].add(row["task_id"])
         entry["behaviors"][behavior] = entry["behaviors"].get(behavior, 0) + 1
@@ -84,7 +87,7 @@ def export(records: Path, workers: int) -> dict:
         entry = models[model]
         assert len(entry["runs"]) == 1, f"{model}: its tasks were not run under one set of run-level settings"
         run = {name: value for name, value in json.loads(entry["runs"].pop()).items() if value is not None}
-        details[model] = {HARNESS: {"tasks": len(entry["tasks"]), "action_model_behavior": fmt.settings_groups(entry["behaviors"]), **run}}
+        details[model] = {HARNESS: {"tasks": len(entry["tasks"]), "action_model_behavior": fmt.settings_groups(entry["behaviors"]), **run, "completed_at": entry["completed_at"]}}
     return {
         "schemaVersion": 1,
         "release": RELEASE,
@@ -108,7 +111,8 @@ def validate(payload: dict) -> str:
         assert run["tasks"] == tasks == sum(group["tasks"] for group in groups), f"{model}: the settings do not cover the {tasks} tasks"
         assert all(fmt.is_model_settings(group["settings"]) and group["settings"] for group in groups), f"{model}: not model settings"
         assert groups == fmt.settings_groups({fmt.canonical_json(group["settings"]).decode("ascii"): group["tasks"] for group in groups})
-        assert set(run) <= {"tasks", "action_model_behavior", *RUN_FIELDS}, f"{model}: unexpected fields"
+        assert set(run) <= {"tasks", "action_model_behavior", "completed_at", *RUN_FIELDS}, f"{model}: unexpected fields"
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T[\d:.]+Z", run.get("completed_at", "")), f"{model}: no time at which the evaluation finished"
         assert run.get("developer_instruction_placement") in (None, *fmt.INSTRUCTION_PLACEMENTS)
     text = json.dumps(payload)
     for forbidden in ("taskId", "task_id", str(Path.home())):

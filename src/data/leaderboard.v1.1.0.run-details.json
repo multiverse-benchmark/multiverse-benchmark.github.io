@@ -29,7 +29,8 @@
      }
     ],
     "developer_instruction_placement": "system",
-    "max_model_calls_allowed": 320
+    "max_model_calls_allowed": 320,
+    "completed_at": "2026-11-15T17:55:37.018770Z"
    }
   },
   "claude_opus_5_5": {
@@ -53,7 +54,8 @@
      }
     ],
     "developer_instruction_placement": "system",
-    "max_model_calls_allowed": 320
+    "max_model_calls_allowed": 320,
+    "completed_at": "2026-11-15T18:04:47.732748Z"
    }
   },
   "claude_sonnet_5_5": {
@@ -77,7 +79,8 @@
      }
     ],
     "developer_instruction_placement": "system",
-    "max_model_calls_allowed": 320
+    "max_model_calls_allowed": 320,
+    "completed_at": "2026-11-15T18:18:06.786296Z"
    }
   },
   "deepseek_v4_1_flash": {
@@ -103,7 +106,8 @@
      }
     ],
     "developer_instruction_placement": "system",
-    "max_model_calls_allowed": 320
+    "max_model_calls_allowed": 320,
+    "completed_at": "2026-11-15T15:16:02.364150Z"
    }
   },
   "gemini_3_5_flash_thinking": {
@@ -127,7 +131,8 @@
      }
     ],
     "developer_instruction_placement": "system",
-    "max_model_calls_allowed": 320
+    "max_model_calls_allowed": 320,
+    "completed_at": "2026-11-15T01:49:57.525943Z"
    }
   },
   "gemini_3_8_flash_thinking": {
@@ -150,7 +155,8 @@
      }
     ],
     "developer_instruction_placement": "system",
-    "max_model_calls_allowed": 320
+    "max_model_calls_allowed": 320,
+    "completed_at": "2026-11-15T06:15:02.971509Z"
    }
   },
   "gemini_4_argon": {
@@ -173,7 +179,8 @@
      }
     ],
     "developer_instruction_placement": "system",
-    "max_model_calls_allowed": 320
+    "max_model_calls_allowed": 320,
+    "completed_at": "2026-11-15T10:18:51.199939Z"
    }
   },
   "glm_5_3": {
@@ -200,7 +207,8 @@
      }
     ],
     "developer_instruction_placement": "system",
-    "max_model_calls_allowed": 320
+    "max_model_calls_allowed": 320,
+    "completed_at": "2026-11-15T16:24:22.721986Z"
    }
   },
   "gpt_5_6_sol": {
@@ -224,7 +232,8 @@
      }
     ],
     "developer_instruction_placement": "system",
-    "max_model_calls_allowed": 320
+    "max_model_calls_allowed": 320,
+    "completed_at": "2026-11-15T16:46:23.125239Z"
    }
   },
   "gpt_6_1_sol": {
@@ -248,7 +257,8 @@
      }
     ],
     "developer_instruction_placement": "system",
-    "max_model_calls_allowed": 320
+    "max_model_calls_allowed": 320,
+    "completed_at": "2026-11-15T15:16:17.101532Z"
    }
   },
   "gpt_6_astra": {
@@ -272,7 +282,8 @@
      }
     ],
     "developer_instruction_placement": "system",
-    "max_model_calls_allowed": 320
+    "max_model_calls_allowed": 320,
+    "completed_at": "2026-11-15T15:25:42.902858Z"
    }
   },
   "kimi_k3": {
@@ -299,7 +310,8 @@
      }
     ],
     "developer_instruction_placement": "system",
-    "max_model_calls_allowed": 320
+    "max_model_calls_allowed": 320,
+    "completed_at": "2026-11-15T19:17:48.903310Z"
    }
   }
  }

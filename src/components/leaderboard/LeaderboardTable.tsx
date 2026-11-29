@@ -391,10 +391,10 @@ export function LeaderboardTable({
             </div>
           </div>
         </th>
-        {/* The day a submitted entry was submitted; a baseline was run by the maintainers for the release. */}
+        {/* The day the entry's evaluation finished (UTC): when its last case was scored. */}
         {framed && (
-          <td className="lb-date" data-lb-date title={shown.submittedAt ? undefined : "Baseline, run by the maintainers"}>
-            {shown.submittedAt || "–"}
+          <td className="lb-date" data-lb-date>
+            {runDetails?.completedOn || "–"}
           </td>
         )}
         {columns.map((column) => {
@@ -506,6 +506,21 @@ export function LeaderboardTable({
                   </dd>
                 </div>
               ))}
+              {/* The submitter's own agent around the model, linked to its page where the submission gives one. */}
+              {model.method && (
+                <div data-lb-run-line="method">
+                  <dt>Method</dt>
+                  <dd>
+                    {model.method.url ? (
+                      <a href={model.method.url} target="_blank" rel="noreferrer" onClick={stay}>
+                        {model.method.name}
+                      </a>
+                    ) : (
+                      <span>{model.method.name}</span>
+                    )}
+                  </dd>
+                </div>
+              )}
               {submitter && (
                 <div data-lb-run-line="submitter">
                   <dt>Submitted by</dt>
@@ -657,7 +672,7 @@ export function LeaderboardTable({
                     Model
                   </th>
                   {framed && (
-                    <th scope="col" className="lb-th lb-th-date" title="The day the entry was submitted">
+                    <th scope="col" className="lb-th lb-th-date" title="The day the evaluation finished (UTC): when its last case was scored">
                       Date
                     </th>
                   )}

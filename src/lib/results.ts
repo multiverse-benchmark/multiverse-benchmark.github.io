@@ -89,7 +89,7 @@ export interface Cell {
 }
 /** What the site shows about a submitted entry besides its numbers (scripts/build_board.py). */
 export interface Submission {
-  /** The entry: `<model id>-<harness id>`. */
+  /** The entry: `<model id>-<harness id>`, or `<model id>_w_<method id>-<harness id>` with a method. */
   id: string;
   submitter: string;
   submitterUrl?: string;

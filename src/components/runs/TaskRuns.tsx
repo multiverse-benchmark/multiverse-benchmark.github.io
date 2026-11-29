@@ -96,7 +96,7 @@ function Runs({ taskId, index }: { taskId: string; index: RunIndex }) {
             // The whole row selects the model; the button in it is the same action for the keyboard and for assistive technology.
             return <tr key={candidate.id} data-run-row={candidate.id} data-selected={isSelected} onClick={() => select(candidate.id)} className={`cursor-pointer ${isSelected ? "bg-emerald-50/70" : "hover:bg-slate-50"}`}>
               <th scope="row" className="px-4 py-2 font-medium">
-                <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1"><span className="text-sm font-medium text-slate-800">{candidate.name}</span>{entryEffort(candidate.modelId, candidate.harness) && <span className="text-xs font-normal text-[var(--mv-ink-3)]" data-run-effort>({entryEffort(candidate.modelId, candidate.harness)})</span>}<HarnessBadge harness={candidate.harness} /></span>
+                <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1"><span className="text-sm font-medium text-slate-800">{candidate.baseName ?? candidate.name}</span>{entryEffort(candidate.modelId, candidate.harness) && <span className="text-xs font-normal text-[var(--mv-ink-3)]" data-run-effort>({entryEffort(candidate.modelId, candidate.harness)})</span>}{candidate.method && <span className="text-sm font-medium text-slate-800" data-run-method>w/ {candidate.method.name}</span>}<HarnessBadge harness={candidate.harness} /></span>
                 {termination && <span className="ml-2 text-[11px] font-normal text-[var(--mv-partial)]">{termination}</span>}
               </th>
               <td className="px-3 py-2"><OutcomePill passed={cell.passed} /></td>

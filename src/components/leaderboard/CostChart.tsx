@@ -205,19 +205,22 @@ export function CostChart({ set, models }: CostChartProps): JSX.Element | null {
           </span>
         ))}.
       </p>
-      <table className="mv-visually-hidden">
-        <caption>Cost and average success rate of each model on the {set} set</caption>
-        <thead><tr><th scope="col">Model</th><th scope="col">Average success rate</th><th scope="col">Cost</th></tr></thead>
-        <tbody>
-          {points.map((point) => (
-            <tr key={point.id}>
-              <th scope="row">{point.label}</th>
-              <td>{point.rate.toFixed(1)}%</td>
-              <td>{point.gpu ? dollars(point.cost, 2) : dollars(point.cost)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {/* A table ignores the 1px width of the hidden style, so a hidden box holds it: it would widen a phone's page. */}
+      <div className="mv-visually-hidden">
+        <table>
+          <caption>Cost and average success rate of each model on the {set} set</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col">Average success rate</th><th scope="col">Cost</th></tr></thead>
+          <tbody>
+            {points.map((point) => (
+              <tr key={point.id}>
+                <th scope="row">{point.label}</th>
+                <td>{point.rate.toFixed(1)}%</td>
+                <td>{point.gpu ? dollars(point.cost, 2) : dollars(point.cost)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

@@ -1,8 +1,9 @@
 name: Leaderboard submission check
 # Checks the files of the submissions a pull request adds under submissions/ (score files and the
-# trajectory archives beside them) and comments the result. First, when the pull request is opened or
-# reopened, it applies the limit of one submission pull request per GitHub account, and one per model,
-# in any seven days (scripts/submission_limit.py); a pull request closed by the limit is not checked.
+# trajectory archives beside them) and comments the result. First it applies the limit of one submission
+# pull request per GitHub account, and one per model and method, in any seven days
+# (scripts/submission_limit.py), also after new commits; a pull request closed by the limit is not checked.
+# The limit never stops the check: a failure of its step lets the check go on.
 #
 # It runs on pull_request_target, so that the workflow and the scripts are those of
 # the base branch and a pull request cannot change its own check. Nothing a pull
@@ -48,7 +49,7 @@ jobs:
           python-version: '3.12'
       - name: Apply the limit on submissions
         id: limit
-        if: github.event.action != 'synchronize'
+        continue-on-error: true
         env:
           ACTION: ${{ github.event.action }}
           SENDER: ${{ github.event.sender.login }}

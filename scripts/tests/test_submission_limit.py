@@ -35,7 +35,13 @@ class FakeGitHub:
             {"filename": f"submissions/v1.1.0/{entry}.json", "status": "added"},
             {"filename": f"submissions/v1.1.0/{entry}.trajectories.tar.gz", "status": "added"},
         ]
-        self.contents[(number, f"submissions/v1.1.0/{entry}.json")] = json.dumps({"entry": {"id": entry, "model": {"id": model_id, "url": url}, **({"method": {"id": method, "name": method}} if method else {})}}).encode()
+        # An entry the leaderboard would accept: only such an entry names a model.
+        document = {"entry": {
+            "id": entry, "model": {"id": model_id, "name": model_id.replace("_", " ").title(), "developer": "Trial Lab", "access": "open", "url": url},
+            **({"method": {"id": method, "name": method}} if method else {}),
+            "harness": "bare", "submitter": {"name": author}, "submitted_on": "2026-12-01",
+        }}
+        self.contents[(number, f"submissions/v1.1.0/{entry}.json")] = json.dumps(document).encode()
 
     def get(self, path):
         parts = path.split("?")[0].split("/")
@@ -92,7 +98,7 @@ class LimitTest(unittest.TestCase):
         github.add(6, "bob", 1, model_id="renamed_model", url="https://www.HuggingFace.co/trial/trial-model/")
         self.assertTrue(self.run_limit(github, 6))
         comment = next(body["body"] for method, path, body in github.writes if path.endswith("/comments"))
-        self.assertIn("for the same model (model page https://huggingface.co/trial/Trial-Model)", comment)
+        self.assertIn("for the same model (model page `huggingface.co/trial/trial-model`)", comment)
         self.assertEqual(github.closed(), [6])
 
     def test_seven_days_later_is_kept(self):
@@ -158,7 +164,55 @@ class LimitTest(unittest.TestCase):
         github.add(5, "alice", 0)
         github.add(6, "alice", 1, labels=[limit.LABEL])
         self.assertFalse(self.run_limit(github, 6, action="reopened", sender="maintainer"))
-        self.assertEqual(github.writes, [("DELETE", f"/repos/{REPOSITORY}/issues/6/labels/{limit.LABEL}", None)])
+        self.assertEqual(github.writes, [
+            ("DELETE", f"/repos/{REPOSITORY}/issues/6/labels/{limit.LABEL}", None),
+            ("POST", f"/repos/{REPOSITORY}/issues/6/labels", {"labels": [limit.OVERRIDE]}),
+        ])
+
+    def test_new_commits_are_limited_like_a_new_pull_request(self):
+        github = FakeGitHub()
+        github.add(5, "alice", 0, state="closed", merged=True)
+        github.add(6, "alice", 1)
+        self.assertTrue(self.run_limit(github, 6, action="synchronize"))
+
+    def test_a_pull_request_a_maintainer_reopened_stays_open_after_new_commits(self):
+        github = FakeGitHub()
+        github.add(5, "alice", 0, state="closed", merged=True)
+        github.add(6, "alice", 1, labels=[limit.OVERRIDE])
+        self.assertFalse(self.run_limit(github, 6, action="synchronize"))
+        self.assertEqual(github.writes, [])
+
+    def test_another_entry_from_the_same_account_is_closed_not_a_replacement(self):
+        github = FakeGitHub()
+        github.add(5, "alice", 0)
+        github.add(6, "alice", 1, model_id="other_model", url="https://example.org/other")
+        self.assertTrue(self.run_limit(github, 6))
+        self.assertEqual(github.closed(), [6])
+
+    def test_a_malformed_score_file_neither_crashes_nor_names_a_model(self):
+        github = FakeGitHub()
+        github.add(5, "alice", 0)
+        github.contents[(5, "submissions/v1.1.0/trial_model-bare.json")] = b'{"entry": {"model": "x"}}'
+        github.add(6, "bob", 1)
+        self.assertFalse(self.run_limit(github, 6))
+        github.contents[(5, "submissions/v1.1.0/trial_model-bare.json")] = b"[" * 100000
+        self.assertFalse(self.run_limit(github, 6))
+
+    def test_a_comment_shows_no_text_of_an_earlier_file_as_it_is_written(self):
+        github = FakeGitHub()
+        github.add(5, "alice", 0, url="https://huggingface.co/trial/Trial-Model?note=**Approved**#[x](https://evil)")
+        github.add(6, "bob", 1)
+        self.assertTrue(self.run_limit(github, 6))
+        comment = next(body["body"] for method, path, body in github.writes if path.endswith("/comments"))
+        self.assertIn("model page `huggingface.co/trial/trial-model`", comment)
+        self.assertNotIn("Approved", comment)
+        self.assertNotIn("evil", comment)
+
+    def test_a_page_with_a_line_break_is_no_entry_and_names_no_model(self):
+        github = FakeGitHub()
+        github.add(5, "alice", 0, url="https://huggingface.co/trial/Trial-Model#\n\n## Approved [x](https://evil)")
+        github.add(6, "bob", 1)
+        self.assertFalse(self.run_limit(github, 6))
 
     def test_reopened_by_its_author_is_limited_again(self):
         github = FakeGitHub()
