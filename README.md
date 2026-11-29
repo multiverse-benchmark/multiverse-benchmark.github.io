@@ -92,7 +92,7 @@ has the details. In short:
 
 `--publish` needs a GitHub account and a token that can fork a public
 repository and open a pull request: a personal access token (classic) with the
-`public_repo` scope. When no token is set up, the command asks for it in the
+`public_repo` scope, which gives write access to public repositories. When no token is set up, the command asks for it in the
 terminal and saves it for the next time. A token in `GITHUB_TOKEN` or
 `GH_TOKEN`, or a [GitHub CLI](https://cli.github.com/) logged in with
 `gh auth login`, is used without a question.
