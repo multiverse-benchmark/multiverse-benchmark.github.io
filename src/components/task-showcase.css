@@ -694,9 +694,9 @@
 }
 
 .showcase-case-step--user .showcase-kind {
-  border-color: var(--mv-user-line);
-  background: var(--mv-user-tint);
-  color: var(--mv-user);
+  border-color: var(--showcase-box-line);
+  background: var(--showcase-box);
+  color: var(--showcase-box-ink);
 }
 
 .showcase-case-step--guess > span:last-child,
