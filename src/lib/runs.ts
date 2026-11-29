@@ -17,7 +17,7 @@
  * and the test tasks are hidden.
  */
 import { useEffect, useState } from 'react';
-import type { ReferenceTrajectoryStep } from '@/types';
+import type { TrajectoryStepRecord } from '@/types';
 import { LATEST_RELEASE, dataRoot, type Release } from './release';
 import { RESULTS, type Model } from './results';
 import { fetchStaticJson } from './staticData';
@@ -198,7 +198,7 @@ export interface Run {
   modelCalls: number | null;
   turns: number | null;
   finalResponse: string;
-  steps: ReferenceTrajectoryStep[];
+  steps: TrajectoryStepRecord[];
 }
 
 export function useRun(taskId: string, model: RunModel): Loaded<Run> {

@@ -157,7 +157,7 @@ def task_from_row(row):
         if row[name] is None:
             continue
         value = json.loads(row[name])
-        # A row with an empty list of reference trajectories has none set.
+        # A row with an empty list of gold trajectories has none set.
         if name == "gold_trajectories" and not value:
             continue
         task[name] = value

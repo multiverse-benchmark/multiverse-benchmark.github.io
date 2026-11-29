@@ -1,10 +1,10 @@
-import type { ReferenceTrajectoryStep } from "@/types";
+import type { TrajectoryStepRecord } from "@/types";
 
 /** How a step was recognised as a hint: by its marker, or by where it stands in the trajectory. */
 export type HintSource = "marker" | "position";
 
 export interface PresentedTrajectoryStep {
-  step: ReferenceTrajectoryStep;
+  step: TrajectoryStepRecord;
   index: number;
   kind: string;
   isHint: boolean;
@@ -12,14 +12,14 @@ export interface PresentedTrajectoryStep {
 }
 
 /** A leading source marker identifies a hint whatever its position. */
-export function isExplicitHint(step: ReferenceTrajectoryStep): boolean {
+export function isExplicitHint(step: TrajectoryStepRecord): boolean {
   if (!["USER", "SYSTEM", "UNKNOWN", "UNSPECIFIED_ROLE"].includes(step.role)
     || !["user", "system", "text"].includes(step.action)) return false;
   return /^\s*(?:\[(?:SYSTEM HINT|HINT)\]|\*\*\[(?:SYSTEM HINT|HINT)\]\*\*)(?:\s|$)/i
     .test(step.content ?? "");
 }
 
-const isUserMessage = (step: ReferenceTrajectoryStep) => step.role === "USER" && step.action === "user" && Boolean(step.content?.trim());
+const isUserMessage = (step: TrajectoryStepRecord) => step.role === "USER" && step.action === "user" && Boolean(step.content?.trim());
 
 /**
  * A display-only projection: source objects, roles, and numbering are retained.
@@ -34,7 +34,7 @@ const isUserMessage = (step: ReferenceTrajectoryStep) => step.role === "USER" &&
  * A hint that directly follows a message of the agent in a multi-turn task
  * cannot be told from a turn of the user and stays a user message.
  */
-export function presentGoldTrajectory(steps: ReferenceTrajectoryStep[], options: { singleTurn?: boolean } = {}): {
+export function presentGoldTrajectory(steps: TrajectoryStepRecord[], options: { singleTurn?: boolean } = {}): {
   visible: PresentedTrajectoryStep[];
   duplicates: PresentedTrajectoryStep[];
 } {

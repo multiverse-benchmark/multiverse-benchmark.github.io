@@ -52,7 +52,7 @@ def _steps_to_trajectory(steps: list[dict]) -> list[dict]:
       source_role = body.get("role")
       role = str(source_role or "UNSPECIFIED_ROLE").upper()
       role = {"1": "AGENT", "2": "USER", "0": "UNSPECIFIED_ROLE"}.get(role, role)
-      # The task schema has no SYSTEM role. Reference trajectories put a system
+      # The task schema has no SYSTEM role. Gold trajectories put a system
       # prompt first with UNSPECIFIED_ROLE. Recognize the actual prompt headers,
       # not every unset role: later unset text can be an authoring hint. Keep
       # sourceRole/rawStep unchanged, including explicit USER instruction text.

@@ -1,12 +1,12 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { ArrowDown, Bot, Code2, Lightbulb, MessageSquare, Search, User, Wrench } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import type { GoldTrajectory, MultiverseTask, ReferenceTrajectoryStep } from "@/types";
+import type { GoldTrajectory, MultiverseTask, TrajectoryStepRecord } from "@/types";
 import { CodePanel, DetailSection, EmptyDetail, RawDisclosure, TextPanel } from "./DetailPrimitives";
 import { formatValue } from "./utils";
 import { presentGoldTrajectory, type HintSource, type PresentedTrajectoryStep } from "./trajectoryPresentation";
 
-function stepAppearance(step: ReferenceTrajectoryStep, isHint = false) {
+function stepAppearance(step: TrajectoryStepRecord, isHint = false) {
   if (isHint) return { icon: Lightbulb, name: "Hint", color: "text-amber-700 bg-amber-50" };
   if (step.action === "code") return { icon: Code2, name: "Code", color: "text-emerald-600 bg-emerald-50" };
   if (step.action === "thought") return { icon: Lightbulb, name: "Thought", color: "text-amber-600 bg-amber-50" };
@@ -24,7 +24,7 @@ const HINT_NOTE: Record<HintSource, string> = {
   position: "A hint given while the gold trajectory was recorded. The gold trajectory stores it as a user message.",
 };
 
-function StepContent({ step, isReference, hintSource }: { step: ReferenceTrajectoryStep; isReference: boolean; hintSource?: HintSource }) {
+function StepContent({ step, isGold, hintSource }: { step: TrajectoryStepRecord; isGold: boolean; hintSource?: HintSource }) {
   const isHint = hintSource !== undefined;
   const appearance = stepAppearance(step, isHint);
   const Icon = appearance.icon;
@@ -37,12 +37,12 @@ function StepContent({ step, isReference, hintSource }: { step: ReferenceTraject
       <span className="text-xs text-slate-400">Step {step.step}</span>
       {step.tool && <span className="break-all font-mono text-xs text-slate-600">{step.tool}</span>}
     </div>
-    {step.reasoning && <DetailSection title={isReference ? "Gold trajectory thought" : "Recorded thought"}><TextPanel>{step.reasoning}</TextPanel></DetailSection>}
+    {step.reasoning && <DetailSection title={isGold ? "Gold trajectory thought" : "Recorded thought"}><TextPanel>{step.reasoning}</TextPanel></DetailSection>}
     {hintSource && <p className="text-xs leading-relaxed text-slate-500">{HINT_NOTE[hintSource]}</p>}
     {step.content && step.content !== step.reasoning && <DetailSection title={isHint ? "Hint" : step.role === "USER" ? "User message" : step.role === "SYSTEM" ? "System message" : "Message"}><TextPanel>{step.content}</TextPanel></DetailSection>}
     {step.input !== undefined && step.input !== null && <CodePanel value={step.input} label="Tool input" />}
     {hasOutput && <CodePanel value={step.output} label="Recorded tool output" />}
-    {step.code !== undefined && step.code !== null && <CodePanel value={step.code} label={isReference ? "Gold solution code · read only" : "Recorded code · read only"} />}
+    {step.code !== undefined && step.code !== null && <CodePanel value={step.code} label={isGold ? "Gold solution code · read only" : "Recorded code · read only"} />}
     {step.codeOutput !== undefined && step.codeOutput !== null && step.codeOutput !== "" && <CodePanel value={step.codeOutput} label="Recorded code output" />}
     {!hasContent && <EmptyDetail>No readable content is available for this step.</EmptyDetail>}
   </div>;
@@ -67,9 +67,9 @@ function HintList({ hints, onSelect }: { hints: PresentedTrajectoryStep[]; onSel
   </nav>;
 }
 
-export function TrajectorySteps({ steps, isReference = true, singleTurn = false }: {
-  steps: ReferenceTrajectoryStep[];
-  isReference?: boolean;
+export function TrajectorySteps({ steps, isGold = true, singleTurn = false }: {
+  steps: TrajectoryStepRecord[];
+  isGold?: boolean;
   /** The task has one user turn, so every later user message of its gold trajectory is a hint. */
   singleTurn?: boolean;
 }) {
@@ -78,11 +78,11 @@ export function TrajectorySteps({ steps, isReference = true, singleTurn = false 
   /** The step that the list of hints led to last; it is marked until another one is chosen. */
   const [target, setTarget] = useState<{ index: number; request: number } | null>(null);
   const stepId = useId();
-  const label = isReference ? "gold trajectory" : "run";
-  const presentation = useMemo((): { visible: PresentedTrajectoryStep[]; duplicates: PresentedTrajectoryStep[] } => isReference ? presentGoldTrajectory(steps, { singleTurn }) : {
+  const label = isGold ? "gold trajectory" : "run";
+  const presentation = useMemo((): { visible: PresentedTrajectoryStep[]; duplicates: PresentedTrajectoryStep[] } => isGold ? presentGoldTrajectory(steps, { singleTurn }) : {
     visible: steps.map((step, index) => ({ step, index, kind: step.action, isHint: false })),
     duplicates: [],
-  }, [steps, isReference, singleTurn]);
+  }, [steps, isGold, singleTurn]);
   const hints = useMemo(() => presentation.visible.filter((entry) => entry.isHint), [presentation]);
 
   /* A hint is reached with the filters cleared, so that its step is among those shown. */
@@ -127,15 +127,15 @@ export function TrajectorySteps({ steps, isReference = true, singleTurn = false 
         {presentation.duplicates.map(({ step, index }) => <RawDisclosure key={index} value={step.rawStep ?? step} label={`Original duplicate · source step ${step.step}`} />)}
       </div>
     </details>}
-    {filtered.length ? <ol aria-label={isReference ? "Gold trajectory steps" : "Run trajectory steps"} className="divide-y divide-slate-200">
+    {filtered.length ? <ol aria-label={isGold ? "Gold trajectory steps" : "Run trajectory steps"} className="divide-y divide-slate-200">
       {filtered.map(({ step, index, hintSource }) => <li key={index} id={`${stepId}-${index}`} tabIndex={-1} data-step={step.step} data-step-hint={hintSource} data-step-target={target?.index === index || undefined} className={`min-w-0 scroll-mt-3 outline-none ${target?.index === index ? "bg-amber-50/60 shadow-[inset_3px_0_0_0_var(--mv-user)]" : ""}`}>
-        <StepContent step={step} isReference={isReference} hintSource={hintSource} />
+        <StepContent step={step} isGold={isGold} hintSource={hintSource} />
       </li>)}
     </ol> : <div className="p-5"><EmptyDetail>No {label} steps match these filters.</EmptyDetail></div>}
   </div>;
 }
 
-export function ReferenceTrajectory({ task }: { task: MultiverseTask }) {
+export function GoldTrajectoryTab({ task }: { task: MultiverseTask }) {
   const [variant, setVariant] = useState(0);
   const trajectories: GoldTrajectory[] = task.goldTrajectories ?? (task.trajectory?.length ? [{
     index: 0, stepCount: task.trajectory.length, toolCallCount: task.trajectory.filter((step) => step.action === "tool_use").length,

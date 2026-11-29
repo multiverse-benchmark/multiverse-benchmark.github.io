@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { harnessName, useRun, type Run, type RunModel } from "@/lib/runs";
 import { DetailSection, TextPanel } from "@/components/explorer/detail/DetailPrimitives";
-import { TrajectorySteps } from "@/components/explorer/detail/ReferenceTrajectory";
+import { TrajectorySteps } from "@/components/explorer/detail/GoldTrajectoryTab";
 import { TERMINATION_COPY } from "./copy";
 import { OutcomePill, RunVerifiers } from "./RunVerifiers";
 import { HarnessBadge } from "./HarnessBadge";
@@ -61,7 +61,7 @@ function LoadedRun({ run, model }: { run: Run; model: RunModel }) {
     </aside>
     <div data-run-pane="trajectory" role="group" aria-label={`Trajectory of ${model.name} under ${harnessName(model.harness)}`} tabIndex={0} className="min-h-0 min-w-0 flex-1 space-y-7 overflow-y-auto rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500">
       <DetailSection title={`Trajectory of ${model.name}`} description="The run as recorded: the system prompt, the messages of the user and the agent, the agent’s recorded thoughts, and every tool call with its output.">
-        <TrajectorySteps key={`${model.id}/${run.taskId}`} steps={run.steps} isReference={false} />
+        <TrajectorySteps key={`${model.id}/${run.taskId}`} steps={run.steps} isGold={false} />
       </DetailSection>
       {run.finalResponse && <DetailSection title="Final response" description="The agent’s last message to the user.">
         <TextPanel>{run.finalResponse}</TextPanel>

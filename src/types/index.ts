@@ -75,8 +75,8 @@ export interface TrajectoryStep {
   reasoning?: string;
 }
 
-// Authored reference steps are separate from model-run trajectory records.
-export interface ReferenceTrajectoryStep {
+// One step of a trajectory as the pages show it: of a gold trajectory or of a run.
+export interface TrajectoryStepRecord {
   step: number;
   role: string;
   action: string;
@@ -100,7 +100,7 @@ export interface GoldTrajectory {
   recordedToolCallCount: string;
   finalResponse: string;
   source: "structured" | "none";
-  steps: ReferenceTrajectoryStep[];
+  steps: TrajectoryStepRecord[];
 }
 
 export interface ReferenceDiffEntry {

@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { MultiverseTask } from "@/types";
-import { ReferenceTrajectory } from "./detail/ReferenceTrajectory";
+import { GoldTrajectoryTab } from "./detail/GoldTrajectoryTab";
 import { TaskStates } from "./detail/StateBrowser";
 import { TaskContext } from "./detail/TaskContext";
 import { DesktopGUI } from "./detail/DesktopGUI";
@@ -65,7 +65,7 @@ function LoadedTask({ task }: { task: MultiverseTask }) {
       <TabsContent value="desktop" className="m-0"><DesktopGUI task={task} /></TabsContent>
       <TabsContent value="context" className="m-0"><TaskContext task={task} /></TabsContent>
       <TabsContent value="instructions" className="m-0"><TaskInstructions task={task} /></TabsContent>
-      <TabsContent value="gold-trajectory" className="m-0"><ReferenceTrajectory task={task} /></TabsContent>
+      <TabsContent value="gold-trajectory" className="m-0"><GoldTrajectoryTab task={task} /></TabsContent>
       {hasRuns(release) && <TabsContent value={RUNS_SECTION} className="m-0"><TaskRuns taskId={task.id} /></TabsContent>}
       <TabsContent value="evaluation" className="m-0"><TaskEvaluation task={task} /></TabsContent>
       <TabsContent value="state" className="m-0"><TaskStates task={task} /></TabsContent>
