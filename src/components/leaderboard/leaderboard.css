@@ -673,13 +673,19 @@
 }
 
 .lb-table {
+  --lb-date-w: 0px;
   width: 100%;
-  min-width: calc(var(--lb-rank-w) + var(--lb-model-w) + var(--lb-result-count, 5) * var(--lb-result-min));
+  min-width: calc(var(--lb-rank-w) + var(--lb-model-w) + var(--lb-date-w) + var(--lb-result-count, 5) * var(--lb-result-min));
   margin: 0;
   border-spacing: 0;
   border-collapse: separate;
   table-layout: fixed;
   font-size: 13px;
+}
+
+/* The board that takes submissions has a narrow column with the day each entry was submitted. */
+.lb-table[data-lb-dates] {
+  --lb-date-w: 104px;
 }
 
 .lb-col-rank {
@@ -688,6 +694,25 @@
 
 .lb-col-model {
   width: var(--lb-model-w);
+}
+
+.lb-col-date {
+  width: var(--lb-date-w);
+}
+
+.lb-th-date {
+  text-align: left;
+}
+
+.lb-date {
+  color: var(--mv-ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lb-model-method {
+  color: var(--mv-ink-2);
 }
 
 /* header */

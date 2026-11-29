@@ -24,18 +24,18 @@ class FakeGitHub:
         self.contents: dict[tuple[int, str], bytes] = {}
         self.writes: list[tuple[str, str, dict | None]] = []
 
-    def add(self, number, author, days, model_id="trial_model", url="https://huggingface.co/trial/Trial-Model", state="open", merged=False, labels=(), association="NONE", files=None):
+    def add(self, number, author, days, model_id="trial_model", url="https://huggingface.co/trial/Trial-Model", state="open", merged=False, labels=(), association="NONE", files=None, method=None):
         self.pulls[number] = {
             "number": number, "user": {"login": author}, "created_at": stamp(days), "state": state,
             "merged_at": stamp(days + 1) if merged else None, "labels": [{"name": name} for name in labels],
             "author_association": association, "head": {"repo": {"full_name": f"{author}/fork"}, "sha": f"sha{number}"},
         }
-        entry = f"{model_id}-bare"
+        entry = f"{model_id}_w_{method}-bare" if method else f"{model_id}-bare"
         self.files[number] = files if files is not None else [
             {"filename": f"submissions/v1.1.0/{entry}.json", "status": "added"},
             {"filename": f"submissions/v1.1.0/{entry}.trajectories.tar.gz", "status": "added"},
         ]
-        self.contents[(number, f"submissions/v1.1.0/{entry}.json")] = json.dumps({"entry": {"id": entry, "model": {"id": model_id, "url": url}}}).encode()
+        self.contents[(number, f"submissions/v1.1.0/{entry}.json")] = json.dumps({"entry": {"id": entry, "model": {"id": model_id, "url": url}, **({"method": {"id": method, "name": method}} if method else {})}}).encode()
 
     def get(self, path):
         parts = path.split("?")[0].split("/")
@@ -179,6 +179,23 @@ class LimitTest(unittest.TestCase):
         github.contents.clear()
         github.add(6, "alice", 1, model_id="other_model")
         self.assertTrue(self.run_limit(github, 6))
+
+
+    def test_the_same_model_with_another_method_is_kept(self):
+        github = FakeGitHub()
+        github.add(5, "alice", 0)
+        github.add(6, "bob", 1, method="my_loop")
+        github.add(7, "carol", 2, method="other_loop")
+        self.assertFalse(self.run_limit(github, 6))
+        self.assertFalse(self.run_limit(github, 7))
+
+    def test_the_same_model_and_method_from_another_account_is_closed(self):
+        github = FakeGitHub()
+        github.add(5, "alice", 0, method="my_loop")
+        github.add(6, "bob", 1, method="my_loop")
+        self.assertTrue(self.run_limit(github, 6))
+        comment = next(body["body"] for method, path, body in github.writes if path.endswith("/comments"))
+        self.assertIn("w/ method `my_loop`", comment)
 
 
 class PageKeyTest(unittest.TestCase):

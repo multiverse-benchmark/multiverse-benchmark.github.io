@@ -106,6 +106,9 @@ export interface MultiverseModel {
   provider: string;
   /** A page about the model, which its name links to. */
   modelUrl?: string;
+  /** A method of the submitter's own around the model; `name` is then "<model> w/ <method>" and `baseName` the model's. */
+  method?: { name: string; url?: string };
+  baseName?: string;
   scaffold: string;
   harnessType?: string | null;
   isOpenWeights: boolean;

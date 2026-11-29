@@ -110,7 +110,8 @@ verifier votes, but neither the evaluation nor the verification is run again,
 so results submitted by anyone other than the maintainers are not guaranteed
 to be accurate or free of fabrication. For a controlled comparison, run the
 evaluation yourself. If you suspect that a submission is fabricated, comment
-on its pull request, tagging @multiverse-benchmark.
+on its [pull request](https://github.com/multiverse-benchmark/multiverse-benchmark.github.io/pulls?q=is%3Apr),
+tagging @multiverse-benchmark.
 
 [submissions/README.md](submissions/README.md) describes the two files, what
 is checked, and what a maintainer does.

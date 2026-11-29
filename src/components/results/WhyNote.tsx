@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Info } from 'lucide-react';
 
 /**
@@ -7,10 +7,10 @@ import { Info } from 'lucide-react';
  * The answer shows while the pointer is over the question. A click, a tap or a
  * key press on the question keeps it open until the next one, the Escape key,
  * or a click elsewhere, so it works with a mouse, a keyboard and by touch. The
- * answer, one or more paragraphs, is placed by the stylesheet under the box
- * that holds the question.
+ * answer, one or more paragraphs (text, or text with links), is placed by the
+ * stylesheet under the box that holds the question.
  */
-export function WhyNote({ label, text }: { label: string; text: readonly string[] }) {
+export function WhyNote({ label, text }: { label: string; text: readonly ReactNode[] }) {
   const [pinned, setPinned] = useState(false);
   const [hovered, setHovered] = useState(false);
   const root = useRef<HTMLSpanElement>(null);
@@ -51,8 +51,8 @@ export function WhyNote({ label, text }: { label: string; text: readonly string[
       </button>
       <span id={id} className="res-why-note" role="note" hidden={!open} data-res-why-note>
         {/* Paragraphs as blocks: the answer sits inside a paragraph of the callout. */}
-        {text.map((paragraph) => (
-          <span key={paragraph} className="res-why-paragraph">
+        {text.map((paragraph, at) => (
+          <span key={at} className="res-why-paragraph">
             {paragraph}
           </span>
         ))}

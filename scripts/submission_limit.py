@@ -115,16 +115,25 @@ def page_key(url: str) -> str | None:
 
 
 def models_of(score_file: bytes) -> dict[str, str]:
-    """The model identifier and model page of a score file, as keys; nothing when it cannot be read."""
+    """The model of a score file, by its identifier and by its page, each with the method of the entry, as keys.
+
+    Two entries count as the same model only with the same method, or with no method in both.
+    Nothing when the file cannot be read.
+    """
     try:
-        model = json.loads(score_file)["entry"]["model"]
-    except (ValueError, KeyError, TypeError):
+        entry = json.loads(score_file)["entry"]
+        model = entry["model"]
+        method = entry.get("method") or {}
+    except (ValueError, KeyError, TypeError, AttributeError):
         return {}
+    method_id = str(method.get("id") or "").strip().lower() if isinstance(method, dict) else ""
+    suffix = f"|method:{method_id}" if method_id else ""
+    shown = f" w/ method `{method_id.replace('`', '')}`" if method_id else ""
     models = {}
     if isinstance(model.get("id"), str) and model["id"].strip():
-        models[f"id:{model['id'].strip().lower()}"] = f"model identifier `{model['id'].strip().replace('`', '')}`"
+        models[f"id:{model['id'].strip().lower()}{suffix}"] = f"model identifier `{model['id'].strip().replace('`', '')}`{shown}"
     if isinstance(model.get("url"), str) and (key := page_key(model["url"])):
-        models[key] = f"model page {model['url'].strip()}"
+        models[f"{key}{suffix}"] = f"model page {model['url'].strip()}{shown}"
     return models
 
 

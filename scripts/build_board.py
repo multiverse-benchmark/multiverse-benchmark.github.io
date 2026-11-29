@@ -238,18 +238,23 @@ def build(submissions: list[tuple[str, dict]], notes: dict[str, dict] | None = N
     for relative, document in submissions:
         entry = document["entry"]
         model, harness = entry["model"], entry["harness"]
-        if model["id"] not in models:
-            # A model the baselines do not have: its name on the board links to the page its submitter gave.
-            models[model["id"]] = {"id": model["id"], "name": model["name"], "developer": model["developer"], "access": model["access"], "reference": False, "url": model["url"]}
+        # The row of the entry: the model, or "<model> w/ <method>" for a model with an agent of its submitter's own.
+        row = fmt.entry_model_id(entry)
+        if row not in models:
+            # A row the baselines do not have: its name on the board links to the page its submitter gave.
+            models[row] = {"id": row, "name": fmt.entry_name(entry), "developer": model["developer"], "access": model["access"], "reference": False, "url": model["url"]}
+            if "method" in entry:
+                models[row]["baseName"] = model["name"]
+                models[row]["method"] = {key: entry["method"][key] for key in ("name", "url") if key in entry["method"]}
         if harness not in {item["id"] for item in board["harnesses"]}:
             board["harnesses"].append(known_harnesses[harness])
         for setting, cell in cells_of(document, board["taskCounts"]).items():
-            column = board["results"][setting].setdefault(model["id"], {})
+            column = board["results"][setting].setdefault(row, {})
             assert harness not in column, f"{entry['id']} has results on the board already"
             column[harness] = cell
-        board["entries"].setdefault(model["id"], {})[harness] = entry_info(relative, document)
+        board["entries"].setdefault(row, {})[harness] = entry_info(relative, document)
         attempts = fmt.attempt_totals(document["tasks"])
-        board["runDetails"].setdefault(model["id"], {})[harness] = run_details(
+        board["runDetails"].setdefault(row, {})[harness] = run_details(
             document["run"], len(document["tasks"]),
             completedOn=document["run"]["completed_at"][:10],
             rerunTasks=attempts["rerun_after_score"], retriedTasks=attempts["retried_after_skip"],
@@ -302,7 +307,7 @@ def validate(board: dict, submissions: list[tuple[str, dict]]) -> None:
     for model in board["models"]:
         url = links.get(model["id"], model.get("url"))
         assert isinstance(url, str) and url.startswith("https://"), f"{model['id']} has no page to link its name to"
-    submitted = {(document["entry"]["model"]["id"], document["entry"]["harness"]) for _, document in submissions}
+    submitted = {(fmt.entry_model_id(document["entry"]), document["entry"]["harness"]) for _, document in submissions}
     assert {(model, harness) for model, harnesses in board["entries"].items() for harness in harnesses} == submitted
     for setting in TASK_SETTINGS:
         for model in model_ids:

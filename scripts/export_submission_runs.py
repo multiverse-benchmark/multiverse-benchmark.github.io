@@ -145,7 +145,8 @@ def convert_archive(document: dict, archive, reference: dict, canaries: dict[str
     another one is a problem. Without the list (None), each run keeps the canary of its record.
     """
     entry = document["entry"]
-    model_id, harness = entry["model"]["id"], entry["harness"]
+    # The row of the entry on the leaderboard: the model, with its method if it has one.
+    model_id, harness = fmt.entry_model_id(entry), entry["harness"]
     codes: dict[str, str] = {}
     problems: list[str] = []
     size = 0
@@ -284,7 +285,7 @@ def export(
                 failures += [f"{entry['id']}: {problem}" for problem in problems]
                 continue
             entries.append({
-                "id": entry["id"], "modelId": entry["model"]["id"], "harness": entry["harness"], "name": entry["model"]["name"],
+                "id": entry["id"], "modelId": fmt.entry_model_id(entry), "harness": entry["harness"], "name": fmt.entry_name(entry),
                 "scoreFile": relative, "archiveSha256": trajectories["sha256"], "codes": codes, "bytes": size,
                 "summary": document["summary"],
                 "terminations": {task: result["termination"] for task, result in document["tasks"].items() if result["termination"] != "completed"},

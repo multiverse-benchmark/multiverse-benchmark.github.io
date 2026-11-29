@@ -70,6 +70,7 @@ function build(results: Results): Board {
       ...(runDetails ? { runDetails } : {}),
       ...(submission ? { submission } : {}),
       ...(model.url ? { modelUrl: model.url } : {}),
+      ...(model.method ? { method: model.method, baseName: model.baseName } : {}),
       rank: average.rank,
       modelKey: `${results.set}/${model.id}`,
       name: model.name,

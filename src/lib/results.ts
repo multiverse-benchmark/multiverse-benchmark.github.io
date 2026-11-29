@@ -51,6 +51,12 @@ export interface Model {
   reference: boolean;
   /** A page about the model, which its name links to: its developer's page or announcement, or its model card. */
   url?: string;
+  /**
+   * A submitted entry with an agent of its submitter's own around the model: the method, and the
+   * model's name without it (`name` is "<model> w/ <method>").
+   */
+  method?: { name: string; url?: string };
+  baseName?: string;
 }
 export interface Harness { id: HarnessId; name: string; abbr: string; kind: 'bare' | 'end-user' }
 /**

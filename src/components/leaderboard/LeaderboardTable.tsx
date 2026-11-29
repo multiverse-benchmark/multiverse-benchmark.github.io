@@ -225,7 +225,8 @@ export function LeaderboardTable({
     else if (rect.right > rightEdge) scroller.scrollLeft += Math.min(rect.right - rightEdge, rect.left - stickyEdge);
   }, [selectedKey, axis, tier]);
 
-  const columnCount = columns.length + 2;
+  // The rank, the model, the submission date on the board that takes submissions, and the results.
+  const columnCount = columns.length + (framed ? 3 : 2);
 
   const markerRow = (
     <tr key="gap-marker" className="lb-gap-row" data-lb-gap-marker data-best-gap={gapSize}>
@@ -322,7 +323,7 @@ export function LeaderboardTable({
                       open();
                     }}
                   >
-                    {model.name}
+                    {model.baseName ?? model.name}
                   </button>
                 ) : model.modelUrl ? (
                   // The name leads to the page of the model: its developer's page or announcement, or its model card.
@@ -336,18 +337,31 @@ export function LeaderboardTable({
                     data-lb-model-link={row.key}
                     onClick={stay}
                   >
-                    {model.name}
+                    {model.baseName ?? model.name}
                   </a>
                 ) : (
                   // Not a control, and still where the focus lands when the row is asked for from the chart.
                   <span data-lb-name tabIndex={-1}>
-                    {model.name}
+                    {model.baseName ?? model.name}
                   </span>
                 )}
                 {effort && (
                   <span className="lb-model-effort" data-lb-effort={effort} title={effort === "no reasoning" ? "Reasoning: off" : `Reasoning effort: ${effort}`}>
                     {" "}
                     ({effort})
+                  </span>
+                )}
+                {/* A method of the submitter's own around the model, after the model's name and effort; it links to its page. */}
+                {model.method && (
+                  <span className="lb-model-method" data-lb-method>
+                    {" w/ "}
+                    {model.method.url ? (
+                      <a className="lb-model-link" href={model.method.url} target="_blank" rel="noreferrer" title={`The page of ${model.method.name}`} onClick={stay}>
+                        {model.method.name}
+                      </a>
+                    ) : (
+                      model.method.name
+                    )}
                   </span>
                 )}
               </span>
@@ -377,6 +391,12 @@ export function LeaderboardTable({
             </div>
           </div>
         </th>
+        {/* The day a submitted entry was submitted; a baseline was run by the maintainers for the release. */}
+        {framed && (
+          <td className="lb-date" data-lb-date title={shown.submittedAt ? undefined : "Baseline, run by the maintainers"}>
+            {shown.submittedAt || "–"}
+          </td>
+        )}
         {columns.map((column) => {
           const score = scoreFor(row, column.harness, column.setting);
           const isSelected = column.key === selected?.key;
@@ -616,11 +636,13 @@ export function LeaderboardTable({
             <table
               className="lb-table"
               aria-labelledby={captionId}
+              data-lb-dates={framed || undefined}
               style={{ "--lb-result-count": columns.length } as CSSProperties}
             >
               <colgroup>
                 <col className="lb-col-rank" />
                 <col className="lb-col-model" />
+                {framed && <col className="lb-col-date" />}
                 {columns.map((column) => (
                   <col key={column.key} className="lb-col-result" />
                 ))}
@@ -634,6 +656,11 @@ export function LeaderboardTable({
                   <th scope="col" className="lb-th lb-th-model">
                     Model
                   </th>
+                  {framed && (
+                    <th scope="col" className="lb-th lb-th-date" title="The day the entry was submitted">
+                      Date
+                    </th>
+                  )}
                   {columns.map((column) => {
                     const isSelected = column.key === selected?.key;
                     return (
@@ -686,7 +713,19 @@ export function LeaderboardTable({
                 ? `${entries.length} of ${totalModels} models`
                 : `${totalModels} models`}
             {tall ? <span data-lb-scroll-down>. Scroll the table to see all of them.</span> : "."}{" "}
-            <WhyNote label={SUBMITTED_ENTRIES_NOTE.label} text={SUBMITTED_ENTRIES_NOTE.text} />
+            <WhyNote
+              label={SUBMITTED_ENTRIES_NOTE.label}
+              text={[
+                ...SUBMITTED_ENTRIES_NOTE.text,
+                <>
+                  {SUBMITTED_ENTRIES_NOTE.report.before}{" "}
+                  <a href={SUBMITTED_ENTRIES_NOTE.report.url} target="_blank" rel="noreferrer">
+                    {SUBMITTED_ENTRIES_NOTE.report.link}
+                  </a>
+                  {SUBMITTED_ENTRIES_NOTE.report.after}
+                </>,
+              ]}
+            />
           </p>}
           <dl className="lb-key" data-lb-key>
             {keyItems.map((item) => (

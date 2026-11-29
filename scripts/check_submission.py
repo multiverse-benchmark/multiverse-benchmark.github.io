@@ -97,7 +97,8 @@ def board_errors(document: dict, baselines: dict[str, dict], others: list[dict])
     if baseline is not None:
         if identity(baseline) != identity(model):
             errors.append(f"entry.model.id {model['id']!r} is a baseline model, whose name, developer and access are {identity(baseline)}")
-        if harness in baseline["harnesses"]:
+        # With a method of its submitter's own, the entry is a row of its own beside the baseline.
+        if harness in baseline["harnesses"] and "method" not in document["entry"]:
             errors.append(f"{baseline['name']} under the {harness} harness is a baseline of the leaderboard already")
     elif any(same_name(item) for item in baselines.values()):
         errors.append(f"the model name {model['name']!r} is the name of a baseline model with another id")
@@ -209,6 +210,7 @@ def report_of(relative: str, document: dict | None, errors: list[str], archived:
         "",
         "```text",
         f"model      {safe(entry['model']['name'])} ({safe(entry['model']['developer'])}, {entry['model']['access']})",
+        *([f"method     {safe(entry['method']['name'])}" + (f" ({safe(entry['method']['url'])})" if "url" in entry["method"] else "")] if "method" in entry else []),
         f"harness    {entry['harness']}",
         f"submitter  {safe(entry['submitter']['name'])}",
         # A request that runs past the limit ends a case as skipped, so a longer limit lets a slow model finish.
