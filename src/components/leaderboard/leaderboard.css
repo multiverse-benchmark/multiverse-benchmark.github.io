@@ -320,12 +320,9 @@
 .lbch-tip {
   /* Wide enough for the longest task setting with both columns; never scrolls sideways. */
   max-width: min(480px, calc(100vw - 32px));
-  max-height: calc(var(--lbch-plot-height) - 2rem);
-  overflow-x: hidden;
-  overflow-y: auto;
-  /* Scrolling the tooltip stops at its end, as the bars stop at theirs. */
-  overscroll-behavior: contain;
-  pointer-events: auto;
+  overflow: hidden;
+  /* It fits without scrolling, so the pointer and the wheel pass through it to the bars under it. */
+  pointer-events: none;
   padding: 8px 12px;
   border: 1px solid var(--mv-line);
   border-radius: 8px;

@@ -268,19 +268,10 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
     // One turn of the wheel is a run of events with short gaps between them.
     let lastWheel = -Infinity;
     let turnMovesChart = false;
-    let turnOverTip = false;
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) || !fromMouseWheel(event)) return;
       const sameTurn = event.timeStamp - lastWheel < 400;
       lastWheel = event.timeStamp;
-      // Over the tooltip of a model the wheel scrolls the tooltip, and a turn that starts there leaves the bars where they are.
-      const overTip = event.target instanceof Element && event.target.closest(".lbch-tip") !== null;
-      if (!sameTurn) turnOverTip = overTip;
-      if (overTip) return;
-      if (turnOverTip) {
-        event.preventDefault();
-        return;
-      }
       const room = element.scrollWidth - element.clientWidth;
       if (room <= 1) return;
       // A wheel may count in lines or pages instead of pixels.
