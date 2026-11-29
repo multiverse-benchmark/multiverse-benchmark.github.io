@@ -69,5 +69,11 @@ jobs:
         if: always() && steps.limit.outputs.closed != 'true'
         run: |
           test -s "$WORK/report.md" || printf '## Leaderboard submission check\n\nThe check did not finish. See the workflow run.\n' > "$WORK/report.md"
-          gh pr comment "$PULL_REQUEST" --repo "$GITHUB_REPOSITORY" --edit-last --body-file "$WORK/report.md" \
-            || gh pr comment "$PULL_REQUEST" --repo "$GITHUB_REPOSITORY" --body-file "$WORK/report.md"
+          # The check updates its own earlier comment; other comments, such as the one of the limit, stay.
+          previous=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PULL_REQUEST/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("## Leaderboard submission check"))) | .id' | tail -n 1)
+          if [ -n "$previous" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$previous" -F body=@"$WORK/report.md" > /dev/null
+          else
+            gh pr comment "$PULL_REQUEST" --repo "$GITHUB_REPOSITORY" --body-file "$WORK/report.md"
+          fi
