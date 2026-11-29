@@ -184,19 +184,19 @@ def vote_text(dimension: str, result) -> str:
 
 def llm_verifier(record: dict, verifier: str, dimension: str, verdict: bool) -> dict:
     votes = []
-    for vote in record.get("autorater_votes") or []:
+    for vote in record.get("verifier_vote_results") or []:
         entry = vote.get(dimension)
         if isinstance(entry, dict) and isinstance(entry.get("outcome"), bool):
             votes.append({"passed": entry["outcome"], "text": vote_text(dimension, entry.get("result"))})
     if not votes:
         # A record with one vote stores it without the list.
-        outcome = record.get(f"autorater_{dimension}_outcome")
+        outcome = record.get(f"verifier_{dimension}_outcome")
         assert isinstance(outcome, bool), f"{verifier}: no vote in the record"
-        votes.append({"passed": outcome, "text": vote_text(dimension, record.get(f"autorater_{dimension}_result"))})
+        votes.append({"passed": outcome, "text": vote_text(dimension, record.get(f"verifier_{dimension}_result"))})
     passing = sum(vote["passed"] for vote in votes)
     assert (passing * 2 > len(votes)) is verdict, f"{verifier}: the majority of the votes is not the verdict of the result export"
     # The rationale shown first is the one the record names, or the first vote that agrees with the verdict.
-    named = record.get(f"autorater_{dimension}_majority_pass")
+    named = record.get(f"verifier_{dimension}_majority_pass")
     shown = named - 1 if isinstance(named, int) and 0 < named <= len(votes) and votes[named - 1]["passed"] is verdict else None
     if shown is None:
         shown = next(index for index, vote in enumerate(votes) if vote["passed"] is verdict)

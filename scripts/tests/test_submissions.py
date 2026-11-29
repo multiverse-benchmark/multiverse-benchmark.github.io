@@ -39,14 +39,14 @@ def record_of(task_id: str, setting: str, code: str) -> dict:
         "verifier_model": REFERENCE["verifier_model"], "model_logs": [dict(message) for message in MESSAGES], "termination_reason": "completed",
         "action_model_behavior": dict(MODEL_SETTINGS), "developer_instruction_placement": "system",
         "number_of_model_calls": 3, "number_of_api_calls": 2, "number_of_turns": 1,
-        "final_assertion_outcome": code[1] == "p", "autorater_dimension_status": {},
-        "autorater_votes": [{"pass": n} for n in (1, 2, 3)],
+        "final_assertion_outcome": code[1] == "p", "verifier_dimension_status": {},
+        "verifier_vote_results": [{"pass": n} for n in (1, 2, 3)],
     }
     for verifier, mark in zip(fmt.VERIFIERS, code[2:]):
-        record["autorater_dimension_status"][verifier] = "not_applicable" if mark == "n" else "scored"
+        record["verifier_dimension_status"][verifier] = "not_applicable" if mark == "n" else "scored"
         if mark != "n":
-            record[f"autorater_{verifier}_outcome"] = mark == "p"
-            for vote in record["autorater_votes"]:
+            record[f"verifier_{verifier}_outcome"] = mark == "p"
+            for vote in record["verifier_vote_results"]:
                 vote[verifier] = {"result": "", "outcome": mark == "p"}
     return record
 
