@@ -46,6 +46,15 @@
   fill-opacity: 0.78;
 }
 
+/* Teal and sky blue stand out less from the others, so the others recede further. */
+.lbch .lbch-bar-receded-further path {
+  fill-opacity: 0.42;
+}
+
+:root[data-theme='dark'] .lbch .lbch-bar-receded-further path {
+  fill-opacity: 0.6;
+}
+
 /* ======================================================================
    Controls: one row, before the chart and the table that they drive
    ====================================================================== */
