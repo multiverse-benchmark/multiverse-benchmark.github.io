@@ -46,8 +46,10 @@ def record_of(task_id: str, setting: str, code: str) -> dict:
         record["verifier_dimension_status"][verifier] = "not_applicable" if mark == "n" else "scored"
         if mark != "n":
             record[f"verifier_{verifier}_verdict"] = mark == "p"
+            record[f"verifier_{verifier}_majority_vote_verdict_representer"] = 1
             for vote in record["verifier_votes"]:
-                vote[verifier] = {"output_text": "", "verdict": mark == "p"}
+                vote[verifier] = {"output_text": f"Rationale from voter {vote['voter_id']}", "verdict": mark == "p"}
+            record[f"verifier_{verifier}_output_text"] = record["verifier_votes"][0][verifier]["output_text"]
     return record
 
 
@@ -203,6 +205,47 @@ class CheckFileTests(unittest.TestCase):
         errors = check_submission.check_file(relative, self.candidates, archive=True)[1]
         self.assertEqual(len(errors), 1)
         self.assertIn("the score file disagrees with the trajectory on", errors[0])
+
+    def test_rehashed_ballots_are_checked_before_their_evidence_is_published(self):
+        document, members = submission_like("kimi_k3")
+        st_tasks = iter(task for task in members if REFERENCE["tasks"][task]["setting"] == "ST")
+        bad = {}
+        missing = object()
+        vote = ("verifier_votes", 1)
+        ballot = (*vote, "dblevel")
+        representer = ("verifier_dblevel_majority_vote_verdict_representer",)
+        for path, replacement, diagnostic in [
+            (vote, {"pass": 2, "dblevel": {"verdict": True, "output_text": "Rationale"}}, "must contain voter_id"),
+            ((*vote, "voter_id"), 1, "must have voter_id 2"),
+            (ballot, {"verdict": True, "result": "Rationale"}, "must contain verdict and output_text"),
+            ((*ballot, "output_text"), " ", "has no output_text"),
+            (representer, missing, "must name the first voter"),
+            (representer, 2, "must name the first voter"),
+            (("verifier_dblevel_output_text",), "Different text", "differs from its representative"),
+            (("verifier_instruction_output_text",), "Unused text", "does not apply but has verifier evidence"),
+            (("verifier_instruction_majority_vote_verdict_representer",), 1, "does not apply but has verifier evidence"),
+        ]:
+            task = next(st_tasks)
+            record = json.loads(members[task])
+            owner = record
+            for key in path[:-1]:
+                owner = owner[key]
+            if replacement is missing:
+                del owner[path[-1]]
+            else:
+                owner[path[-1]] = replacement
+            members[task] = fmt.canonical_json(record)
+            document["tasks"][task]["trajectory_sha256"] = fmt.sha256_hex(members[task])
+            bad[task] = diagnostic
+
+        data = archive_of(document, members, self.candidates)
+        self.assertEqual(fmt.check_submission(document, REFERENCE), [])
+        published = set()
+        errors = fmt.check_archive(document, io.BytesIO(data), REFERENCE, on_member=lambda task, _: published.add(task))
+        self.assertEqual(len(errors), len(bad))
+        for task, diagnostic in bad.items():
+            self.assertTrue(any(task in error and diagnostic in error for error in errors))
+        self.assertEqual(published, set(members) - bad.keys())
 
     def test_the_report_points_out_an_entry_under_the_maintainers_name(self):
         document, _ = submission_like("kimi_k3")
