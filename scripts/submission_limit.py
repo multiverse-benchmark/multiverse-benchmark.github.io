@@ -51,7 +51,7 @@ API = "https://api.github.com"
 WINDOW = timedelta(days=7)
 LABEL = "submission-limit"
 MAINTAINERS = {"OWNER", "MEMBER", "COLLABORATOR"}
-GUIDE = "https://github.com/google-deepmind/MultiVerse/blob/main/docs/leaderboard-submission.md#submission-limits-and-ownership"
+GUIDE = "https://github.com/google-deepmind/MultiVerse/blob/main/docs/leaderboard-submission.md#submission-rules"
 # Pages of 100 pull requests read at most, and pages of 100 files of one pull request.
 MAX_PULL_PAGES = 10
 MAX_FILE_PAGES = 3
