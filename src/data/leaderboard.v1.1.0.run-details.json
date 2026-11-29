@@ -5,7 +5,7 @@
  "generatedBy": "scripts/export_run_details.py",
  "input": {
   "file": "manifest.jsonl",
-  "sha256": "e62a766dca1a7cc6dc59dd6b75d7ab226c599e8e6490cc0b19ec4958e76985b9"
+  "sha256": "62ff16ab1bf0be921ea829fe15491b7639a35d4232af5b471ba2a87a5b3c7138"
  },
  "models": {
   "claude_fable_5_1": {

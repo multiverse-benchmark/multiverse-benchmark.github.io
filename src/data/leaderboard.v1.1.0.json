@@ -5,7 +5,7 @@
   "inputs": {
     "validation": {
       "file": "MultiVerse-validation-400-bare-results.json",
-      "sha256": "69425a93714484fb463b0fe603fde98047c00929bd8ba4925d1069b9032cbfc1"
+      "sha256": "1621586caa9fa0d88f6069d244549aed4a5f5409f6463a0ff1af64360e4c263d"
     },
     "test": {
       "file": "MultiVerse-test-400-bare-results.json",
