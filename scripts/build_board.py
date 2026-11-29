@@ -179,6 +179,7 @@ def run_details(run: dict, tasks: int, **more) -> dict:
         # The settings of the action model under the names the result files use, each record with its number of tasks.
         "modelSettings": run["action_model_behavior"],
         "instructionPlacement": run.get("developer_instruction_placement"),
+        "verifierVotes": run["number_of_verifier_votes"],
         "modelCallLimit": run.get("max_model_calls_allowed"),
         "requestLimitsSeconds": run.get("model_call_timeout_seconds"),
         **more,

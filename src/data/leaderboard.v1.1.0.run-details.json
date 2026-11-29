@@ -30,6 +30,7 @@
     ],
     "developer_instruction_placement": "system",
     "max_model_calls_allowed": 320,
+    "number_of_verifier_votes": 3,
     "completed_at": "2026-11-15T17:55:37.018770Z"
    }
   },
@@ -55,6 +56,7 @@
     ],
     "developer_instruction_placement": "system",
     "max_model_calls_allowed": 320,
+    "number_of_verifier_votes": 3,
     "completed_at": "2026-11-15T18:04:47.732748Z"
    }
   },
@@ -80,6 +82,7 @@
     ],
     "developer_instruction_placement": "system",
     "max_model_calls_allowed": 320,
+    "number_of_verifier_votes": 3,
     "completed_at": "2026-11-15T18:18:06.786296Z"
    }
   },
@@ -107,6 +110,7 @@
     ],
     "developer_instruction_placement": "system",
     "max_model_calls_allowed": 320,
+    "number_of_verifier_votes": 3,
     "completed_at": "2026-11-15T15:16:02.364150Z"
    }
   },
@@ -132,6 +136,7 @@
     ],
     "developer_instruction_placement": "system",
     "max_model_calls_allowed": 320,
+    "number_of_verifier_votes": 3,
     "completed_at": "2026-11-15T01:49:57.525943Z"
    }
   },
@@ -156,6 +161,7 @@
     ],
     "developer_instruction_placement": "system",
     "max_model_calls_allowed": 320,
+    "number_of_verifier_votes": 3,
     "completed_at": "2026-11-15T06:15:02.971509Z"
    }
   },
@@ -180,6 +186,7 @@
     ],
     "developer_instruction_placement": "system",
     "max_model_calls_allowed": 320,
+    "number_of_verifier_votes": 3,
     "completed_at": "2026-11-15T10:18:51.199939Z"
    }
   },
@@ -208,6 +215,7 @@
     ],
     "developer_instruction_placement": "system",
     "max_model_calls_allowed": 320,
+    "number_of_verifier_votes": 3,
     "completed_at": "2026-11-15T16:24:22.721986Z"
    }
   },
@@ -233,6 +241,7 @@
     ],
     "developer_instruction_placement": "system",
     "max_model_calls_allowed": 320,
+    "number_of_verifier_votes": 3,
     "completed_at": "2026-11-15T16:46:23.125239Z"
    }
   },
@@ -258,6 +267,7 @@
     ],
     "developer_instruction_placement": "system",
     "max_model_calls_allowed": 320,
+    "number_of_verifier_votes": 3,
     "completed_at": "2026-11-15T15:16:17.101532Z"
    }
   },
@@ -283,6 +293,7 @@
     ],
     "developer_instruction_placement": "system",
     "max_model_calls_allowed": 320,
+    "number_of_verifier_votes": 3,
     "completed_at": "2026-11-15T15:25:42.902858Z"
    }
   },
@@ -311,6 +322,7 @@
     ],
     "developer_instruction_placement": "system",
     "max_model_calls_allowed": 320,
+    "number_of_verifier_votes": 3,
     "completed_at": "2026-11-15T19:17:48.903310Z"
    }
   }

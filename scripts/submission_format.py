@@ -324,7 +324,7 @@ def _archive_vote_error(
   for dim in dimensions:
     count = verifier_vote_count(record, dim)
     if count != required:
-      return f"{dim} has {count} votes; the leaderboard requires {required}"
+      return f"{dim} vote count is {count}; the run declares {required}"
 
   votes = record.get("verifier_votes")
   if not isinstance(votes, list) or len(votes) != required:
@@ -942,11 +942,17 @@ def _check_run(run: Any, reference: dict, errors: list[str]) -> None:
         "run.model_call_timeout_seconds must list, in ascending order, the"
         " limits on one model request that the cases ran under"
     )
+  votes = run["number_of_verifier_votes"]
+  allowed_votes = reference["allowed_verifier_votes"]
+  if type(votes) is not int or votes not in allowed_votes:
+    errors.append(
+        f"run.number_of_verifier_votes is {votes!r}; the leaderboard accepts "
+        + " or ".join(map(str, allowed_votes))
+    )
   for field in (
       "api_version",
       "user_simulator_model",
       "verifier_model",
-      "number_of_verifier_votes",
       "max_model_calls_allowed",
   ):
     if run[field] != reference[field] or type(run[field]) is not type(
@@ -1217,6 +1223,11 @@ def check_archive(
   errors: list[str] = []
   tasks = document["tasks"]
   entry_id = document["entry"]["id"]
+  votes = document["run"].get("number_of_verifier_votes")
+  if type(votes) is not int or votes not in reference["allowed_verifier_votes"]:
+    return [
+        "the archive needs a score file with an accepted verifier vote count"
+    ]
   seen = set()
   limits = set()
   behaviors: dict[str, int] = {}
@@ -1289,9 +1300,7 @@ def check_archive(
       except SubmissionError as error:
         problem(f"{task_id}: {error}")
         continue
-      vote_error = _archive_vote_error(
-          record, derived["checks"], reference["number_of_verifier_votes"]
-      )
+      vote_error = _archive_vote_error(record, derived["checks"], votes)
       if vote_error:
         problem(f"{task_id}: {vote_error}")
         continue

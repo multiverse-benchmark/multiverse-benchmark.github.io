@@ -31,7 +31,7 @@ MESSAGES = [
 MARK = {"p": fmt.PASS, "f": fmt.FAIL, "n": fmt.NOT_APPLICABLE}
 
 
-def record_of(task_id: str, setting: str, code: str) -> dict:
+def record_of(task_id: str, setting: str, code: str, votes: int = 3) -> dict:
     """A trajectory record whose votes give the verdicts of a run index code such as 'Pppnn'."""
     record = {
         "schema_version": 1, "task_id": task_id, "setting": setting, "sample_id": f"00001_{task_id}",
@@ -40,7 +40,7 @@ def record_of(task_id: str, setting: str, code: str) -> dict:
         "action_model_behavior": dict(MODEL_SETTINGS), "developer_instruction_placement": "system",
         "number_of_model_calls": 3, "number_of_tool_calls": 2, "number_of_turns": 1,
         "final_assertion_verdict": code[1] == "p", "verifier_dimension_status": {},
-        "verifier_votes": [{"voter_id": n} for n in (1, 2, 3)],
+        "verifier_votes": [{"voter_id": n} for n in range(1, votes + 1)],
     }
     for verifier, mark in zip(fmt.VERIFIERS, code[2:]):
         record["verifier_dimension_status"][verifier] = "not_applicable" if mark == "n" else "scored"
@@ -53,12 +53,12 @@ def record_of(task_id: str, setting: str, code: str) -> dict:
     return record
 
 
-def submission_like(baseline: str, *, model_id="trial_model", name="Trial Model", harness="bare") -> tuple[dict, dict[str, bytes]]:
+def submission_like(baseline: str, *, model_id="trial_model", name="Trial Model", harness="bare", votes=3) -> tuple[dict, dict[str, bytes]]:
     """A score file and its archive members with the task results of one baseline."""
     column = INDEX["models"].index(baseline)
     tasks, members = {}, {}
     for task_id, reference in REFERENCE["tasks"].items():
-        record = record_of(task_id, reference["setting"], INDEX["cells"][task_id][column])
+        record = record_of(task_id, reference["setting"], INDEX["cells"][task_id][column], votes)
         members[task_id] = fmt.canonical_json(record)
         tasks[task_id] = fmt.task_entry(record, reference["setting"], members[task_id])
         tasks[task_id]["attempts"] = {"scored": 1, "skipped": 0}
@@ -72,7 +72,7 @@ def submission_like(baseline: str, *, model_id="trial_model", name="Trial Model"
         "run": {
             "api_version": REFERENCE["api_version"], "agent": "bare_harness_agent" if harness == "bare" else "end_user_harness_agent",
             "action_model": "trial_model", "user_simulator_model": REFERENCE["user_simulator_model"],
-            "verifier_model": REFERENCE["verifier_model"], "number_of_verifier_votes": REFERENCE["number_of_verifier_votes"],
+            "verifier_model": REFERENCE["verifier_model"], "number_of_verifier_votes": votes,
             "max_model_calls_allowed": REFERENCE["max_model_calls_allowed"],
             "model_call_timeout_seconds": [fmt.DEFAULT_MODEL_CALL_TIMEOUT_SECONDS],
             "action_model_behavior": [{"tasks": len(tasks), "settings": dict(MODEL_SETTINGS)}],
@@ -101,6 +101,7 @@ class ReferenceTests(unittest.TestCase):
         committed = json.loads(export_submission_reference.OUT.read_text())
         self.assertEqual(committed, export_submission_reference.build())
         self.assertEqual(len(committed["tasks"]), 400)
+        self.assertEqual(committed["allowed_verifier_votes"], [1, 3])
 
 
 class CheckFileTests(unittest.TestCase):
@@ -206,6 +207,25 @@ class CheckFileTests(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIn("the score file disagrees with the trajectory on", errors[0])
 
+    def test_every_archived_task_must_have_the_vote_count_declared_by_the_run(self):
+        document, members = submission_like("kimi_k3", votes=1)
+        archive_of(document, members, self.candidates)
+        relative = self.put(document)
+        self.assertEqual(check_submission.check_file(relative, self.candidates, archive=True)[1], [])
+
+        task_id = next(iter(members))
+        record = json.loads(members[task_id])
+        ballot, = record["verifier_votes"]
+        record["verifier_votes"].extend([{**ballot, "voter_id": n} for n in (2, 3)])
+        members[task_id] = fmt.canonical_json(record)
+        document["tasks"][task_id]["trajectory_sha256"] = fmt.sha256_hex(members[task_id])
+        archive_of(document, members, self.candidates)
+        relative = self.put(document)
+        errors = check_submission.check_file(relative, self.candidates, archive=True)[1]
+        self.assertEqual(len(errors), 1)
+        self.assertIn(task_id, errors[0])
+        self.assertIn("the run declares 1", errors[0])
+
     def test_rehashed_ballots_are_checked_before_their_evidence_is_published(self):
         document, members = submission_like("kimi_k3")
         st_tasks = iter(task for task in members if REFERENCE["tasks"][task]["setting"] == "ST")
@@ -292,6 +312,7 @@ class BoardTests(unittest.TestCase):
         for harnesses in details.values():
             self.assertEqual(list(harnesses), ["bare"])
             self.assertEqual(harnesses["bare"]["tasks"], 400)
+            self.assertEqual(harnesses["bare"]["verifierVotes"], 3)
             self.assertEqual(sum(group["tasks"] for group in harnesses["bare"]["modelSettings"]), 400)
         self.assertEqual(board, BASELINES)
 
@@ -339,7 +360,7 @@ class BoardTests(unittest.TestCase):
         self.assertIn("entry.model lacks url", " ".join(fmt.check_submission(document, REFERENCE)))
 
     def test_an_entry_gets_the_cells_its_task_results_give_among_the_baselines(self):
-        document, _ = submission_like("kimi_k3")
+        document, _ = submission_like("kimi_k3", votes=1)
         submissions = [("submissions/v1.1.0/trial_model-bare.json", document)]
         board = build_board.build(submissions)
         build_board.validate(board, submissions)
@@ -356,6 +377,7 @@ class BoardTests(unittest.TestCase):
         self.assertEqual(board["entries"]["trial_model"]["bare"]["rerunTasks"], 0)
         self.assertEqual(board["runDetails"]["trial_model"]["bare"], {
             "tasks": 400,
+            "verifierVotes": 1,
             "modelSettings": [{"tasks": 400, "settings": MODEL_SETTINGS}],
             "instructionPlacement": "system",
             "modelCallLimit": 320,

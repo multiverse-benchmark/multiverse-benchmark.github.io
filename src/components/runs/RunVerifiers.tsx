@@ -38,6 +38,7 @@ export function OutcomePill({ passed }: { passed: boolean }) {
 }
 
 const voteTally = (votes: RunVote[]) => {
+  if (votes.length === 1) return votes[0].passed ? "1 passing vote" : "1 failing vote";
   const passing = votes.filter(vote => vote.passed).length;
   return `${passing} of ${votes.length} votes pass`;
 };

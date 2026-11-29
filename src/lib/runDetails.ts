@@ -201,6 +201,9 @@ export function runDetailLines(details: RunDetails): RunDetailLine[] {
     const note = nonDefaultPlacement(details) ? ` (default: the ${DEFAULT_INSTRUCTION_PLACEMENT} message)` : '';
     lines.push({ key: 'instructions', label: 'Instructions', values: [`in the ${details.instructionPlacement} message${note}`] });
   }
+  if (details.verifierVotes != null) {
+    lines.push({ key: 'verifier-votes', label: 'Verifier votes', values: [String(details.verifierVotes)] });
+  }
   if (details.rerunTasks != null && details.retriedTasks != null) {
     lines.push({
       key: 'attempts',

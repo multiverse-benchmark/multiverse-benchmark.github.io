@@ -2,13 +2,13 @@
 """Write what a leaderboard submission is checked against.
 
 A submission to the validation leaderboard of v1.1.0 (submissions/README.md)
-must cover the 400 validation tasks, run on the released task files, and be
-scored with the settings of the baselines. This script writes those facts to
+must cover the 400 validation tasks, run on the released task files, and use
+the accepted scoring settings. This script writes those facts to
 submissions/reference/v1.1.0.validation.json:
 
   - the required run settings: the API version, the user simulator and
-    verifier models, the number of verifier votes, and the limit on model
-    calls. They are the defaults of `multiverse eval`;
+    verifier models, and the limit on model calls, plus the baseline and
+    accepted verifier vote counts;
   - the sha256 of each task setting's Parquet file on the Hub, from the
     manifest of the exported tasks (public/data/v1.1.0/manifest.json);
   - for each validation task, its setting and the checks that apply to it.
@@ -83,6 +83,7 @@ def build() -> dict:
         "split": SPLIT,
         "dataset": manifest["sourceDataset"]["repository"],
         **RUN_SETTINGS,
+        "allowed_verifier_votes": [1, 3],
         "datasets": datasets,
         "tasks": reference_tasks,
     }

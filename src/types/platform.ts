@@ -84,6 +84,8 @@ export interface RunDetails {
   /** The message that carried the developer instructions. */
   instructionPlacement?: "system" | "user";
   modelCallLimit?: number;
+  /** Votes cast by each applicable verifier on a task. */
+  verifierVotes?: number;
   /** The limits on one model request that the cases ran under, in seconds. */
   requestLimitsSeconds?: number[];
   /** A submitted entry: the day its last case was scored, and how many tasks were run again. */

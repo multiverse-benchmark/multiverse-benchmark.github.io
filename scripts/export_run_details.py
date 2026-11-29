@@ -4,10 +4,10 @@
 The leaderboard shows, on request, the settings of a run that can affect its
 result: the agent model's limits on input and output, its sampling and
 reasoning settings and the route of its requests, the limit on model calls,
-and which message carried the developer instructions. A submitted entry states
-them in its score file (scripts/submission_format.py). This script reads the
-same facts for the baselines from their run records, where every result file
-records them, and writes src/data/leaderboard.v1.1.0.run-details.json. The
+the number of verifier votes, and which message carried the developer instructions.
+A submitted entry states them in its score file (scripts/submission_format.py).
+This script reads the same facts for the baselines from their run records and
+writes src/data/leaderboard.v1.1.0.run-details.json. The
 user simulator and the verifier are the same for every entry of the
 leaderboard and are not part of an entry's details.
 
@@ -47,6 +47,7 @@ BASELINES = ROOT / "src" / "data" / f"leaderboard.{RELEASE}.json"
 RUN_FIELDS = {
     "max_model_calls_allowed": ("multiverse_inference_identity", "max_model_calls_allowed"),
     "developer_instruction_placement": ("developer_instruction_placement",),
+    "number_of_verifier_votes": ("multiverse_scoring_identity", "scoring_semantics", "number_of_verifier_votes"),
 }
 
 
@@ -62,6 +63,8 @@ def read_settings(path: str) -> tuple[str, str, str]:
     with gzip.open(path, "rb") as stream:
         record = json.load(stream)
     run = {name: dig(record, where) for name, where in RUN_FIELDS.items()}
+    votes = run["number_of_verifier_votes"]
+    assert type(votes) is int and votes == len(record["verifier_votes"]), f"{path}: verifier vote count differs from the recorded rounds"
     return fmt.canonical_json(fmt.model_settings_of(record)).decode("ascii"), json.dumps(run, sort_keys=True), str(record.get("scored_at") or "")
 
 
@@ -113,6 +116,7 @@ def validate(payload: dict) -> str:
         assert groups == fmt.settings_groups({fmt.canonical_json(group["settings"]).decode("ascii"): group["tasks"] for group in groups})
         assert set(run) <= {"tasks", "action_model_behavior", "completed_at", *RUN_FIELDS}, f"{model}: unexpected fields"
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T[\d:.]+Z", run.get("completed_at", "")), f"{model}: no time at which the evaluation finished"
+        assert run.get("number_of_verifier_votes") == 3, f"{model}: the baselines used three verifier votes"
         assert run.get("developer_instruction_placement") in (None, *fmt.INSTRUCTION_PLACEMENTS)
     text = json.dumps(payload)
     for forbidden in ("taskId", "task_id", str(Path.home())):

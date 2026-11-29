@@ -54,7 +54,7 @@ export const TERMINATION_COPY: Record<string, { label: string; text: string }> =
 export const RUNS_COPY = {
   /** The tab of the task explorer, next to the tab of the gold trajectory. */
   tab: 'Trajectories',
-  rule: 'A run succeeds only if it passes every applicable verifier. The verdict of an LLM judge is the majority of its three votes.',
+  rule: 'A run succeeds only if it passes every applicable verifier. Each LLM judge casts one or three votes. With three votes, the majority determines the verdict.',
   notApplicable: 'Not applicable',
   /**
    * The result explorer of the deep dive: every validation task against every model on the leaderboard.
