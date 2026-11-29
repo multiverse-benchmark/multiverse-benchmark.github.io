@@ -91,10 +91,11 @@ has the details. In short:
    account (it makes the fork if you have none).
 
 `--publish` needs a GitHub account and a token that can fork a public
-repository and open a pull request: log in with the
-[GitHub CLI](https://cli.github.com/) (`gh auth login`), or set `GITHUB_TOKEN`
-or `GH_TOKEN` to a personal access token (classic) with the `public_repo`
-scope.
+repository and open a pull request: a personal access token (classic) with the
+`public_repo` scope. When no token is set up, the command asks for it in the
+terminal and saves it for the next time. A token in `GITHUB_TOKEN` or
+`GH_TOKEN`, or a [GitHub CLI](https://cli.github.com/) logged in with
+`gh auth login`, is used without a question.
 
 The pull request is checked automatically, and the result is posted on it as a
 comment. Once a maintainer merges it, the site is rebuilt with the new entry:
