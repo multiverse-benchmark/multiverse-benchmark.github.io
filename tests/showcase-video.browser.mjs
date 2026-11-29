@@ -25,11 +25,11 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 420, height: 800 
   await page.goto(base.href);
   const button = page.locator('[data-showcase-video-open]');
   await button.waitFor();
-  assert.equal((await button.innerText()).trim(), 'Watch 1-min showcase');
+  assert.equal((await button.innerText()).trim(), 'Watch 1-min video');
   // In the first group of the title block, after the links to the paper, the codebase and the dataset.
   assert.deepEqual(
     await page.locator('.paper-links-group').first().locator('.paper-button').allInnerTexts().then(texts => texts.map(text => text.replace(/coming soon/, '').trim())),
-    ['Paper', 'Codebase', 'Dataset', 'Watch 1-min showcase'],
+    ['Paper', 'Codebase', 'Dataset', 'Watch 1-min video'],
   );
   assert.equal(videoRequests.length, 0, 'the video is not fetched before the button is pressed');
   check(`${size}: the button is in the title block and nothing is fetched yet`);

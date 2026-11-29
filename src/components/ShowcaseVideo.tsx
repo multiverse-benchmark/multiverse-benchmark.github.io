@@ -4,7 +4,7 @@ import './showcase-video.css';
 
 /** The one-minute video of the title block: a task of the benchmark from the request to the verifiers. */
 const VIDEO_URL = `${import.meta.env.BASE_URL}media/multiverse-showcase.mp4`;
-export const SHOWCASE_VIDEO_LABEL = 'Watch 1-min showcase';
+export const SHOWCASE_VIDEO_LABEL = 'Watch 1-min video';
 
 /**
  * A button of the title block that plays the video over the page. The file is
