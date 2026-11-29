@@ -2,19 +2,11 @@
  * The video button of the title block and the player it opens over the page.
  */
 
-/* The button that plays something stands out from the links around it. */
+/* The video button has the colours of the other buttons; as a <button>, it needs no border and the page's font. */
 .paper-links .paper-button--video {
   border: 0;
-  background: #000;
-  color: #fff;
   cursor: pointer;
   font-family: inherit;
-}
-.paper-links .paper-button--video:hover { background: #2a2a33; }
-/* On the dark page a black button keeps an outline, so that it does not disappear into the page. */
-:root[data-theme='dark'] .paper-links .paper-button--video { box-shadow: inset 0 0 0 1px var(--mv-line-strong); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .paper-links .paper-button--video { box-shadow: inset 0 0 0 1px var(--mv-line-strong); }
 }
 
 /*
