@@ -168,36 +168,38 @@ def steps_of(messages: list[dict]) -> list[dict]:
 # ---------------------------------------------------------------------------
 # Verifiers
 # ---------------------------------------------------------------------------
-def vote_text(dimension: str, result) -> str:
+def vote_text(dimension: str, output_text) -> str:
     """The rationale of one vote. The final-response verifier answers in JSON; its explanation is the rationale."""
-    if not isinstance(result, str):
-        return "" if result is None else json.dumps(result, ensure_ascii=False)
+    if not isinstance(output_text, str):
+        return "" if output_text is None else json.dumps(output_text, ensure_ascii=False)
     if dimension == "final_response":
         try:
-            parsed = json.loads(result)
+            parsed = json.loads(output_text)
         except ValueError:
-            return result
+            return output_text
         if isinstance(parsed, dict) and isinstance(parsed.get("rating_explanation"), str):
             return parsed["rating_explanation"]
-    return result
+    return output_text
 
 
 def llm_verifier(record: dict, verifier: str, dimension: str, verdict: bool) -> dict:
     votes = []
-    for vote in record.get("verifier_vote_results") or []:
+    named = record.get(f"verifier_{dimension}_majority_vote_verdict_representer")
+    shown = None
+    for vote in record.get("verifier_votes") or []:
         entry = vote.get(dimension)
-        if isinstance(entry, dict) and isinstance(entry.get("outcome"), bool):
-            votes.append({"passed": entry["outcome"], "text": vote_text(dimension, entry.get("result"))})
+        if isinstance(entry, dict) and isinstance(entry.get("verdict"), bool):
+            if type(named) is int and vote.get("voter_id") == named and entry["verdict"] is verdict:
+                shown = len(votes)
+            votes.append({"passed": entry["verdict"], "text": vote_text(dimension, entry.get("output_text"))})
     if not votes:
         # A record with one vote stores it without the list.
-        outcome = record.get(f"verifier_{dimension}_outcome")
-        assert isinstance(outcome, bool), f"{verifier}: no vote in the record"
-        votes.append({"passed": outcome, "text": vote_text(dimension, record.get(f"verifier_{dimension}_result"))})
+        vote_verdict = record.get(f"verifier_{dimension}_verdict")
+        assert isinstance(vote_verdict, bool), f"{verifier}: no vote in the record"
+        votes.append({"passed": vote_verdict, "text": vote_text(dimension, record.get(f"verifier_{dimension}_output_text"))})
     passing = sum(vote["passed"] for vote in votes)
     assert (passing * 2 > len(votes)) is verdict, f"{verifier}: the majority of the votes is not the verdict of the result export"
     # The rationale shown first is the one the record names, or the first vote that agrees with the verdict.
-    named = record.get(f"verifier_{dimension}_majority_pass")
-    shown = named - 1 if isinstance(named, int) and 0 < named <= len(votes) and votes[named - 1]["passed"] is verdict else None
     if shown is None:
         shown = next(index for index, vote in enumerate(votes) if vote["passed"] is verdict)
     return {"id": verifier, "applicable": True, "passed": verdict, "shown": shown, "votes": votes}
@@ -210,7 +212,7 @@ def assertion_verifier(record: dict, row: dict, replayed: dict | None) -> dict:
         assert replayed["outcome"] is verdict, "the stored assertion outcome is not the verdict of the result export"
         message = replayed.get("message") or ""
     else:
-        assert record.get("final_assertion_outcome") is verdict, "the record's assertion outcome is not the verdict of the result export"
+        assert record.get("final_assertion_verdict") is verdict, "the record's assertion outcome is not the verdict of the result export"
         errors = record.get("final_assertion_errors") or []
         message = "\n".join(str(error) for error in errors) if isinstance(errors, list) else str(errors)
     entry = {"id": "assertion", "applicable": True, "passed": verdict}

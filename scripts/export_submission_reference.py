@@ -42,7 +42,7 @@ RUN_SETTINGS = {
     "api_version": "v1.1.0",
     "user_simulator_model": "gemini_3_5_flash",
     "verifier_model": "gemini_3_1_pro_high",
-    "verifier_votes": 3,
+    "number_of_verifier_votes": 3,
     "max_model_calls_allowed": 320,
 }
 # The verifiers of the run index, under the names the result files use.

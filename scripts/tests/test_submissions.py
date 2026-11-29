@@ -39,15 +39,15 @@ def record_of(task_id: str, setting: str, code: str) -> dict:
         "verifier_model": REFERENCE["verifier_model"], "trajectory": [dict(message) for message in MESSAGES], "termination_reason": "completed",
         "action_model_behavior": dict(MODEL_SETTINGS), "developer_instruction_placement": "system",
         "number_of_model_calls": 3, "number_of_tool_calls": 2, "number_of_turns": 1,
-        "final_assertion_outcome": code[1] == "p", "verifier_dimension_status": {},
-        "verifier_vote_results": [{"pass": n} for n in (1, 2, 3)],
+        "final_assertion_verdict": code[1] == "p", "verifier_dimension_status": {},
+        "verifier_votes": [{"voter_id": n} for n in (1, 2, 3)],
     }
     for verifier, mark in zip(fmt.VERIFIERS, code[2:]):
         record["verifier_dimension_status"][verifier] = "not_applicable" if mark == "n" else "scored"
         if mark != "n":
-            record[f"verifier_{verifier}_outcome"] = mark == "p"
-            for vote in record["verifier_vote_results"]:
-                vote[verifier] = {"result": "", "outcome": mark == "p"}
+            record[f"verifier_{verifier}_verdict"] = mark == "p"
+            for vote in record["verifier_votes"]:
+                vote[verifier] = {"output_text": "", "verdict": mark == "p"}
     return record
 
 
@@ -70,7 +70,7 @@ def submission_like(baseline: str, *, model_id="trial_model", name="Trial Model"
         "run": {
             "api_version": REFERENCE["api_version"], "agent": "bare_harness_agent" if harness == "bare" else "end_user_harness_agent",
             "action_model": "trial_model", "user_simulator_model": REFERENCE["user_simulator_model"],
-            "verifier_model": REFERENCE["verifier_model"], "verifier_votes": REFERENCE["verifier_votes"],
+            "verifier_model": REFERENCE["verifier_model"], "number_of_verifier_votes": REFERENCE["number_of_verifier_votes"],
             "max_model_calls_allowed": REFERENCE["max_model_calls_allowed"],
             "model_call_timeout_seconds": [fmt.DEFAULT_MODEL_CALL_TIMEOUT_SECONDS],
             "action_model_behavior": [{"tasks": len(tasks), "settings": dict(MODEL_SETTINGS)}],

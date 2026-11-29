@@ -333,10 +333,22 @@ class SubmissionRunsTests(unittest.TestCase):
         self.assertEqual(code, INDEX["cells"][task][INDEX["models"].index("kimi_k3")])
 
     def test_final_response_vote_shows_its_rating_explanation(self):
-        vote = {"outcome": True, "result": json.dumps({"rating_explanation": "The answer includes the total."})}
-        record = {"verifier_vote_results": [{"final_response": vote}]}
+        vote = {"verdict": True, "output_text": json.dumps({"rating_explanation": "The answer includes the total."})}
+        record = {"verifier_votes": [{"voter_id": 1, "final_response": vote}]}
         verifier = export_runs.llm_verifier(record, "response", "final_response", True)
         self.assertEqual(verifier["votes"], [{"passed": True, "text": "The answer includes the total."}])
+
+    def test_representer_selects_the_voter_after_a_missing_verdict(self):
+        record = {
+            "verifier_votes": [
+                {"voter_id": 1},
+                {"voter_id": 2, "instruction": {"verdict": True, "output_text": "First verdict"}},
+                {"voter_id": 3, "instruction": {"verdict": True, "output_text": "Representative verdict"}},
+            ],
+            "verifier_instruction_majority_vote_verdict_representer": 3,
+        }
+        verifier = export_runs.llm_verifier(record, "instruction", "instruction", True)
+        self.assertEqual(verifier["votes"][verifier["shown"]]["text"], "Representative verdict")
 
     def test_a_trajectory_without_messages_is_a_problem_of_the_archive(self):
         document, members = submission_like("kimi_k3")
