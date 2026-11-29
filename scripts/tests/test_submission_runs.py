@@ -332,6 +332,12 @@ class SubmissionRunsTests(unittest.TestCase):
         self.assertIn("cut off here: �", text)
         self.assertEqual(code, INDEX["cells"][task][INDEX["models"].index("kimi_k3")])
 
+    def test_final_response_vote_shows_its_rating_explanation(self):
+        vote = {"outcome": True, "result": json.dumps({"rating_explanation": "The answer includes the total."})}
+        record = {"verifier_vote_results": [{"final_response": vote}]}
+        verifier = export_runs.llm_verifier(record, "response", "final_response", True)
+        self.assertEqual(verifier["votes"], [{"passed": True, "text": "The answer includes the total."}])
+
     def test_a_trajectory_without_messages_is_a_problem_of_the_archive(self):
         document, members = submission_like("kimi_k3")
         for task, data in members.items():

@@ -73,7 +73,7 @@ TASK_SETTINGS = ("ST", "IF", "MT", "MTIF")
 VERIFIERS = (
     ("assertion", "assertionPassed", None),
     ("dbdiff", "dbJudgePassed", "dblevel"),
-    ("response", "responseJudgePassed", "inspection"),
+    ("response", "responseJudgePassed", "final_response"),
     ("instruction", "instructionJudgePassed", "rubrics"),
 )
 VERIFIER_IDS = tuple(verifier for verifier, _, _ in VERIFIERS)
@@ -172,7 +172,7 @@ def vote_text(dimension: str, result) -> str:
     """The rationale of one vote. The final-response verifier answers in JSON; its explanation is the rationale."""
     if not isinstance(result, str):
         return "" if result is None else json.dumps(result, ensure_ascii=False)
-    if dimension == "inspection":
+    if dimension == "final_response":
         try:
             parsed = json.loads(result)
         except ValueError:

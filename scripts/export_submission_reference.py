@@ -46,7 +46,7 @@ RUN_SETTINGS = {
     "max_model_calls_allowed": 320,
 }
 # The verifiers of the run index, under the names the result files use.
-CHECK_OF = {"assertion": "final_assertion", "dbdiff": "dblevel", "response": "inspection", "instruction": "rubrics"}
+CHECK_OF = {"assertion": "final_assertion", "dbdiff": "dblevel", "response": "final_response", "instruction": "rubrics"}
 
 
 def build() -> dict:
