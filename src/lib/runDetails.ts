@@ -125,9 +125,6 @@ function spread(details: RunDetails, read: (settings: ModelSettings) => string):
   return [...tasks].map(([text, count]) => `${text} (${tasksText(count)})`);
 }
 
-/** The day the public history of the code repository begins. */
-export const CODE_COMMITS_SINCE = '2026-11-30';
-
 /** The message that carried the developer instructions in the runs of the leaderboard's baselines. */
 export const DEFAULT_INSTRUCTION_PLACEMENT = 'system';
 
@@ -216,10 +213,5 @@ export function runDetailLines(details: RunDetails): RunDetailLine[] {
     });
   }
   if (details.completedOn) lines.push({ key: 'evaluated', label: 'Evaluated', values: [details.completedOn] });
-  // The commits of the benchmark's code that the cases of a submitted entry ran from, by their short hashes.
-  // Shown for a run evaluated since the public history of the code repository began: a commit of an earlier run is not in it.
-  if (details.codeCommits?.length && (details.completedOn ?? '') >= CODE_COMMITS_SINCE) {
-    lines.push({ key: 'code', label: details.codeCommits.length === 1 ? 'Code commit' : 'Code commits', values: details.codeCommits.map(commit => commit.slice(0, 10)) });
-  }
   return lines;
 }

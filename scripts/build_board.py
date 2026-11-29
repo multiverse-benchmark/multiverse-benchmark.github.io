@@ -253,8 +253,6 @@ def build(submissions: list[tuple[str, dict]], notes: dict[str, dict] | None = N
             document["run"], len(document["tasks"]),
             completedOn=document["run"]["completed_at"][:10],
             rerunTasks=attempts["rerun_after_score"], retriedTasks=attempts["retried_after_skip"],
-            # The commits of the benchmark's code that the cases ran from, where the run records them.
-            **({"codeCommits": document["run"]["code"]["commits"]} if "code" in document["run"] else {}),
             **notes.get(entry["id"], {}),
         )
 

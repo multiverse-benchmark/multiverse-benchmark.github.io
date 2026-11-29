@@ -75,7 +75,6 @@ def submission_like(baseline: str, *, model_id="trial_model", name="Trial Model"
             "model_call_timeout_seconds": [fmt.DEFAULT_MODEL_CALL_TIMEOUT_SECONDS],
             "action_model_behavior": [{"tasks": len(tasks), "settings": dict(MODEL_SETTINGS)}],
             "developer_instruction_placement": "system",
-            "code": {"commits": ["0" * 40], "dirty": False, "changed_paths": []},
             "datasets": {setting: REFERENCE["datasets"][setting]["sha256"] for setting in fmt.SETTINGS},
             "completed_at": "2026-11-28T00:00:00Z",
         },
@@ -319,7 +318,6 @@ class BoardTests(unittest.TestCase):
             "modelCallLimit": 320,
             "requestLimitsSeconds": [240],
             "completedOn": "2026-11-28",
-            "codeCommits": ["0" * 40],
             "rerunTasks": 0,
             "retriedTasks": 0,
         })

@@ -90,8 +90,6 @@ export interface RunDetails {
   completedOn?: string;
   rerunTasks?: number;
   retriedTasks?: number;
-  /** A submitted entry: the commits of the benchmark's code that its cases ran from. */
-  codeCommits?: string[];
   /** What the maintainers note about how the entry was run (submissions/notes/). */
   maintainersNote?: string;
   /** The reasons for a warning mark that the note accounts for. */

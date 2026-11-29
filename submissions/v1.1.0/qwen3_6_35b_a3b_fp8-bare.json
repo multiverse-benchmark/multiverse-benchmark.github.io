@@ -52,15 +52,6 @@
    }
   ],
   "developer_instruction_placement": "system",
-  "code": {
-   "commits": [
-    "c36653b1d9e06b3fd7a5de9223051d4d626b30bd"
-   ],
-   "dirty": false,
-   "changed_paths": [
-    "multiverse/model_registry/configs/qwen3.6-35b-a3b-fp8-a100.json"
-   ]
-  },
   "datasets": {
    "ST": "10b4e8453a7cf927405a83b2ef27b35d62037bd357edeedafbac5fcbf265e950",
    "IF": "4efcd301c11c28299af108e698020fa8e3ed1e318036db029bf11bc1b88d1cb4",
