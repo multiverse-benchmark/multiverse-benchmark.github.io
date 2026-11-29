@@ -1,9 +1,10 @@
 /*
  * The paper's Figure 1 as a five-step walkthrough: the left column of
  * .environment-demo. Colors and type come from the tokens in ./paper/paper.css.
- * Block colors follow the roles of the paper's Figure 1: task (purple), user
- * (amber), services (gray), verifiers (green). The two agents the figure
- * compares carry the outcome colors: failure case (red), success case (green).
+ * The boxes of the task, the user simulator and the verifiers share the page's
+ * transparent accent blue (--showcase-box*); services are gray. The two agents
+ * the figure compares carry the outcome colors: failure case (red), success
+ * case (green).
  *
  * The walkthrough card is a size container: it is about 380 to 410px wide
  * beside the desktop and up to 1040px wide in the one-column layout, where
@@ -11,6 +12,11 @@
  */
 
 .task-showcase {
+  /* The boxes' blue: the tint of a pressed "Open" button, its line and its ink. */
+  --showcase-box: var(--mv-purple-tint);
+  --showcase-box-line: rgb(var(--mv-accent-200));
+  --showcase-box-ink: var(--mv-purple);
+
   display: grid;
   gap: 12px;
   min-width: 0;
@@ -467,14 +473,14 @@
 
 .showcase-request {
   padding: 11px 14px 13px;
-  border: 1px solid var(--mv-task-line);
-  border-left: 3px solid var(--mv-task);
+  border: 1px solid var(--showcase-box-line);
+  border-left: 3px solid var(--showcase-box-ink);
   border-radius: 0 var(--mv-radius-sm) var(--mv-radius-sm) 0;
-  background: var(--mv-task-tint);
+  background: var(--showcase-box);
 }
 
 .showcase-request .showcase-label {
-  color: var(--mv-task);
+  color: var(--showcase-box-ink);
 }
 
 .showcase-request blockquote {
@@ -507,9 +513,9 @@
   align-items: start;
   gap: 10px;
   padding: 11px 12px 12px;
-  border: 1px solid var(--mv-task-line);
+  border: 1px solid var(--showcase-box-line);
   border-radius: var(--mv-radius-sm);
-  background: var(--mv-task-tint);
+  background: var(--showcase-box);
 }
 
 .showcase-instruction-number {
@@ -518,7 +524,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--mv-task);
+  background: var(--showcase-box-ink);
   color: var(--mv-on-fill);
   font-family: var(--mv-display);
   font-size: 11px;
@@ -534,7 +540,7 @@
 /* The instruction's category, as the figure prints it under each instruction. */
 .showcase-instruction-category {
   margin-top: 3px;
-  color: var(--mv-task);
+  color: var(--showcase-box-ink);
   font-size: 12px;
   font-style: italic;
   line-height: 1.45;
@@ -706,13 +712,13 @@
   display: grid;
   gap: 8px;
   padding: 11px 13px 13px;
-  border: 1px solid var(--mv-user-line);
+  border: 1px solid var(--showcase-box-line);
   border-radius: var(--mv-radius-sm);
-  background: var(--mv-user-tint);
+  background: var(--showcase-box);
 }
 
 .showcase-usersim .showcase-label {
-  color: var(--mv-user);
+  color: var(--showcase-box-ink);
 }
 
 .showcase-usersim-goal {
@@ -728,7 +734,7 @@
   align-items: start;
   gap: 8px;
   padding: 8px 11px 9px;
-  border: 1px solid var(--mv-user-line);
+  border: 1px solid var(--showcase-box-line);
   border-radius: var(--mv-radius-sm);
   background: var(--mv-card);
   color: var(--mv-ink);
@@ -739,7 +745,7 @@
 
 .showcase-hidden > svg {
   margin-top: 3px;
-  color: var(--mv-user);
+  color: var(--showcase-box-ink);
 }
 
 .showcase-usersim-why {
@@ -820,9 +826,9 @@
   display: grid;
   gap: 5px;
   padding: 10px 12px 12px;
-  border: 1px solid var(--mv-verify-line);
+  border: 1px solid var(--showcase-box-line);
   border-radius: var(--mv-radius-sm);
-  background: var(--mv-verify-tint);
+  background: var(--showcase-box);
 }
 
 .showcase-verifier-name {
@@ -848,7 +854,7 @@
   display: grid;
   gap: 5px;
   padding: 8px 11px 9px;
-  border: 1px solid var(--mv-verify-line);
+  border: 1px solid var(--showcase-box-line);
   border-radius: var(--mv-radius-sm);
   background: var(--mv-card);
 }
