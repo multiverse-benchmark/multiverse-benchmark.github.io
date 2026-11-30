@@ -1,0 +1,80 @@
+name: Leaderboard submission check
+# Checks the files of the submissions a pull request adds under submissions/ (score files and the
+# trajectory archives beside them) and comments the result. First it applies the limit of one submission
+# pull request per GitHub account, and one per model and method, in any seven days
+# (scripts/submission_limit.py), also after new commits; a pull request closed by the limit is not checked.
+# The limit never stops the check: a failure of its step lets the check go on.
+#
+# It runs on pull_request_target, so that the workflow and the scripts are those of
+# the base branch and a pull request cannot change its own check. Nothing a pull
+# request brings is executed: its files are read as data through the API
+# (scripts/read_pull_request.py), and the base branch is checked out, never the head.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'submissions/**'
+permissions:
+  contents: read
+  # Labels are issue labels: the limit marks the pull requests it closes.
+  issues: write
+  pull-requests: write
+concurrency:
+  group: submission-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+      PULL_REQUEST: ${{ github.event.pull_request.number }}
+    steps:
+      # A work folder outside the checkout. The runner's temporary folder is known to the steps only.
+      - name: Choose the work folder
+        run: |
+          mkdir -p "$RUNNER_TEMP/submission/candidates"
+          echo "WORK=$RUNNER_TEMP/submission" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            submissions
+            src/data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Apply the limit on submissions
+        id: limit
+        continue-on-error: true
+        env:
+          ACTION: ${{ github.event.action }}
+          SENDER: ${{ github.event.sender.login }}
+        run: |
+          python3 scripts/submission_limit.py --repository "$GITHUB_REPOSITORY" --number "$PULL_REQUEST" \
+            --action "$ACTION" --sender "$SENDER"
+      - name: Read the files of the pull request
+        if: steps.limit.outputs.closed != 'true'
+        run: |
+          python3 scripts/read_pull_request.py --repository "$GITHUB_REPOSITORY" --number "$PULL_REQUEST" \
+            --out "$WORK/candidates" --list "$WORK/files.txt" --report "$WORK/report.md"
+      - name: Check the score files and their trajectory archives
+        if: steps.limit.outputs.closed != 'true'
+        run: |
+          mapfile -t files < "$WORK/files.txt"
+          python3 scripts/check_submission.py --candidates "$WORK/candidates" --report "$WORK/report.md" "${files[@]}"
+      - name: Comment the result on the pull request
+        if: always() && steps.limit.outputs.closed != 'true'
+        run: |
+          test -s "$WORK/report.md" || printf '## Leaderboard submission check\n\nThe check did not finish. See the workflow run.\n' > "$WORK/report.md"
+          # The check updates its own earlier comment; other comments, such as the one of the limit, stay.
+          previous=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PULL_REQUEST/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("## Leaderboard submission check"))) | .id' | tail -n 1)
+          if [ -n "$previous" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$previous" -F body=@"$WORK/report.md" > /dev/null
+          else
+            gh pr comment "$PULL_REQUEST" --repo "$GITHUB_REPOSITORY" --body-file "$WORK/report.md"
+          fi

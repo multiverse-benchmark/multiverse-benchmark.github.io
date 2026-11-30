@@ -1,0 +1,11 @@
+{
+  "name": "MultiVerse",
+  "icons": [
+    {
+      "src": "./icon-maskable-512.png?v=4",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

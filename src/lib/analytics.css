@@ -1,0 +1,36 @@
+.analytics-consent {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 1000;
+  color: #24212a;
+  background: #fff;
+  border: 1px solid #d8d0e4;
+  border-radius: .6rem;
+  box-shadow: 0 3px 16px #00000014;
+  font: inherit;
+}
+.analytics-consent { width: min(25rem, calc(100vw - 2rem)); padding: 1rem; font-size: 1rem; line-height: 1.5; }
+.analytics-consent p { margin: 0 0 .75rem; }
+.analytics-consent .analytics-consent-title { margin-bottom: .25rem; font-weight: 700; }
+.analytics-consent details { margin: 0 0 .75rem; font-size: .875rem; }
+.analytics-consent summary { width: fit-content; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; list-style: none; }
+.analytics-consent summary::-webkit-details-marker { display: none; }
+.analytics-consent summary:focus-visible { outline: 2px solid #7143bd; outline-offset: 3px; }
+.analytics-consent details p { margin: .35rem 0 0; }
+.analytics-consent-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.analytics-consent-actions button {
+  padding: .3rem .7rem;
+  font-size: .8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.analytics-consent-actions button { border: 1px solid #d8d0e4; border-radius: .4rem; color: inherit; background: transparent; }
+.analytics-consent-actions button:hover { border-color: #7143bd; }
+.analytics-consent-actions button:focus-visible { outline: 2px solid #7143bd; outline-offset: 3px; }
+/* On a phone the panel sits exactly over the release switch at the bottom of the window, so no edge of the switch shows below it. */
+@media (max-width: 600px) { .analytics-consent { bottom: max(12px, env(safe-area-inset-bottom)); } }
+.analytics-consent[hidden] { display: none; }
+[data-theme="dark"] .analytics-consent { background: #17151c; color: #f4f0fa; border-color: #50465f; }
+[data-theme="dark"] .analytics-consent-actions button { border-color: #50465f; }
+@media print { .analytics-consent { display: none; } }

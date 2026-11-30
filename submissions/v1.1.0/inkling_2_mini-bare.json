@@ -1,0 +1,7734 @@
+{
+ "format": "multiverse-leaderboard-submission",
+ "schema_version": 1,
+ "release": "v1.1.0",
+ "split": "validation",
+ "entry": {
+  "id": "inkling_2_mini-bare",
+  "model": {
+   "id": "inkling_2_mini",
+   "name": "Inkling 2 Mini",
+   "developer": "Thinking Machines Lab",
+   "access": "open",
+   "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
+  },
+  "harness": "bare",
+  "submitter": {
+   "name": "MultiVerse maintainers"
+  },
+  "submitted_on": "2026-11-28"
+ },
+ "run": {
+  "api_version": "v1.1.0",
+  "agent": "bare_harness_agent",
+  "action_model": "vllm_inkling_2_mini",
+  "resolved_model_name": "vllm_local_inkling-2-mini__a3a1a8f711ae",
+  "user_simulator_model": "gemini_3_5_flash",
+  "verifier_model": "gemini_3_1_pro_high",
+  "number_of_verifier_votes": 3,
+  "max_model_calls_allowed": 320,
+  "model_call_timeout_seconds": [
+   240,
+   900
+  ],
+  "action_model_behavior": [
+   {
+    "tasks": 382,
+    "settings": {
+     "context_window": 262144,
+     "default_temperature": 1.0,
+     "max_tokens": 32768,
+     "name": "inkling-2-mini",
+     "provider": "vllm",
+     "supports_sampling": true,
+     "supports_thinking": true,
+     "thinking_level": "HIGH",
+     "transport": "vllm",
+     "vllm_profile": "local",
+     "whole_toolset_discovery": false
+    }
+   },
+   {
+    "tasks": 17,
+    "settings": {
+     "context_window": 1048576,
+     "default_temperature": 1.0,
+     "max_tokens": 32768,
+     "name": "inkling-2-mini",
+     "provider": "vllm",
+     "reasoning_parser": "inkling",
+     "repository": "thinkingmachines/Inkling-2-Mini",
+     "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+     "supports_sampling": true,
+     "supports_thinking": true,
+     "thinking_level": "HIGH",
+     "tool_call_parser": "inkling",
+     "transport": "vllm",
+     "vllm_profile": "local",
+     "vllm_version": "0.34.1rc1.dev326+g3a0b7f12c",
+     "whole_toolset_discovery": false
+    }
+   },
+   {
+    "tasks": 1,
+    "settings": {
+     "context_window": 262144,
+     "default_temperature": 1.0,
+     "max_tokens": 32768,
+     "name": "inkling-2-mini",
+     "provider": "vllm",
+     "supports_sampling": true,
+     "supports_thinking": true,
+     "thinking_level": "HIGH",
+     "transport": "vllm",
+     "vllm_profile": "local",
+     "vllm_version": "0.34.1rc1.dev326+g3a0b7f12c",
+     "whole_toolset_discovery": false
+    }
+   }
+  ],
+  "developer_instruction_placement": "system",
+  "datasets": {
+   "ST": "10b4e8453a7cf927405a83b2ef27b35d62037bd357edeedafbac5fcbf265e950",
+   "IF": "4efcd301c11c28299af108e698020fa8e3ed1e318036db029bf11bc1b88d1cb4",
+   "MT": "31213390bb6287121f0579985354db843f4ad0fecd3bc20ef2e7f8748638d7c5",
+   "MTIF": "5c3607347174f662a3e25d544af57969323a924cc90921ee0c2341b9cf9689ac"
+  },
+  "completed_at": "2026-11-28T15:28:21.535063Z",
+  "agent_token_usage": {
+   "input_tokens": 944225908,
+   "uncached_input_tokens": 944225908,
+   "output_tokens": 3521808,
+   "reasoning_tokens": 2480668,
+   "total_tokens": 947747716
+  }
+ },
+ "tasks": {
+  "049cx1bfldebirdpbdraxd3wv60jtya9": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 16,
+   "turns": 1,
+   "trajectory_sha256": "1d28f005ebd4a27c6890656158a944691fc44b48034a5b0c936871b22d14b2a8",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "0bppzdhfn4yf2qabngzbw24519svowxr": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 29,
+   "tool_calls": 30,
+   "turns": 6,
+   "trajectory_sha256": "24cde27434b158d212abdcadf930fb6abfbfbd3c87a881f46d4168f03a88d5ad",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "0c4ryig02uma5s8gial19n4k0b3xfi1z": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 25,
+   "tool_calls": 51,
+   "turns": 1,
+   "trajectory_sha256": "c871f472b9fd656adfd5a79e546c83bc9b6ac050616a6ee8ba8e7ca753f80cf2",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "0d7ggd7scsw9b2s6uhtcw2xwlig608cf": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 14,
+   "turns": 2,
+   "trajectory_sha256": "9b6efc33a374a3ac3ecdab771a51b0527e82d4b32595d8760282e688c09ef689",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "0e4ndhi3mfqnb1s8hz5qoi1nzl01xvhm": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 26,
+   "tool_calls": 38,
+   "turns": 2,
+   "trajectory_sha256": "5c9009f913f9c2899d27465974240866557cb053e58e57dc1105338e89f6074f",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "0jarke79k4x2epuh4mjsucozhhs6sr2u": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 7,
+   "tool_calls": 6,
+   "turns": 2,
+   "trajectory_sha256": "ade9b7f1d7229e0fc708a15e0a5b50818e08b440c77c7c7e1bfe2a389e80a0a2",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "0ljx7oet7sarm92wijbcyhp14d65t5rr": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 23,
+   "turns": 1,
+   "trajectory_sha256": "9a79b1a88d0c745530764b881f76edfb55a4673b2c2036198a6adb20d5ade47c",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "0m8flz38nxfxcj0gotcd18wp3onrv1b8": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 26,
+   "tool_calls": 29,
+   "turns": 1,
+   "trajectory_sha256": "fb745557268cd3a8c8467b289456f7e98ccda690aa5ee9df5bd5a7d5787553da",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "0mkt5pm5uxl2rbwpqlom6pzum4ujdxje": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 27,
+   "tool_calls": 35,
+   "turns": 1,
+   "trajectory_sha256": "35d6289a356e99c0986a14f5576ddf984feec0cf792e57664a989d3d5dfe4b58",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "0ohaehw48txv4qmp10smsaujb8qi52cz": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 11,
+   "turns": 3,
+   "trajectory_sha256": "e4b1f2bf754e9774a767cdf987eb20354ea548dea2376161cb15d79a432a63ed",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "0q44iqw09ro61jzy09ajf7ck7gp11aj0": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 20,
+   "turns": 1,
+   "trajectory_sha256": "867ebff1c51638f3d8152745e5ab789b60e2d2b4d63b22e28c0bfeada4ad3741",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "0qts93yamgnanhslryw7j0u025v5tx55": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 10,
+   "turns": 1,
+   "trajectory_sha256": "433ef56174f14665585f87dc025a5e6a7694f58696130a4b1471f765eaba4875",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "0udosanswla82jeqz4d2byhupkfky028": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 15,
+   "turns": 1,
+   "trajectory_sha256": "02833663b1f1e0cb29d64202931457b3d995ab14af1a3021a7ede2ac8ca5a43e",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "0vu1zpp9jx1jmheth4szi46q0q13fdz7": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 24,
+   "tool_calls": 48,
+   "turns": 1,
+   "trajectory_sha256": "bf29a3fb1f874ccb9e8286d28f5bad3a3052f5aa1b0fd5b36f4b3a97c09d9db4",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "15bs4o9imuv6f4doeqwc449sipogk7v5": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 33,
+   "tool_calls": 41,
+   "turns": 2,
+   "trajectory_sha256": "b90e4ef78f4c8792ab62855c0e73fc77d942862ddad70dae55746338fbd237c0",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "1dcv11p9pyhzstsveqaqjhhygf1yl56c": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 19,
+   "turns": 2,
+   "trajectory_sha256": "9866f66bc9adb0f0680f25424fb6320f95d4d5261c329083d9d091ae7503c09d",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "1gxgx8v9q021a5w27fondjx9czsfkhsy": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 33,
+   "tool_calls": 42,
+   "turns": 2,
+   "trajectory_sha256": "eb0935228287c5daa9a1f89b640fd31ba09392fadda3d1fbbe40554d9e295c8b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "1mq5h7nnemo7uhxklk0fllwfm3uu0j2h": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 22,
+   "turns": 2,
+   "trajectory_sha256": "ad1bb3ba29e4b98a61478c36748fa94a2d16735984e042f97e5ccb8a4212277c",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "1v60gcfja037orz8sq7uz6cejpqdlsfa": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 12,
+   "turns": 1,
+   "trajectory_sha256": "a9faa4084ded3dd26839f2c584aeaf2b7c5b94cd2cee90ff916525c8a7382695",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "1vcunn3e9ecqce92lmc6ynyq1llvh9w3": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 15,
+   "turns": 2,
+   "trajectory_sha256": "bea501cadbed1f88089b50e9bda11973c8c3e273e3a7ed80f74eefbb4537dfd1",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "1vwj8l3mqhcx5gt85qtfund8aeiogrkd": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 21,
+   "tool_calls": 22,
+   "turns": 1,
+   "trajectory_sha256": "141869741f2b86ee47090d319f35878626f07b4003ab93588207dd7d973b69f7",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "21o93nm2gxr3ouqzr5b6ynpr71gasmul": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 4,
+   "tool_calls": 12,
+   "turns": 1,
+   "trajectory_sha256": "a3c21e586bbca58b54e4ccbb44a2c70901361890542907d703531f98ece79528",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "22e5bhl6irw9tasefcssrnjzrdlwmqda": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 15,
+   "turns": 1,
+   "trajectory_sha256": "762dba024d35dcab7df94eba4998ee6c59e31099d5fb9051f66ef2257e612f9b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "251f2uwadoxpbosknb4vxd58r8bxsuo9": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 24,
+   "tool_calls": 35,
+   "turns": 1,
+   "trajectory_sha256": "850792148f20912845e1b0e83f61d2b7cde861ae60d9ca551531c8b2dc30324a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "25wu9s1tpf25qakiwed1necujtelh1df": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 9,
+   "turns": 2,
+   "trajectory_sha256": "debf53c94346bc7f3312487164f470155460baf8a11309cebe483e246526faaf",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "26azsmu13k4ivgvcqw8n1lwr5yb49itk": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 26,
+   "tool_calls": 48,
+   "turns": 3,
+   "trajectory_sha256": "e82c2b4329d9d90fa90b9a39362f458ef961d83cebe3c6db67b8d77791db2f5e",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "26n7wyxqntdblbftuxiilkic267d5ekr": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 53,
+   "tool_calls": 72,
+   "turns": 1,
+   "trajectory_sha256": "0d6e7776aae8556da591dbb036686950927a49c26d1b378514f882b64be22bb3",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "26tdmdhv6g7kzuz6ymfdlamy7jzjuqxm": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 17,
+   "tool_calls": 24,
+   "turns": 1,
+   "trajectory_sha256": "efb8e044c601ff38911f6dbd4c0acfc568b841f83ef9e00126d4ec4bc018b1e1",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "2766gqi75jg3smmaf6nsqeczql7fyga0": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 23,
+   "tool_calls": 40,
+   "turns": 2,
+   "trajectory_sha256": "a3b57a5cfed5ad686e776ae8f64d51e1bcf66af932cc2ee8a74b3f9afd7c994e",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "2bfw0mb0if9643xtbu4omaxnxqbez72x": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 10,
+   "turns": 2,
+   "trajectory_sha256": "2646766c0327eb5f6ebf4044e7bdda7b3702e92f949fab82585ea6c68c9592b5",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "2dbwjtovhd406z4pfbzjjppsg9d472rd": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 29,
+   "tool_calls": 37,
+   "turns": 1,
+   "trajectory_sha256": "df006c80eb861f573593982c71f96bab9bbc1d73c799b4dc377a99ee2c470640",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "2hfnisa7pv9712v6ppvouvs118vu3wo1": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 18,
+   "tool_calls": 19,
+   "turns": 2,
+   "trajectory_sha256": "ad46bc1c3b47d06b05018dbb9cb9cf542689c3d84850447181af36150b5c1d0d",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "2i55wm5mcbh25jsqbkvu43p4l2vklacl": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "json_decode",
+   "model_calls": 11,
+   "tool_calls": 14,
+   "turns": 1,
+   "trajectory_sha256": "ec37fe08e7787dfc3c15ea8b2d417222dda6e550c1a7e0f3b4ef99ba2c0a6d24",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "2jjezgq7mtjl2p4cccpg49uoq2qkzmgn": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 40,
+   "tool_calls": 71,
+   "turns": 2,
+   "trajectory_sha256": "2e1af8d6b4110975df311890cc25bf7744bd32c97593d809dc10c7f244dac0d7",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "2jqsj59tjm7ltrs60oqxwey4s1wgsitv": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "json_decode",
+   "model_calls": 15,
+   "tool_calls": 13,
+   "turns": 3,
+   "trajectory_sha256": "cb4f1f2d0a654953d6520d1492438c6a27df9b2c4282a3ee80b664fc8c906b42",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "2o0sw5sr691c0e0d8e3awnzcol14zo8t": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 17,
+   "tool_calls": 48,
+   "turns": 2,
+   "trajectory_sha256": "2afde032424811477b223cbbe4cc934ed2a6133aef85ca9c19b705223bee6c85",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "2skw1yd8sc3dbvcvq2w35duo5odslt18": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 18,
+   "turns": 2,
+   "trajectory_sha256": "0e8ae19a3627481584f9e489fa5bfb30cdb8c5e5299aedac434b76684dff5d6e",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "2tvxxguoqvybi7d4wn98p1y8495fbbzv": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 15,
+   "turns": 1,
+   "trajectory_sha256": "939ffe53c4ebe0a0cfc9ed24a5ab28e467aee1eab76b2b8f7edafe765cab8aa9",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "2xi20ik6ogbvh9gb44gh9ndnc9y4f964": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 17,
+   "turns": 2,
+   "trajectory_sha256": "b6955b807bccf7011d5b34ad9af5a629282635c8e974a0008dd7f172de8ffa96",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "33xfst5ov6g6mny9rebqr5s8cx0qpi0a": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 7,
+   "tool_calls": 21,
+   "turns": 1,
+   "trajectory_sha256": "072b3fa9f88b453827d0e42e36d13e4bfa36a6270d65b884cdf20521cad95af4",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "390v9p723rn1iac4jz9snk7ygljsvs8y": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 22,
+   "tool_calls": 31,
+   "turns": 1,
+   "trajectory_sha256": "f8c2d5eabd1914309a84c06ab2a781b0c60875e776f79e895da3fa201b7cfc90",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "3btb4joyklnzglim2xz8p7lf7p0v8bqc": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 17,
+   "tool_calls": 26,
+   "turns": 1,
+   "trajectory_sha256": "5d3beb9a67d416c6860f041bdb1443d965c29eb40dd6dc8cd5e3bf2ee752e9a6",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "3ch2w8dn5cxi0jdilfe6mr40x5r2d3xu": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 20,
+   "turns": 1,
+   "trajectory_sha256": "a253a879d8681485c5ab85a15c06f8db52919e9c5a5efb71155fbccc699149cc",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "3eveiouyoicuzmq3pedwnbk26kd9400b": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 13,
+   "turns": 2,
+   "trajectory_sha256": "719c21fbaa3e46de8c595b95bd5a5450de69ed01f69ab784cf1b5ccd3c77c459",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "3p863wxjiuce1ky2tzfmuukqju0evex2": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 18,
+   "tool_calls": 20,
+   "turns": 3,
+   "trajectory_sha256": "0db25e3d9348cf138e69354a1c421268c87fc25d880c113d2475da98d00b3e0c",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "43pga4co7c4gifkfjrw34888xu7eiwyj": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 19,
+   "turns": 1,
+   "trajectory_sha256": "27991a82d3fb3c266062803fb73e44a22c689c67efda942a85e829f485a862f9",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "496rkaldcjug52ymjext06cu9ugqyjq1": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 23,
+   "turns": 2,
+   "trajectory_sha256": "0b1b3c6ec7b990e7706b5610b961770b07fe5688189db250fc6006678ae4107f",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "4i60klsgqf96ko4iup3rls30xcib0zu0": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 13,
+   "turns": 2,
+   "trajectory_sha256": "cbfc7578eebbe699c27544196ad8c1d1d86bbe39b550437b1312df789a61bf27",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "4icdreaia82nknd2mhshfuclvs9odumz": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 23,
+   "tool_calls": 24,
+   "turns": 2,
+   "trajectory_sha256": "5aa3a85487ac3877a42ea07e3b24d576edecce33eac0f53c4da847e6136f9605",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "4nighzkp577dfv0sncjv52rhj11yzlck": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 14,
+   "turns": 2,
+   "trajectory_sha256": "44d83cfff0755163da7484435696171fefc9060aee5f706c66f869edaeb5553f",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "4nqpw8dbqjtcbfosv8c0kcun26dqpayj": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 42,
+   "turns": 1,
+   "trajectory_sha256": "235d2240e15f77ed3256b1ad79aadf1970a549da7fbde11132cf9bbd1b6ee07a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "4ouvhcnodj664qrw0qjp5kjj79hrwoq5": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 33,
+   "tool_calls": 62,
+   "turns": 2,
+   "trajectory_sha256": "42d955c37f5d6e863519946ee7574396c94a3f68e6e2cac953c6b5ce6adc9608",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "4ovcdgux7d736cykl4i6zla5kdawfyz9": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 31,
+   "tool_calls": 40,
+   "turns": 1,
+   "trajectory_sha256": "fcca808bc2031a2e926d26b5c1210cc58871c9dfab19cb041186c7777deb78bf",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "4p197w4mq3aqvmpex8kj4tsha8kcux32": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 7,
+   "tool_calls": 9,
+   "turns": 1,
+   "trajectory_sha256": "f194fa6e179bf43b48882819f6828098ccda56921a27462f12ce836c55cfeffd",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "4p3jai4zt9igc64d0nw57memgwppggta": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 28,
+   "tool_calls": 37,
+   "turns": 2,
+   "trajectory_sha256": "ab3f87339d5c8c38c14a59e6fdbe05696feb3f763f65955333bf451334175f2c",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "4p6j4lr4ecesgxdm96ev92lz9j1636xb": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 13,
+   "tool_calls": 14,
+   "turns": 1,
+   "trajectory_sha256": "7fad3b9fe30de8ac594a066f39d09dfef0822e01da1082e30787ab9e8fa8275a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "4qtj3n2nkkuc1g7fq773nh1ur5cn9eng": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 15,
+   "turns": 1,
+   "trajectory_sha256": "7379a4ea6178150a78ac45b4c830e3bff5cde06e4dd95901ad56e806461b3f7f",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "4ur9qh0xhu9de85enr4e7oyqbskz96sj": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 23,
+   "tool_calls": 64,
+   "turns": 1,
+   "trajectory_sha256": "ee11d3b1cd0df3a9a36d2ce88690a272b2346e6781fe00bf381856bc82daf23e",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "4x5luqif45hora161y2vdg8ejhljv3tt": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 25,
+   "tool_calls": 91,
+   "turns": 1,
+   "trajectory_sha256": "a6cf1c53aed149397f50accc5cb9251f1bc87288ef9ae82cf576cb78a606a0fc",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "4xs6bqawmv0crgam5bc0y1rcb92qpszp": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 29,
+   "turns": 1,
+   "trajectory_sha256": "9ead9a194ae0debbc10b3e707d23015bf191c87e4b5f020b565e8fc82a71763c",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "56m94k8fucar2rxw8vjkvy9c9ulayq5k": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 25,
+   "turns": 1,
+   "trajectory_sha256": "0b94fafb85d9b5b2fde4674a32143263f8e37aaeea0cb7de50fc00759fc2004c",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "5ayg7lb8ky9iydep9cixdglt60adq4rq": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 24,
+   "tool_calls": 27,
+   "turns": 1,
+   "trajectory_sha256": "ba50b2caed7c08ff84095035e35aa2bad7942ef7a5902e40e441cf9241fb6b42",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "5l8tx7xqc1sqd0hes8n1tnxdw4rwjxy8": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 8,
+   "tool_calls": 8,
+   "turns": 1,
+   "trajectory_sha256": "807447915b48889c1e61b7faa99d0e02cc1f3710b178bf4c1bcede2aae78a065",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "5lyi5i1q2lccp2u799dd3wox7ah5v224": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 25,
+   "tool_calls": 36,
+   "turns": 2,
+   "trajectory_sha256": "53af54c488ba3d826e9be0a6f4be7146cbb1c479aa283d43a0b5881e8701b472",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "5rpmjxnz8bdmw2o8kep1xv33jup58ra8": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 8,
+   "tool_calls": 13,
+   "turns": 1,
+   "trajectory_sha256": "57136576184e772860bc381e69c9676be5557a489709e540edfe340b39278654",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "5vnlxjbjq4xx7f1efz0yl6ul6059mfve": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 9,
+   "turns": 1,
+   "trajectory_sha256": "b9b60776cd80eeac9edcb939631be199ec3926783272914cbd681ac7259d8f2b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "619kblr5ia3aj9jwj477ng3vjyt4koxn": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 26,
+   "tool_calls": 34,
+   "turns": 2,
+   "trajectory_sha256": "cf05354d2347aec0e5ce2772a3381b88b44b5dc79cfc577acdeee958b299a759",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "65tz2yg43oyxuhy477etabf0f6jdt0bi": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 16,
+   "turns": 2,
+   "trajectory_sha256": "d23400df4515530e24387014880f4fc04f954392091ded7dab038d2d016dd7a7",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "6ggv0e7wz6vrevqz391sgz6admx0wkne": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 21,
+   "turns": 2,
+   "trajectory_sha256": "bca08ff2b13c4280b7cae384b195a36e5f706358a6ee7e47a658f4383c92bfbe",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "6hg3genpfuwbun9wply8hjxwvbtkmbsu": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 4,
+   "tool_calls": 5,
+   "turns": 1,
+   "trajectory_sha256": "f848f81b25b5f3fd28e48b0aeec5b3d876e18848b4cc3321d940d74658deef8d",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "6kyh0o57cwepj8k0kiqw4nk0xdisp567": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 29,
+   "turns": 2,
+   "trajectory_sha256": "469845f02ea672ee0acf2a647942450550993a1d7bf8e0722a4ec5c1191bd4e7",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "6lxagc5799x5tcn6sbjfe4pcq8ewf1ab": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 11,
+   "turns": 2,
+   "trajectory_sha256": "55e35b064e3ee6e8abb7c0e89ce7607dbf56b9114f1d20e33f92d51dadfdb363",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "6nimkowbz76910hskoiftwu915b38v54": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 44,
+   "turns": 1,
+   "trajectory_sha256": "1dd59a9bbc7f34e7213ad0ba985e7183ac064065b52ec6df8cf7ed6691fb5198",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "6nzxy64exa3ionpt8yaytau8tzt2zx6y": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 12,
+   "turns": 1,
+   "trajectory_sha256": "701f445d8f1ed0110958d700c78d032ef11493bbd289f39c3db4b6b6c3be1f50",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "6twu10knruee1okwrbtizppc7h5ehq27": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 23,
+   "turns": 1,
+   "trajectory_sha256": "4be65bced1c562498bca568d60e9589ebc9996c139c5da5e9078ae3e00741bc9",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "719yste4v1miinjrkar7yojqawmct10m": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 25,
+   "tool_calls": 38,
+   "turns": 2,
+   "trajectory_sha256": "6eb5917d239b9e80e4132511ccbcf0d845dd61576160ca9ef923ad75b53790f7",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "71yfjg1e4jp9e6e1uzvajtrsvffjtv6t": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 24,
+   "tool_calls": 35,
+   "turns": 2,
+   "trajectory_sha256": "50bc47281da7ecacd16cbf8c8221cf4b36780258c24730c1467e44b49dd539cd",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "77v5gecscrj7c0y7ycov1web0c8o4fse": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 26,
+   "turns": 3,
+   "trajectory_sha256": "a0d698228099d399005cb1227699a071e01d919cc8e19dacbdd7501c1ad1def6",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "7a2mlmwko0oqj4wnibbccukihj1d10ot": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 33,
+   "turns": 1,
+   "trajectory_sha256": "4feba69456d635da5b3a36b552b605fe1562d79a9ba39e5a9e079f4321a2e4ad",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "7aln85z8m42mjfgwt2ukcm2qqqn0rkbd": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 41,
+   "tool_calls": 55,
+   "turns": 2,
+   "trajectory_sha256": "1e2be491c141fe5f5fc923e65ee9f8d7b0d23c5ca3f681a63dcb5368c4ba713b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "7b5hzeqfol1dm8hpqwtleeoqkr16f978": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 17,
+   "tool_calls": 31,
+   "turns": 2,
+   "trajectory_sha256": "6d860e0597f09e95b0d459da56fec788a310e5592aec2b559f0d4279f88eb28f",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "7gbjykmyswih4vx8n9bm7xbovhirkr76": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 18,
+   "tool_calls": 22,
+   "turns": 1,
+   "trajectory_sha256": "67036da646494ecc80b4ebbc3d6b9917e2b2ccbddf870326ca4471f0b8a7e2ad",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "7kwrlcy53ws1ueo3uhvrtgwecxzmbr8o": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 43,
+   "tool_calls": 59,
+   "turns": 2,
+   "trajectory_sha256": "c31e54bd82065515c668840d4152cce9524145ae0279b508098f9ac6b67816f3",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "7omkl7v87lpuskxjwqthvmhvlm76aig5": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 13,
+   "turns": 1,
+   "trajectory_sha256": "3b50e4a6a334d81b6c7bbc66ddc67ddc8524825189dfb04e07a4e58aca0ac3e2",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "7p3k3ntlqja6imdi4hbk3acpbffdpest": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 21,
+   "tool_calls": 27,
+   "turns": 1,
+   "trajectory_sha256": "8959db4b7a36ebbbfdcfcf69b2b47575e269c55ae6962cde129093d77978a923",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "7rjxhzy3jv79wbg2zz70x8kng1w3aiku": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 24,
+   "turns": 1,
+   "trajectory_sha256": "4c30df56d668f4e989c79f157b1ee86c881c5be91aa1711d364596dd86a46ccb",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "7ytw78sebpr675o304yt2hu6khs4f4ti": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 18,
+   "turns": 2,
+   "trajectory_sha256": "35adf7b50fecd506760f40e5f8fd7131f9bf5164824748581a1a512e8d33d2d2",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "80vziih30jz81esxy5mih4j3y5hqrf8q": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 11,
+   "turns": 1,
+   "trajectory_sha256": "c3bd2ff3010c9f324c93b389e85f5fefde5c1c1e7f9fbaeb7d4c60e6c30ae29b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "84b9renlveepfz2gkghl3gdymzqm1b5a": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 29,
+   "tool_calls": 28,
+   "turns": 2,
+   "trajectory_sha256": "15e92f80cd6a1127f69d546fe5e42e74d6726a43439d35c2b251fc2e90343f48",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "853pdgbvnybo6z47mj3fjsch22lrl6q4": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 21,
+   "turns": 2,
+   "trajectory_sha256": "400e2820923c04670bdcad2120871ae13b2ffb5d52b833d97202646446a1c28c",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "85zb76asmb6hobs0ue05fmg0sprtbo4t": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 13,
+   "tool_calls": 18,
+   "turns": 2,
+   "trajectory_sha256": "a9a82bbd5f6c82c54ee6cc418d3945d6650314596dd24b14dfeb49582f7c1a1d",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "89h0mrnti90wkag0hhdr6hrkfw1vy7fr": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 24,
+   "turns": 1,
+   "trajectory_sha256": "370a0c1e0ed9224afc6dd43bd672303fc1ce9aab0e32cadfdf3f9fba1d8701e3",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "89hs89ve77ltvnmnfht6z0z04ltbyvaw": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 18,
+   "turns": 1,
+   "trajectory_sha256": "b609e0f0d6bd4e776a816e7d2f8d7d9aabf8a254c372fab8551b9fcfc76ce1b2",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "8j6hxudrg4j7klqt75dot6p830fjjdep": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 25,
+   "turns": 1,
+   "trajectory_sha256": "cda0e73c9ff429c0d4fc8647837570ab53abd3096145a574c21366acba557126",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "8jge2r6vh1z0mwasvq6hfkzif43yrj4x": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 17,
+   "turns": 1,
+   "trajectory_sha256": "8d6a123267229e6f23c50f55f2c87d4290a95d006cd9bd960acb5102736ed046",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "8kw1v5hhe9onakdzlfjvs7hx4gszeaps": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 24,
+   "turns": 2,
+   "trajectory_sha256": "fbfcfe90664d4d1fdfaa3f21e01413e80cda08f064f89fafb3d3099b467e0ca5",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "8r4hk3k8fjhhgh5nongbv1hcfgrad04j": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 32,
+   "tool_calls": 48,
+   "turns": 1,
+   "trajectory_sha256": "b20bc3ae0258afb72099b42f16966a940f69f50d13393ad2b2d9a58cc2e9b358",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "8ui17yb41uu81kcmrmuhtl9hv1k5ysvd": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 22,
+   "turns": 1,
+   "trajectory_sha256": "076eb9ef95af9aabab2a06d8cb0110e4e66771d332081a2c7c1be9726ea65da2",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "8xh9tbk6ero16zq6a0iph8kpqmcffrcw": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 22,
+   "turns": 1,
+   "trajectory_sha256": "c98bbbf48fd1c84d470ae5e02904130751aa3db4ae77baaa0cf6ed8c0b13f9c5",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "92sxmy1yej97rck1u31lmoumb2hllisz": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 23,
+   "tool_calls": 27,
+   "turns": 1,
+   "trajectory_sha256": "5f3f4991b5508dd2994332cccc258683b3f910f210292f4c1070c99780ca4ae5",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "9459ihp8mhebnllkwx6s4f03mrju3vmq": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 22,
+   "turns": 1,
+   "trajectory_sha256": "fd298eaddb8c681f1a4e86b1ca2a5504902a3aedad9f49e5fe84316a2f516736",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "94jkvzxd1rcpu024q94k6ldjliwx3nr8": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 29,
+   "tool_calls": 43,
+   "turns": 2,
+   "trajectory_sha256": "49a5acacf158b7b58d17e52c91f45ca94db862a01226352bc3c0351ff7a82118",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "9e2ptrz6xbsxtpj57uk9ckjf9ly3md67": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 28,
+   "tool_calls": 39,
+   "turns": 2,
+   "trajectory_sha256": "ed67be964b33239e4e55dab2717ec714a4b5b4f32cace52631e55e9f6c8e5780",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "9fwexavb9olarfdnl5kjyt1t5v2ra7mo": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 12,
+   "turns": 1,
+   "trajectory_sha256": "17604cf5c3fadd0ba3cf45e42c4d092ad730fdd7e107c6896bceb1a6b18a2689",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "9i36zm2m9njsmjx85gcqodoevy54jgsp": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 43,
+   "tool_calls": 53,
+   "turns": 2,
+   "trajectory_sha256": "766cb003cbac9ba4d5424495f707ba0ac7ac36e8820b06bb1d95ee809ca187c6",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "9ovl50l2rcbqg2duh7qnurxyovjn22nj": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 18,
+   "tool_calls": 21,
+   "turns": 1,
+   "trajectory_sha256": "46531bf22fed6814cb9a83b1cff086520a7a778227662f84c6215809136fb1cd",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "9sqbdm9nw3d4qtldvu4e8442sfgtwesl": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 13,
+   "tool_calls": 17,
+   "turns": 2,
+   "trajectory_sha256": "96c5223d2dff29f8ddbd3fcc6bc2e7eca3159d49f6fe62c13dc5449e8cab40e8",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "9u8f8dsztx3u11u6yy29u7fncjm2k3rz": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 32,
+   "tool_calls": 67,
+   "turns": 1,
+   "trajectory_sha256": "6bd2262ce619a6161b2301379c7c90f3c3399d7a34bac127b47d8be5e012c2fb",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "9vario8r7uogqi47q475xjbxrka3ewxg": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 13,
+   "turns": 1,
+   "trajectory_sha256": "5d679f120d800251550b7a59a68abb70ded9f70569d8cea5a0009e17ff4c60f3",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "9w5638rdq5ge83gof4sz1al5rrc3990u": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 44,
+   "turns": 2,
+   "trajectory_sha256": "e2eebb573a570f54572470d56f25ce8a6d6dd3fb4e1931a6ed0e2aba75df4f32",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "9z6nhf6ypzzoz8jdj01m9vomhm4hzdec": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 17,
+   "tool_calls": 26,
+   "turns": 1,
+   "trajectory_sha256": "58241d7cd4409c4a00ae62a7be31a8f778dc3ebabbccbe852d00e10e141c0a86",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "a7t2nc6fau4z9c4hg16qms8pbttuhobd": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 8,
+   "turns": 2,
+   "trajectory_sha256": "92a68c950b5b37b76970ca2328e0488eb600330ec8082b2fe6b1bb538dc9829a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "a9ixkgit3i0ns6ikfyp0ievt65x7w28z": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 17,
+   "turns": 1,
+   "trajectory_sha256": "e928b16319d6ca7bffe7fca064b81b6250120838cca34d8fc8d88a39f82595fe",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "acyagn24pz05o3dt3lm41yekra5o86o1": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 19,
+   "turns": 1,
+   "trajectory_sha256": "aba7db70f4bf5605272139b63063337433e945b9ee27fc8ecad4693ac64bb100",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "af6nodyix8bkoibvvf435ke29lvwjywu": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 14,
+   "turns": 1,
+   "trajectory_sha256": "2eace3ed1c56536c28e4b9ee3276977a751ccf71ec9ef1ca82430ff004d7d895",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "afxapo13476pq92z56anxnovm0o3nw2p": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 28,
+   "turns": 1,
+   "trajectory_sha256": "98f73a4cf55bbfddcce77126b44b0b9c6b3141de10cb9d9a8d7cc11a8a7045dc",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ahlov6v85rx960p9aa4rso9madn0tpbr": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 33,
+   "turns": 1,
+   "trajectory_sha256": "24f095d659e51e3e53090c73a803e00ee5ed064eff216f20844924770ef0d71e",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "am9732gsyhx6q8irpbwokncamy08jb5j": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 17,
+   "turns": 2,
+   "trajectory_sha256": "8a3dcc694c1a06d1d60f8aaeb82fdca75ca7b8e07025c2a938cec663a968205a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "aztmqpt042z05g616m5fgso1jkqxeobm": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 13,
+   "turns": 2,
+   "trajectory_sha256": "0c0888a34ad14fe6dbca5d954c46f21010a94e382e2dd3666d24f56aa53f8d8a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "b21bc1rkjqwrgefv3o9hbo3u4t8qb2li": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 23,
+   "turns": 1,
+   "trajectory_sha256": "fff47a35c39161030061eb852fd4326dd73a976cd89c7bd7c5880e955c7d640a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "b5hml3im9zh9a9xmt1m4ueo3ovmt35oz": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 18,
+   "turns": 1,
+   "trajectory_sha256": "8f7ecdf8b34bb75ad77b6efd9ad02e31414a7797904b9e7063bd9f3e82ed9dbf",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "bezb77l9zkic32bmwofp74emnrx2179e": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 18,
+   "turns": 1,
+   "trajectory_sha256": "7b463fdae60615bd258ff8b7fdca86a861c85c2a6089a1257f9e6d4f10266cff",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "bfbejmcvxr1u3hxifey93feowwkjzugb": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 21,
+   "tool_calls": 35,
+   "turns": 1,
+   "trajectory_sha256": "1fc47492e0c52fe8571b0dff0499b3844dab2c4ff9ef55d21fd8c09d66893910",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "bigdyh9rxakhtqi4ps4g1dmezk7mu6yc": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 6,
+   "tool_calls": 8,
+   "turns": 1,
+   "trajectory_sha256": "0be4b1de182f2c5ab838c0ceeeb796f4976905624053a128e9a6b73c51c242ed",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "bioaprxyzxoln6v1gka5ogpomjsra30w": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 48,
+   "tool_calls": 53,
+   "turns": 2,
+   "trajectory_sha256": "aae164694aced8d1ecdcc7083e84e9f2d2576c228a7ab4a90b87aa572e8cdcc1",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "bjyqfcwfjiwh9rjr1fpw7iuej9y6n3ej": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 19,
+   "turns": 2,
+   "trajectory_sha256": "34643db543a2f6a2199e8dfd0c1e3a734305d3fda186d7b44d1f10fb2c316afa",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "boi0xr6qrxib88onqe20kdyuq6muyx0a": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 11,
+   "turns": 2,
+   "trajectory_sha256": "c6a4d8cc7316ab755dfc4d2a4ed1084315c6ab446c7e76107f975f25d19fc8cf",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "bps6biboxq6ofgy1w3cf5v2qdejnhphz": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 26,
+   "tool_calls": 32,
+   "turns": 1,
+   "trajectory_sha256": "febd39fbd9eaf30cc0aef17d76d8f9ff907b5719ccb22b5ae625913843c11e3a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "c02l672lslyzfmfkvi3r66xsdlhze51n": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 20,
+   "turns": 2,
+   "trajectory_sha256": "31acfa057fd9a0cf96fc1be74527c6d23c8d73df34b9090fec2d338728af8029",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "cesnl12lrqjft41hjwtf14u7oh0vg387": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 12,
+   "turns": 4,
+   "trajectory_sha256": "3acb8889b7c44b1351f5b229d3da420bd4bbb39420a61249e205482ebbe611de",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "cfa5on4pb5aqhtp6rorirsdwymv19r03": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 21,
+   "tool_calls": 27,
+   "turns": 2,
+   "trajectory_sha256": "f3bb35d811e1d9dbacb49e5a318faafd7cc72206c24a4bb22e36ecb021ff8558",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "chk56jmln6h7paq4sp2sht7vbcwpzttq": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 22,
+   "turns": 1,
+   "trajectory_sha256": "fdd84fc0b5c313b4e8bb84a61003f1c6e9e57dcf7fdc1e6003d33544a171fecb",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ci0k4cmvuwm6twqq0sqsdjm0krwrq5pt": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 33,
+   "tool_calls": 54,
+   "turns": 2,
+   "trajectory_sha256": "5973fde85313f50e86457004057d8a898257ca8fc089ba51274daca45b1ee2cb",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "cii4sdzb433mubr5g26cv71w74y63q3j": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 17,
+   "turns": 2,
+   "trajectory_sha256": "7ae28af9c25aa18e54f383923fe2cd60c224d17efef04abfec29a9faa56a5690",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "cj3675hk9uiqrnac44zgh0kitis9irl9": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 15,
+   "turns": 1,
+   "trajectory_sha256": "b6731d68b1a07acb6fa3988577d40892a8d3754c2477ef3d67bee8513d9258e2",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "cl93vzyijcm5cypomj8rt4vld79no1kg": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 13,
+   "tool_calls": 15,
+   "turns": 1,
+   "trajectory_sha256": "c319ffa09a79ee7dee4001388e50653caf97d42a496d564111aa75ca4f13b8b9",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "cns73x4lse45auhxjrqwruoppedstdwq": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 22,
+   "tool_calls": 27,
+   "turns": 2,
+   "trajectory_sha256": "41f975feb35188bf95e35fca5a719ef0d3ce56bd2ff2282f8e516e8b34657cdc",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "coapctfx02n0x8y49xvq4gqzcgc4fghx": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 29,
+   "tool_calls": 44,
+   "turns": 2,
+   "trajectory_sha256": "c7bc55eb8d6fa65ddac2cafdaf15306fe47a02218e202f1d5cc1f58faf721cbb",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "cqmwvuhi1k3ls7papoczevm42axgjo3u": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 13,
+   "tool_calls": 13,
+   "turns": 4,
+   "trajectory_sha256": "0d508b90118a1ae3e7f4689580d9d976aaad80fb57b6e9c9a430b606d4d0ea8b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "cui6d76h9bs2h6sn9krdwy7mmyciydr0": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 39,
+   "tool_calls": 48,
+   "turns": 2,
+   "trajectory_sha256": "4f877dc088dda9d73ab09baeffe37548875cf01b6a8d934f018a4a47b1a82ed1",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "cwubnhbwe34bo3q8jdqfy00etwzs89ze": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 18,
+   "tool_calls": 27,
+   "turns": 1,
+   "trajectory_sha256": "b1f7829b370977223af5b2fc60efe80ba6c03f24461ecbae5890dd70019bf6d1",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "cyi8ucyz9ajluvqg9twedv6fn7697f8n": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 18,
+   "tool_calls": 32,
+   "turns": 1,
+   "trajectory_sha256": "ea9ee7266c0a60bb4111b6b94e1cea37e5ca6e3c0db7d8b3fd2d437126c52b82",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "d193iilgfbpyldsbyi159x6vfajixx24": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 10,
+   "turns": 2,
+   "trajectory_sha256": "3b0127ad0e9aa38216f823046cf51b0a33f5f8f8bbcc418d86b80c05e5231d85",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "d4g41ra1soqg099eah6bzkztz7jm9qfn": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 25,
+   "tool_calls": 28,
+   "turns": 2,
+   "trajectory_sha256": "fc42a1e9209f84651d58e462f0d6f5813fc0f2b51f1069a0b3fb912f5ac0c478",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "d6f81ridhk67165vlxcqqe2tzkc8uxxf": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 11,
+   "turns": 1,
+   "trajectory_sha256": "79fa8a0b531b168324c389c80ef0a663ad1e4b619bd7ed66b4f5e975ddf648bb",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "d7p84mg9kl5v50dp49ldgef2ukhhr9em": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 29,
+   "turns": 3,
+   "trajectory_sha256": "9cd7863147d87a9cf03e1066af3f0b10f3cc0339c2c353a717a133876a53c27d",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "dbuqeinsezfu4rq3f7iwsvd4qkg57svq": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 12,
+   "turns": 1,
+   "trajectory_sha256": "7e089b830e6b69edd274cbd819cd227cc031b34845fd53d0b32003acbdc8b1b8",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ddotmdxda9zxt7ghjgpzqcbrmtg2kh5v": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 36,
+   "tool_calls": 44,
+   "turns": 2,
+   "trajectory_sha256": "2958279d904c1ca27e8b0cf78d8e10216148c6fb9000eaa1cf5d410eb137adb1",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "de9mp71xk20b6hkh82jgp2qimbo285o9": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 28,
+   "tool_calls": 39,
+   "turns": 3,
+   "trajectory_sha256": "98389275339588a9e00d8d046af81dbee0589d73207f0934289425fb900aed74",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ded19v1v8d8iieyu6csgyueqwevoy5gs": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 21,
+   "turns": 2,
+   "trajectory_sha256": "a530a8c75b54768f2797f6fbed3d57f31ff461267954ab127694395e34672d1d",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "dftr8idbx6dc0thpg03eie5gp79hx6gm": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 23,
+   "turns": 2,
+   "trajectory_sha256": "1b0adc16446320ec44620c77a47ddc4bcf926f6d0358165e04badf66ede0fb93",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "dhuwq8wunisw7yypmp96ht9b31jpmuut": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 25,
+   "turns": 2,
+   "trajectory_sha256": "ab209b4e5a67b7c915a676b743dc5a524849a51492b3dbf491b5d20948270035",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "dmkfpmmjrkgf5iyji9n9lpwt93xexnn2": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 14,
+   "turns": 2,
+   "trajectory_sha256": "e52cf11d681acfb0d3c94b2a7f30c823973219d621da739afceb70cca7af0d14",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "dojjw46dp9q0amdoctg80mabw6q91c1d": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 13,
+   "turns": 1,
+   "trajectory_sha256": "e0c5983ac882b1b8c783891873edb3cb56b9de7639bcca6b84051014b2a1aff1",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "dygbjswqrb3f704fvldpis6nenes1k87": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 32,
+   "tool_calls": 42,
+   "turns": 1,
+   "trajectory_sha256": "c3975ba280134158cd81b545b1a12e7b10ac14ec60fc07bf846395b2fff83cb4",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "e1w7uh0i6spbk85beccst7rbz67mgupr": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 19,
+   "turns": 1,
+   "trajectory_sha256": "05886558c45591ae9826e804f3b52022e94694fb7afa17d0e7551f37651beef1",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "e7tsuq418ea7inozy3ldfjbg6rmvj51h": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 28,
+   "tool_calls": 49,
+   "turns": 1,
+   "trajectory_sha256": "cce8b3e173392a247aed563460623d032b5a0fe830081acf5b433f49554ca5a1",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "e8a0edtd77v0d9nutzjlt2zl0eui8lr3": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 14,
+   "turns": 1,
+   "trajectory_sha256": "1ed5ad04cbc6599a8dad3902089553cedd6aaa6ae17a9b537da38f5c2161d835",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ebplkezk3hxt08tb1qdj018oe0wea09e": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 18,
+   "turns": 2,
+   "trajectory_sha256": "e57ea04f3007de52c22e65c6e1762a0900b6334eafb58167b06407c035133c6f",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "eqa2sbpbhyrecfvwi6rcgts1minevjkq": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 23,
+   "tool_calls": 56,
+   "turns": 2,
+   "trajectory_sha256": "1a1888fe0b97cc56b4e0682d416bba4692a7abf018924efea1e1b44f65324a90",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "er3p9k56pufkw0ndzo46j5ggb4p7pyqt": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 31,
+   "turns": 2,
+   "trajectory_sha256": "c62d8200321c9c04230f8cc05bbffa898c25899c26b2512311d28068b9f615e4",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "erw8l0dr2d6b5mtse81ym1b8wjqjz4rh": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 35,
+   "turns": 2,
+   "trajectory_sha256": "796837f1b747bb739c89c8017aa6802459e87d36512bf6c6a4fae1dd8b0b6b1e",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "et7stxgm9x0c89srq77j9acrxoj7w59w": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 6,
+   "tool_calls": 8,
+   "turns": 1,
+   "trajectory_sha256": "1f99a02c59d605f0512e3300a6df4d8678f8144c6a95702d0ad5444412cf6256",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "eumjfv499hqkjq9aysg7wwcljdz1kzxp": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 15,
+   "turns": 1,
+   "trajectory_sha256": "093294190e550c83c3138e51712f55301692b64d2d1e18d23b4233bdfc8aab1c",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "eys54hq1hcgr5v8hbjw7ojgqrl8k15lb": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 16,
+   "turns": 2,
+   "trajectory_sha256": "bd31b0f4e8bab0c394573492048d90b864ce55ccb13ebe3f1abdd7495f00a9aa",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "f1xmqvjii4lagm1skafg7m6i2bq6zj8q": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 20,
+   "turns": 2,
+   "trajectory_sha256": "dd5eaf6a17986bfb08ea49bc93ebbea9142ae4d336a9706519c7d4561a635786",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "f46ajh50801365ww4j3ludf6obnx4q29": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 32,
+   "tool_calls": 52,
+   "turns": 2,
+   "trajectory_sha256": "4bf5bfc43efee2d61c928ebacb304b571041cae8389189543acd34004463026c",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "f8kcycofx91e1upigk7zwdm4hifsm0lb": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 18,
+   "tool_calls": 48,
+   "turns": 1,
+   "trajectory_sha256": "98661e4c8c43379c335c387e4f84d384a261e25a27e62899f157d818b3ca1bd4",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "f9f4nmpewnc3zyf5623sxce2ycrv9gye": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 9,
+   "turns": 1,
+   "trajectory_sha256": "27079ec52adebe39a8bee5f4f2d060fdda0084ec358876f0e35ebe0f8f2da6d5",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "fo16s8it4llfbp25iinnoqy5xvw4bkkm": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 31,
+   "tool_calls": 40,
+   "turns": 2,
+   "trajectory_sha256": "4a0ad3a7c57a584240072877736b9d4d5480f4fe7aa597247d7d13f744e435ca",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "g1nh2bve57pshwit97iz7bega9yuvxgw": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 29,
+   "tool_calls": 59,
+   "turns": 2,
+   "trajectory_sha256": "a579f865b224cc9c2510620197e6e38fc36dafb060f0951477375e81b6828e38",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "gffv2qqh3qtzrelqjjxp3k5ag4hoak8g": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 8,
+   "tool_calls": 7,
+   "turns": 1,
+   "trajectory_sha256": "91b86afa6005bf384e04b31c8b3ef219b16be83c0a893c29fd82b82b1ffa8244",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "gjftk4z7d97vrtgen1zrwgde7gnd9yrw": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 8,
+   "tool_calls": 8,
+   "turns": 3,
+   "trajectory_sha256": "e7340ca196e708941002faaaa20dc431d7c50022437429f0735438667a838cc0",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "gmc2np7jnwpsa84y5n9wp6jl02dldqdz": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 52,
+   "turns": 1,
+   "trajectory_sha256": "42d321591ac22a463c6c4c45f1c1610589889b3b94e469fe3bc2aa3fd41dcbfd",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "gme3kbqq907dakq8e506ldwjnr6329yk": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 19,
+   "turns": 1,
+   "trajectory_sha256": "c8afa553b55e40f55012befead3224a353469e8287ff5c41387e96c8378c2d8a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "gmgo6shhmom2aqalb8xjmsup7h7gs7q8": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 24,
+   "turns": 1,
+   "trajectory_sha256": "dc3289b20ff939185ebfeea878d2679ca68aff82a471720b261e5fd1d23cfa9b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "guamqvc2my99d175295rix6lg77g5ut8": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 19,
+   "turns": 2,
+   "trajectory_sha256": "0d7c09f0729e851a616421a7ea05b6e104ca5ff5328820caa71d776b5c848a2e",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "gvpyc3xf88v5uxkjufwiicqank574fa7": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 28,
+   "turns": 1,
+   "trajectory_sha256": "befaa481d601193c7a31fc51f03ee544ae49956a1ee3db07bc8ba1fafdb4ab9b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "gwm0t6t633vht8xqaxerk54v0cxe3qo6": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 27,
+   "tool_calls": 28,
+   "turns": 3,
+   "trajectory_sha256": "43ff308c94f4e68899218790da1b113ec37f4f5cf2e71dfb1467ef51e58876e5",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "gy9nhpdqzzthusk83x7qheh1fcven5we": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 27,
+   "turns": 2,
+   "trajectory_sha256": "8dc06f4d7db3103f782457941477572bf48e18c17671a370be52cd69d2f5d3a6",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "gyqrxyyt9e2hp24tmxzi5oh0iun55fzb": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 17,
+   "tool_calls": 21,
+   "turns": 1,
+   "trajectory_sha256": "1a6889d807418b83957cb73966d85f0218ea9f0a4cbfff7cda6d8c8032e041d8",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "h0cbo1srvebxaems9olz4d0hupw7yxti": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 6,
+   "tool_calls": 7,
+   "turns": 1,
+   "trajectory_sha256": "d6fcb6670aef8e541133e7f20d00d6da57e386700ea9d66b691e374ad18ea404",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "h2c1qph6278mirma4i1t03wfclcgitx7": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 13,
+   "tool_calls": 14,
+   "turns": 2,
+   "trajectory_sha256": "df762870aa3dcd90c7048ab19379810ba0ddf750d99b5f281c13d1bb035b6ae6",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "hbo7e2mnvljwguulkfwvcl0yalq28jjg": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 17,
+   "turns": 2,
+   "trajectory_sha256": "a5bf38091634bf178ce08ed58808b6feaeafba15bc9232d77c643ade8172989f",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "hhbm1gdfnfd37j08e6l38zaazhc2rgc8": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 9,
+   "turns": 2,
+   "trajectory_sha256": "5a124845e97340ee303a8ceafa602db7d10c6307af1dd9aea359225ee2d60a5c",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "hhfvbiikipxehbzb6ow0mhz74zqhvhpa": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 50,
+   "turns": 1,
+   "trajectory_sha256": "1e6c662dba411f6b9520edd9ef6255615e814c3c520dd1acf3c6b37485f62798",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "hu25esgbm5zrvjop82nnxjb75wamt71n": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 41,
+   "tool_calls": 53,
+   "turns": 1,
+   "trajectory_sha256": "3003aca7210877f7fb11461d00c23bf496585d288f6551dff318286a68f03400",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "i01k69tjg5ssvkvglqyyagqm1yanlkx3": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 18,
+   "tool_calls": 22,
+   "turns": 2,
+   "trajectory_sha256": "ee11ce02ceb77384d5a493aaa8c96907097d189efe277c1b82541502b634a56d",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "i0qqlmfpclo3fyd3730qk1y3cht5nt5x": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 17,
+   "turns": 1,
+   "trajectory_sha256": "35950603980b93741ae5dd07846a290da15e70675cae66d3c55cd06177e429c1",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "i2zrm8md02ccv0sbem36xx3qhgt62htq": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 23,
+   "tool_calls": 30,
+   "turns": 1,
+   "trajectory_sha256": "2e5411a5742850181a000edf6f39c7f960cff715d648a69545dc934f8e24a180",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ijkgh7gogcya70pt58b52kc9b4qegwgw": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 13,
+   "turns": 1,
+   "trajectory_sha256": "28888457dcabbaee50a54cc389c0aa3ee6b4f3d2d51a3736c587e16e144cd8f6",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ijmwrlewchockv4mlr2fjd6q36o1yqts": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 18,
+   "turns": 1,
+   "trajectory_sha256": "c9b4a4561c9d63d37503d8ca48c08f9d1c450c103134befbba01c4c3c01c8639",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ink17bczvnihfbvwcgpmuuwq7llurrhx": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 17,
+   "turns": 1,
+   "trajectory_sha256": "fe0bcaca65bac23df645cc3cd69544659e5b30c3de19414b208cf97e794332e6",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "iwav4qt8fdr4y8fhjwvr680eac89cmh5": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 12,
+   "turns": 1,
+   "trajectory_sha256": "5ebba6749ab22212b459b4e28b7b50f039ae3e5733916f670bb3e92f0652bae1",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "j8d7glahqoow8n77xayr99alixxob5jd": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 23,
+   "tool_calls": 28,
+   "turns": 2,
+   "trajectory_sha256": "1cb9d51dbd730eb71cd2397b566cb4932e3f20a0e068507f8099f9e4b2177e55",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "jbod44n4bz5s4mw9nrjvbnnhvfej2n4s": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 77,
+   "tool_calls": 99,
+   "turns": 2,
+   "trajectory_sha256": "678763992cf4f9aef96fb03fd05974b230ea30b1be19bfc89427d1e0f4315230",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "jic90kmy978d6m47brxer8qtcys0ooqo": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 30,
+   "turns": 2,
+   "trajectory_sha256": "71b5efa84956e73392efb7477ecb3fc9c04e2e5755c7c279ac6ffa59cd59ff98",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "jlapzw9w6d578rp1mkilpz81heqdtyh3": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 26,
+   "tool_calls": 32,
+   "turns": 2,
+   "trajectory_sha256": "c80d845adc9040c56472f42d72ef813f6b7eec8143d47efd88dd31e2db84953e",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "jlruet6i47vvzohm184x12btq6iyi2zs": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 25,
+   "turns": 1,
+   "trajectory_sha256": "3151fb601363d20d1ec14aaa8d8121493e2dd630599e867ac096df4b3a37237c",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "jn5wnonk035ivm384obcc9bkhfhh5y3w": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 19,
+   "turns": 2,
+   "trajectory_sha256": "a24ce42126ef4d382bebdfa7f7501a85c81e7c22057f992d269f2964aef12358",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "jr8mwefjr53o7qhis9z76a6isrg6q11z": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 15,
+   "turns": 1,
+   "trajectory_sha256": "05ac028b207347e840f55ea7e2af5fab49e132249d1dd01e4151af69d49d2c04",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "jw30hzy657hd1q8f182qugc3gtrwaenw": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 10,
+   "turns": 2,
+   "trajectory_sha256": "ae087e342d7dc3b2c378c7aa68e82d084088e3cff21e798a37c7893e867844f9",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "jx43cuiox6ct60u691goq8xhwy73buko": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 19,
+   "turns": 1,
+   "trajectory_sha256": "75b3391025895befef696d363e28a7fcb61f1dff4670b7df9d49d64f36591f81",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "k1tofdlbq5fwtl01ba5qk35isan4m69c": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 14,
+   "turns": 1,
+   "trajectory_sha256": "aeec067f9c12eaff4c529b72d9b6224e64808a7c1a3f45eebc2c1892c6cfe3b9",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "k2j67wtmvr60rnopon1qpmw8ayt1ueo1": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 11,
+   "turns": 1,
+   "trajectory_sha256": "2c6e9452e66119fa63302dfa5262d866666a509b39437d452ae224b7caf5a042",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "k2k0tw81lnmf92uiuqbdu1dmiynkld5c": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 27,
+   "turns": 1,
+   "trajectory_sha256": "41ede598ec8c1982a2ddc6c704a45e39536e7536cec9e2c26765d8e4df6c53de",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "k3tqeq479cejghjfkku2ekyi3zoznzhv": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 5,
+   "tool_calls": 6,
+   "turns": 1,
+   "trajectory_sha256": "98771733c48bcfe20e2eb0f443dc08391c43c8e1f9b2f3ba98fa8324495a372d",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "k6mc74p1epfq3g7z9n99s88ch3if8k9j": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 13,
+   "turns": 2,
+   "trajectory_sha256": "002038f0a0316189d7f56e09e29837cf8f9b0215c17cd124d5cbce81f876d451",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "kghm8s1hz8uvhopuwzr499kw7qe5srgr": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 20,
+   "turns": 2,
+   "trajectory_sha256": "75795cd25ead2716ae4bd90ae213898049f9b29167b8a6a5e1c4cf7a5e6fb121",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "kilkrgwln4dkqgkuahay59qalumeppka": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "json_decode",
+   "model_calls": 18,
+   "tool_calls": 26,
+   "turns": 1,
+   "trajectory_sha256": "c11b6eae2f298757fa4171ae4211d0df65e7b7fbcf4005f047041aa209213a1b",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "kk55ysf48u6riw9nse9lzwou5d0rb8yf": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 17,
+   "tool_calls": 19,
+   "turns": 1,
+   "trajectory_sha256": "9132ff6717c5d7f3cb87b0fd8d828e8caef3fc2a0f9cc80b790a91bc1b582a70",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "komx6n48o0r22856odg6mb7je7hf2mat": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 25,
+   "turns": 1,
+   "trajectory_sha256": "841318c0b14dcc922b25f81646037f02b81d13b282b27264836b2a26d60ef5cc",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "kp5kr2o9sqllf7xo0sry3ucca44slbtf": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 35,
+   "tool_calls": 42,
+   "turns": 1,
+   "trajectory_sha256": "e9191392cb01ab9cc3c81b0fc7c6ccae914df15401cc44d64249fc2d7b0c89ad",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "kqnhj076v6wbcxtu0sq93s0jo2851b73": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 32,
+   "turns": 1,
+   "trajectory_sha256": "79b0f5dce02ca697543673410cce4cc8876b12d1aab01556006a9870df5e4a5b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ky85ope09y45ov5osqi9ngdaxwygl8s8": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 13,
+   "tool_calls": 17,
+   "turns": 1,
+   "trajectory_sha256": "5018cef111348ed511e3b5ac8e2148bcac915e83588225ce67a6a1b100eefd36",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "l1zr5b7si7uonyai8b8rlemr8c4u3vs2": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 23,
+   "turns": 1,
+   "trajectory_sha256": "d8e88c91a9502f3cfc5402e2e35b6cde9738cbea567a87adfed65409a2cc3a4c",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "l76k1ekvr3fzb5pwgx6w1ksz88r1bmwb": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 35,
+   "tool_calls": 40,
+   "turns": 1,
+   "trajectory_sha256": "49051c47de31bae766bca83633d5cfb6fc794c0018bd596332e9c724c899c94d",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "lbif7svcepayfvp3jprrojk1mbtbuk6w": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 18,
+   "tool_calls": 18,
+   "turns": 2,
+   "trajectory_sha256": "105696b2057646b99c8faf28ae3fef9554926992c9e263f9fa60884611d5381d",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "lfqtgazkqc2jb4xnf70e2lre1bwo0dsa": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 37,
+   "turns": 1,
+   "trajectory_sha256": "079e5ec43fb809aa6bd048efd398036af5fb8bf1d92b292306c2c1422ddc8437",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "lgtwey37rnkl9u3vx4ku7vprtmbi1pg9": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 22,
+   "tool_calls": 25,
+   "turns": 3,
+   "trajectory_sha256": "44b347e1e536bbaffb7dbb9f36ae6bf52c1aedadb1d6736588deda093c312051",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ll0lbkqwl1jrw3m1rar0dwwrn2lk5hso": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 62,
+   "tool_calls": 126,
+   "turns": 1,
+   "trajectory_sha256": "939928cfc15de98447e0de1fea84b134011c8a44b6b9db84ab50b1a92455e824",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "lm5li0sw3kjza0lwz49q2tzc6hozrl0z": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 35,
+   "turns": 1,
+   "trajectory_sha256": "e0dc510097dd77262ebb7624a028eccc971eb30ceda1aae9bab6f2c1c5ce5ceb",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "lmf21y0jhoza44ior4sdux4z1vshrqbw": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 14,
+   "turns": 2,
+   "trajectory_sha256": "c1f3c8bdc055a8017eecae0ba52a13f68eb86a39581092a5db1151252db3be83",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "lrzgsssifgib8ktzo1zmb81o1va8coq9": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 13,
+   "turns": 2,
+   "trajectory_sha256": "16c859852d4e8b98284d19d8db540829e069c80d8053b9db06e034aa05790819",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "luk39aa4av4kqjqzf0qg9vrqsvuq3u55": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 17,
+   "tool_calls": 24,
+   "turns": 1,
+   "trajectory_sha256": "0fdcef6443c08b5d1a574ccc4f7748b967412001c5a88334dbbeb7fa2c5d7045",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "lw09zzmjt90ibsg8aqpzs8enub8z5mvf": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 29,
+   "turns": 1,
+   "trajectory_sha256": "bcef5ecc24f4ce9e50a64b7ca6da18e6c4806a71320b8a52df7de9ffb9051bbc",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "m3ugrz9td0klp3xmuh8mmcyz22zor3vv": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 6,
+   "tool_calls": 9,
+   "turns": 1,
+   "trajectory_sha256": "f4b84873bc36818e012ee9a2bd1534f28978bf031624619d7fab501d67d9243a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ma9opp0su08czv9cbv0tp6znify1ameu": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 26,
+   "turns": 2,
+   "trajectory_sha256": "f546e517708dd9765a01573163d480339c79d4bc766ab2661f29faa3011cd6e7",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "meenwis685aeg3o62vn9j3153aw0629m": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 22,
+   "tool_calls": 22,
+   "turns": 1,
+   "trajectory_sha256": "9b5f93c5327b92f0460f00548fad9542d5dd8a2331b86c8863be2765fc31f121",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "mgfzkik8uucu2bs2i1ivpl84uxa00ps8": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 23,
+   "turns": 1,
+   "trajectory_sha256": "5f51c760464495ae527d4568c75fc9e9d3b5156583de3b149001cddc73e1f293",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "mig15h2ddeoxzk9i65gsauo19c54uxss": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 24,
+   "turns": 1,
+   "trajectory_sha256": "b593684bd37dab4c28b5f8d947a4ddeb3c33a7361ef03178fcc53eda091ca03b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "mo44gh0encc9o1ig6xiad46mphb3pvbx": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 50,
+   "tool_calls": 73,
+   "turns": 2,
+   "trajectory_sha256": "959fc8cbab66abd48073887f8bf406b4792af3e3d71cad5e2c3d3953568509d5",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "mpbtaoique13qugd3pnel8424oay4x24": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 17,
+   "turns": 1,
+   "trajectory_sha256": "1f9e05d9c0847faa330852bb6dcf0ac801dcfe66f4a8581d539c1e23594a3ac1",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "mxuoe61uqmqy6v9d7vxd4ak7nyy4lts4": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 32,
+   "tool_calls": 49,
+   "turns": 1,
+   "trajectory_sha256": "94ed1ee0fe23de3db27a2cbde85ea69725ca820c0114b858bfc5d34d2356dfab",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "mxy7xqfda97fdaizzwji8z258cjjee7c": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 19,
+   "turns": 1,
+   "trajectory_sha256": "a40b0ccbdc6c2a31eb4500347c784785e0c59b390047ed8437e67da9ef2edbdf",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "n041czei77nurpt34562oe6dj3sbxd0r": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 22,
+   "turns": 1,
+   "trajectory_sha256": "e63a89270374f7e065478a238da583307d40febd7c07c613a4283f8f12bb1cfc",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "n0917o77q60ejxvhafyasemoa1kr1miq": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 28,
+   "turns": 1,
+   "trajectory_sha256": "e0f8c8e63bccb56d05d1316c03fc1862d23b4f48b957e51dc96168d3aa931c4c",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "n1fh0bisdqx8nh6z4hcsn8qunofub84e": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 13,
+   "turns": 2,
+   "trajectory_sha256": "cda9191a1c4b24e2201668636614916463cf3aa42417f8498eceb8a26da14b1a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "n208hozr4hs8bhofzlld6k9o9j3newdq": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 6,
+   "tool_calls": 6,
+   "turns": 2,
+   "trajectory_sha256": "aeb9f77c8cee2c5011d074992bce23e9d047b487739d93c2fc1b8eb35934e4dd",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "n5a93dglcdzp6m4j8vd3ss1gfnaelp0z": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 22,
+   "turns": 3,
+   "trajectory_sha256": "1619c140f780a198f43063f218fcfe355f4e3a48a611376e5cddd7d4236cc20b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "n67vp4p7zo4mqc5ypr2oj99cgtsqc6z7": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 13,
+   "turns": 3,
+   "trajectory_sha256": "eb63d200cf837b9a252e684d665761d314dc0078219329b902493a9713bbc6f7",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "nixagkbd9wygx0tulxbg79uf0jhwvydf": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 4,
+   "tool_calls": 6,
+   "turns": 1,
+   "trajectory_sha256": "e05f7d360b0c354c987b50e9eabe82ef864cfd6a6b2712ff5b574c9f83f7f9af",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "nkaxnamns2gnt60k0u6sm3isn2nsyb9w": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 19,
+   "turns": 3,
+   "trajectory_sha256": "0910e1232861ce0f44c57353da84ab167275f37cff3aa764369608cb5fe1f529",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "nmua7hksm7alm10ijknqk9f5zy6avwrg": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 17,
+   "turns": 1,
+   "trajectory_sha256": "10aba7a117581f1fe69b76c4ac7b4faf4d6647471c193d1f707c05e171853f32",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "nmwt6qqze37c7omgiu1al14lg2qkbxkk": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 18,
+   "turns": 3,
+   "trajectory_sha256": "237fda9e3f2902171d12a507d4b6e25d0af0d08ecc4a4c3bfdb577d3cd7875af",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "npds17ou9ayiekma16drhqvrdtc2dpmw": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 53,
+   "tool_calls": 95,
+   "turns": 2,
+   "trajectory_sha256": "16a8ab176f191009277801e19311a9040adfd8d7dfcca88ddc9817026d0a728f",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "npqcyrfoc9q6420jjb1u33eb9r8esfaz": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 14,
+   "turns": 1,
+   "trajectory_sha256": "4b5ccdab1be9f1ddb62814b0fb3581bdeb249f71f74a453d2c47fe19b6c9ad02",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "nsq041dycmqcyhapabza20q8gdmy00jw": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 28,
+   "turns": 1,
+   "trajectory_sha256": "e8e022a9111d4e9f642185beda759e11b2438a3a9ceefe25a5f4cee25fbe3892",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "nvqm7pyhq9xcbbbsgxfp7ibt3414k49c": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 28,
+   "tool_calls": 40,
+   "turns": 2,
+   "trajectory_sha256": "7267a6691d1938beea5cb97b204c1a9128a3247d98755099c56a33411eaaf374",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "nyk7nfptv6aa1qkxzsno9rjk3x02zi2k": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 24,
+   "tool_calls": 29,
+   "turns": 1,
+   "trajectory_sha256": "92cd9d73575206cf408476437b2174e25eb6a457d2f398ba43bbcbaa2cf0a4a6",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "o0b1oq4uzbo93acfumakbr6s1dsqscvy": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 15,
+   "turns": 1,
+   "trajectory_sha256": "03a889a990b0bbea1c4ea29d29036ea8b232d2a89a96a387c86f5295d67d1284",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "o5tk7s2wloa4nmkixmi579bn2sjyht86": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 14,
+   "turns": 2,
+   "trajectory_sha256": "84bbe78e541334cbcee15918db06b5b4ef82dea69527a891957c7f01137f2775",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "o7x2199uv62g1yolnqo9d9gd2dfdhfiq": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 8,
+   "tool_calls": 11,
+   "turns": 1,
+   "trajectory_sha256": "4f99b73240e3428d648d3495085fc86b024fa1c617b347432398e3843151e350",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "oeojdfl6hvtivziq5jogf4cfu6r435ra": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 41,
+   "tool_calls": 59,
+   "turns": 1,
+   "trajectory_sha256": "af80a6948875b66cc9567fb0635e4ba720d5c3f2fe977bbb41a4e7dbc555d46d",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ohbbflpswztrgupgmdo04tqxgvpqa2jd": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 20,
+   "turns": 2,
+   "trajectory_sha256": "b91f6e3a9bb535abe7d94389d39cfb6b5164e88e949470e9f887352166617ced",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "oilogq8kzal71foevr8vhr7qlodn7706": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 7,
+   "tool_calls": 9,
+   "turns": 1,
+   "trajectory_sha256": "585cbee9dc3774a7dc3dd9be6be1183649b83b14c71e61f1c3ad634eb36825f4",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ojtluhmimjcoijcdnyebfh28wtalaznt": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 23,
+   "tool_calls": 29,
+   "turns": 3,
+   "trajectory_sha256": "8bc9e98c152a8664d25da060a0bcb112ab26b866e0df59d8e0de3871ed6f55ba",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "olrctvz0ini4jjrwli8amaeermdnrx5y": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 26,
+   "turns": 2,
+   "trajectory_sha256": "2b0a68047b36c034632b6600596e1e9f6bad3c78e16bca58e14282b90f6333c8",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "omlmrwgnbjynd0fmrq45dm5iqsibdrq9": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 22,
+   "turns": 1,
+   "trajectory_sha256": "2c7c5928b814f6366d1bd28cbfd8760c97e3316243ff977d4c98e7d3b377c098",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "op1eexft7z02hl43qzakbzm14xqdvyqp": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 18,
+   "tool_calls": 19,
+   "turns": 1,
+   "trajectory_sha256": "5d79c2bba74d4ffe649c0438d36383f68bd7f7dc90e0c40a6ac7f849b97ae42e",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "oref7srqdd10ok56l17218luvz83pm6u": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 7,
+   "tool_calls": 8,
+   "turns": 1,
+   "trajectory_sha256": "d8c3c3343339ac122d1b29adec2df9c3f8ddc4c51e11a8bd00dba4a4bcb99e78",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "owtnwb3tent7gszvoudwgfyeqbvvtsvu": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 34,
+   "tool_calls": 36,
+   "turns": 2,
+   "trajectory_sha256": "14c29b6b306770383cf677c590778e3d1e945ca9bfae9a3b93a119a0d2bd848f",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "p1xng1vauu3borka1rdw5u9lk4ba3p99": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 28,
+   "tool_calls": 43,
+   "turns": 1,
+   "trajectory_sha256": "0a41b1bea07e15695f5e07a7b2fc09a94d5766743aa162db4cb2f59cc3ed5df9",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "p4ox4swz5yogv2i7dw3b9zvkxmn8bwpw": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 40,
+   "tool_calls": 50,
+   "turns": 2,
+   "trajectory_sha256": "bb3e3800e66192d65fc5f6c058fb3bcdaf4178123e7bb413e95bf0b59abe4f80",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "p57prwimm4z479o43nx71e9ljbg6agmi": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 28,
+   "turns": 2,
+   "trajectory_sha256": "eb11c713ecb69d04fe679c7e6669e9148599d7250c9d7e9067009f5e45031dfc",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "p74zxqtt62p61onwisnlqm154tohkqzl": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 22,
+   "tool_calls": 34,
+   "turns": 1,
+   "trajectory_sha256": "9d998c6f70435f74feceb57e9a70d914b1c21f15bb345f0aa60685ada28d9e6e",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "p79m5f98g62yjdpwvjl4o9qmtz8sglt9": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 30,
+   "turns": 1,
+   "trajectory_sha256": "5a70b8a4e27cdb3e98e84912cc1ae4a37d21086f18381ddc6b1ad49f16e2fb5e",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "put8g36qm1bi3ozpdufsqyo49xl3gf4f": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 17,
+   "tool_calls": 25,
+   "turns": 1,
+   "trajectory_sha256": "5cf4ae9674a37c4f15c1c71c14e4bbb8feb2d29a5398bb654743a694bda5ca93",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "pv37dy0tbs2t8r3g7zieu8k8exrjh18r": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 18,
+   "tool_calls": 24,
+   "turns": 2,
+   "trajectory_sha256": "ee7817baa67bcbb585d381ad06b236f0437d706ea19aa614eff1f465ab85c7bf",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "q4kcx9zjibiyf4qesgwa9brqo33pqmvj": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 22,
+   "tool_calls": 22,
+   "turns": 1,
+   "trajectory_sha256": "04480ad2b2f287ac76529158b18e0bb745712e161a4a41176db95e95a39d9326",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "q7hrx60wo6cfxqcce9rfqy7w7hatuaa2": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 27,
+   "turns": 1,
+   "trajectory_sha256": "fc60434a7824df70b8240e48095e34c4a0e3bd6fe95f9bff33e18fd03b845b05",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "q8mkpwhs06pq9zufys0kkwkx1sbxzla9": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 13,
+   "tool_calls": 18,
+   "turns": 1,
+   "trajectory_sha256": "eba782f41f0cf448177275ba888b6ed038c8e6984a3e676ad4ed037859a59cb4",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "qbriawb9m8luew75lb635rilt64s54gq": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 17,
+   "turns": 1,
+   "trajectory_sha256": "c842224e314c705e7f9a659b3ccc323c19af0f2de952f60edbf6b34ac3e3036b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "qe7cebmm4lvagdsf11wxu7g0ee9fi229": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 47,
+   "tool_calls": 70,
+   "turns": 1,
+   "trajectory_sha256": "5971d39015a2c88dcfa0b4989a9d347b7b3601fa1e7f8d8856e50af70262485b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "qfuyilzykmbntk6wrdn66c1fbm11976m": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 13,
+   "tool_calls": 19,
+   "turns": 2,
+   "trajectory_sha256": "ea268dbfce29879e934f6c0eba4f35c9bbeb9c7ca934ec06ab5a1387339c9d45",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "qh06icg5uimrive53bmj5om1b6wdthmp": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 13,
+   "tool_calls": 14,
+   "turns": 3,
+   "trajectory_sha256": "d7de4d203953322502157590b3421d924cc87b1742b745a8959903dac7c275ef",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "qkp4fyq06f1zjtdhe62a5s1vaaxkznys": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 26,
+   "turns": 1,
+   "trajectory_sha256": "9dca01c85d490f3dccee8c3769fb664e7d324b6b73d351f1a5fa3b63e2efaf73",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "qm3wi6kiag9ptj0mr0h5mzcox7skwimf": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 17,
+   "turns": 1,
+   "trajectory_sha256": "ed72ffbde49dfd2cddf9654c6e6cef210d05e8445e879c9a6437b931eafcb90a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "qmyzwm4ah8fzqlm4prqd0x58og5sxw6x": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 23,
+   "turns": 1,
+   "trajectory_sha256": "812eb13c43f08ab1f36f90c23c17fd6dd3dac3d98b32fd4b65e60f609bba77e6",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "qp7qa45pj4cjx98l81s0ykmzhdyhm211": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 18,
+   "tool_calls": 16,
+   "turns": 3,
+   "trajectory_sha256": "0b2a2a9609ad972f633c314a0d5a2c7ead78f12aed8e584af981b1dd0dd86dd6",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "qqe3s4u3mskbga8zs79b0zmlnlt19e0y": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 29,
+   "turns": 1,
+   "trajectory_sha256": "8d44c6258f5447957fd6c15a7b8515bceb087198dfbbcb5a6b19dbe1893e23e4",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "qqmn3p4zyjv945lu0r8f2jkw398rhafo": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 41,
+   "tool_calls": 47,
+   "turns": 2,
+   "trajectory_sha256": "6887024419b0d0b200101d97223200f51ba958ef904c6dead40c2154b847f5f3",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "qrgthur2v6wtd2d96n7lyx0hu732vql4": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 30,
+   "turns": 1,
+   "trajectory_sha256": "7a17b48687d6694bb7e6bf6c825903e1e3b871a319be990e7556da72cd5ab9f0",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "qrld90pa2czg3gbocixopbwn3a9xilot": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 24,
+   "turns": 2,
+   "trajectory_sha256": "4d33d76122dd7bacc34f92fe73fff4502dbceb03df0c49a15c97a077c429c912",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "qwvy0v6sdbb4isfn4l7w1k8z71su2qci": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 8,
+   "tool_calls": 8,
+   "turns": 2,
+   "trajectory_sha256": "45acc231e9bbc23d3a50077e2fc69dd31c77b0dcde3bbed94bdec292f7fe5a6a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "r2wievuxmm7ot2dxemf4pi1fxfqy13br": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 4,
+   "tool_calls": 6,
+   "turns": 1,
+   "trajectory_sha256": "4ac92ceb86ed4efa7533ecae69654da6e00572e1b72303e4837acc44beffae50",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "r3gaz7ie1puklvosvl8rhqrtdb5zr10w": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 21,
+   "turns": 1,
+   "trajectory_sha256": "5ac67a6f46238737c6276e6e65ce2943d58351a7699c8f2494f7d0e640832448",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "r3yd8qhdvc0ma2knw9843aprsck55v9j": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 18,
+   "tool_calls": 30,
+   "turns": 1,
+   "trajectory_sha256": "e283d5fd0dc11adf21a6dbb71383166bd4a87938cbbd16c24aa6386b49aa9d68",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "r45efowtr2b8n5sphd1tghqfifo8dod2": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 23,
+   "turns": 3,
+   "trajectory_sha256": "4926cc57388af50ae93e8dd1d20d788406f6f42e6eb0971f46e2bbe9205bc921",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "r4xh8wk3d23jpvok4ucl8x3sg71ur4aq": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 27,
+   "turns": 1,
+   "trajectory_sha256": "44d40266101b404b55c21eb9106a9ef28d30cb4a74f37b97b551f2b8ee1c2411",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "r4zmoq0vhohoty9t00tmggjbbzen2o58": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 31,
+   "tool_calls": 42,
+   "turns": 2,
+   "trajectory_sha256": "a87064562ae4387d730e31ef26393ec2a3814471c0e7dc894450c9458ec2228b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "r5yq9utxerchgxq13kn57vt2ngn1j3bq": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 17,
+   "tool_calls": 27,
+   "turns": 2,
+   "trajectory_sha256": "4ce844164ee6c5fe8dae1c4458de495ea35889c6ff5054b14b1ff20817139957",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "rbsf2rjqvt552pbv2s30erdk5nwfg3lz": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 6,
+   "tool_calls": 5,
+   "turns": 2,
+   "trajectory_sha256": "9eb9e85ba069efc1def34a6b1bf46b89328c937ebb089f69c054d2c9a93a2f1f",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "re0mlszlv8vub1ca5x1zbwgo3i584y1u": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 22,
+   "turns": 1,
+   "trajectory_sha256": "7efd46b5f75efd20a9fcdfd10124c5cb3a6b875e09431bd9e8259c5896355ab2",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "rf5li75wa6h5rxnuhblwkcuyvb7bfmn2": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 26,
+   "tool_calls": 32,
+   "turns": 2,
+   "trajectory_sha256": "682a598a05716299c23ae31da0a427aa38b3f632a80ae3969d096b13e961647a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "rg4lclqaefrs7px67bygtvtxpk9ret17": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 21,
+   "tool_calls": 25,
+   "turns": 1,
+   "trajectory_sha256": "a96a38a1a895c9b1481918d93939bffa1d46b1f54f4e705c02b4b97e5c637376",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "rhcram6eh9261tya0zgf5jxxdu4vnx58": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 26,
+   "tool_calls": 26,
+   "turns": 3,
+   "trajectory_sha256": "21e62bc6d3966059c5d8149da4aa53861b1e85cf837824b0bb6b536878b1e200",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "rkk3h97fwcfstp4xze19i2aid0gg4c29": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 19,
+   "turns": 2,
+   "trajectory_sha256": "ddd35c2668d5d98432d91f0045a0d7c1ea6ea4ac4f2638f1f085b64d6413a26f",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "rl1yw3m0387q16t8tm0wv53qrhcdxkkf": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 18,
+   "tool_calls": 22,
+   "turns": 1,
+   "trajectory_sha256": "c5155150845891e45836c170320f6b4eab48abe8c2c726e6f4eb2041f57aa424",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "rmhazfwn9rm49psyryg45koej5ua4xx3": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 27,
+   "turns": 2,
+   "trajectory_sha256": "b2c0bd5f2a70adbccffadb6d7b129608607d2ec5f33762deed01240f65d562c0",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "rnmxr0yommauh6e2i0js81ry6c2luonu": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 15,
+   "turns": 1,
+   "trajectory_sha256": "1bca05d158d1bb88d475b6a0dc79b7374b99cdc9dee56b63af012a0825318c4d",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "rnndi3tg633849xezveqbphgrck7uxd4": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 20,
+   "turns": 1,
+   "trajectory_sha256": "1374595ed3f1cf7168f328508d556be93eb95ca2c4ee94688c177a2bec1a76af",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "rqxcehn80nsw2nusb60sj17pujecysuw": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 22,
+   "turns": 1,
+   "trajectory_sha256": "f8369b261bfca514bb6d6b00a1f4e3f88218422373609df47b8ed4b516334d97",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "rxpin0e540892k0tii18szn28hp9q2a9": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 13,
+   "turns": 1,
+   "trajectory_sha256": "54f73d48d75234f73da9a614af78cf31a66865aa391d44145496bfd7b2370baa",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "rzh26sgdiu5ehm4tme44ujk1fgxxe6sj": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 23,
+   "tool_calls": 26,
+   "turns": 1,
+   "trajectory_sha256": "d882e466b2f683620a2d9c51ad66b0a8f3b121f82456a59e02fadb0982629090",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "s3cjpf9sggb6xglxbksjzud8eagncmto": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 20,
+   "turns": 2,
+   "trajectory_sha256": "33b48b1435e6c2342b6dbad63dee0887d98977b5c355b3e00fab01c1a27f94d6",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "s41rzxead78al7yyjl3f8cxol17qt1wl": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 6,
+   "tool_calls": 7,
+   "turns": 1,
+   "trajectory_sha256": "e7a810c0bf39d3ea583fd43e40f85cf50a75434c36d54bde9702521d32b964e5",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "s6r5pjxclah4x1espbk8l4p8jfmbf84e": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 23,
+   "turns": 2,
+   "trajectory_sha256": "15cbc9f133b200bfef3777de45dcd442305e672a9e206fa262c16285cc2f5dad",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "s8kbhzwm140x9yz91ptrqcdbhhz9nrqo": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 22,
+   "turns": 4,
+   "trajectory_sha256": "61e5b4c66768d21a55be77a010e41e5690321a3c28056688c6934f90818563fc",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "sa1qxjvg7t68yggm1de49fgng1oy349g": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 14,
+   "turns": 2,
+   "trajectory_sha256": "d1745ac476edf65539aa05e8ad3167a167308bbcbc5c718efb787aa711e0002d",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "sb3ywlni747k44ncqgqp82bi6jod2cpv": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 17,
+   "tool_calls": 17,
+   "turns": 2,
+   "trajectory_sha256": "13c0a9013538f322813367b060bee326fe4edff592ede9a53db4c53603e2f39e",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "shrqty1w2gajyfszar1cfs6e92lrtuj7": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 13,
+   "tool_calls": 17,
+   "turns": 3,
+   "trajectory_sha256": "bc0b26cd7406e18febf3813479f4cd58080b1789845a1537f72deb728734a4de",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "sjre7x0lroe0o0prvi6j6kacqi1ek3yv": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 13,
+   "turns": 4,
+   "trajectory_sha256": "06e5c5d94edbc1f19a56ceaf161b67fb528088013c5802add51b3f8a1fff113b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "slgvzd5xvj7wvpt7ddz15knb9mdjqlmk": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 34,
+   "turns": 1,
+   "trajectory_sha256": "075ae44fc86edefdaffa02ceac1b92b70495e3efd292d32b0a8ed3398ab0c625",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "sqiyvr04nc84nfan8ukbuuobzmkdhlze": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 13,
+   "turns": 3,
+   "trajectory_sha256": "fe9e789593a082a85236013afa25b9409c2604106ac9a70d2dc4f4d4a78eb84a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "sqp57pchikxl7cdimwqdypwvhxcxt19l": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 13,
+   "tool_calls": 17,
+   "turns": 1,
+   "trajectory_sha256": "b3db1d964ec023f8e4401d3e96ed6dfff4db11e4577c68875d591f42276ab129",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "szotuwliho3w59n22bbwckd9mg4h32m9": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 33,
+   "tool_calls": 50,
+   "turns": 2,
+   "trajectory_sha256": "c6235fff61d6cd8ebc0a8f8ad061028cc7ee8fd98870f4ba40b76ffb0414b3b1",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "t21fehc6mmn11yz77b4f7fmny3yep9ft": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 31,
+   "turns": 1,
+   "trajectory_sha256": "108abd198d47a874ed1329c30703bec1707d97e2e9d1aa9eca3235c661830744",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "t2857dlgtxsnaqt9ceckvp6740d41rg8": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 23,
+   "tool_calls": 33,
+   "turns": 2,
+   "trajectory_sha256": "1c4b3badfa37e75206717ff27d5b770c2c9cf5765f74b30b2da53f2c9e142128",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "t5n8q4soiomwx99pb3tykikx6nbs8j9e": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 8,
+   "tool_calls": 8,
+   "turns": 1,
+   "trajectory_sha256": "8764353d9a9d777673bc4f8b8ec5d8156ffed6f5a4afe943baab547fd2fded79",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "tja733mjdll9zxp2tbc9rs5r7ym2hm5y": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "json_decode",
+   "model_calls": 16,
+   "tool_calls": 21,
+   "turns": 1,
+   "trajectory_sha256": "bce1a7ff27ac650fcc7e34cd6a13abec2ced827ab600fdb26c64bdf3834f7e14",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "tlgxvkbfflnikgrpn0vh841r1bjoas2u": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 21,
+   "tool_calls": 36,
+   "turns": 2,
+   "trajectory_sha256": "364103a0847dc4cc845441436574801e7709a6d1897df597539b3fd67376113c",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "tm7tlxx1l9ve2881pgqzjedx8c6v8thy": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 14,
+   "turns": 2,
+   "trajectory_sha256": "297ba11fd3b56478c652c08f4ee51818a9a6643ecb80a7b132f63cdefe53000e",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "tmiwn46wpbto8fl43ahtn5r7ubqyh80s": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 20,
+   "turns": 1,
+   "trajectory_sha256": "5067163c0b833ab4e5f3be11fc77dd65940ac38b5a5fa14b952e22207e354093",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "tmqgo2j8yiemncsi5liuqw7wvp54qegn": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 13,
+   "tool_calls": 22,
+   "turns": 1,
+   "trajectory_sha256": "a86944c159d78e60193a4e1db5fbe5fb36db2b694fc5ab66b5e2c58e357d9fef",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ttlmzfmc34nqx6n7ro7jysl6u7wzdiw5": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 16,
+   "turns": 2,
+   "trajectory_sha256": "e277fbe54c5c5cd0634812356ff293d765965efa63414f7b2149e3cc79b05550",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ttt6m494w7i2zp2o1wvtdecjshlnidkz": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 13,
+   "tool_calls": 17,
+   "turns": 1,
+   "trajectory_sha256": "e2e18cda6bb6dbbfa1513bd779e465623c47442c86e40c32764a5ab45da2282c",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "tw3e7vzetfr1cl3q0ju3fga8xhjy3b5v": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 15,
+   "turns": 1,
+   "trajectory_sha256": "8ae24c1eea309dfcb105502547d72c3b7dc8f78e798e655c29488757ab95a46a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "txz594a45qony7o8bckdiq2kz1jrsbmy": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 39,
+   "tool_calls": 49,
+   "turns": 2,
+   "trajectory_sha256": "b55ca4419d96abe502ddd58ac2691ffd5c6bf8dfa9957a3b5f566f034eed1c72",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "txzho1wo96xht2mdk38wvx53ljfapff8": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 11,
+   "tool_calls": 12,
+   "turns": 1,
+   "trajectory_sha256": "6f93deadb2a17520b175293930dec9b21d9f1deb3498706b3fcec9bbad92f206",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "u0gvxvihipi6d54z00zegt9hcopq8wx8": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 25,
+   "turns": 1,
+   "trajectory_sha256": "60e8115ed1058bd05912682bc5fc0d87c9442b1a104e7d5799d8c2f63cb8fd46",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "u1cpefv87aqlo7zr260kbysbkxhiq7l0": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 31,
+   "turns": 2,
+   "trajectory_sha256": "ded90c81c1c79040d8082a0942bbe23127594ae63d884e8f8abf9a156c7193f4",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "u2cn7wqc8ee89cnqni87sj0c5me0oduw": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 14,
+   "turns": 2,
+   "trajectory_sha256": "cf8313e83107f1e5143a110e9331696f313645b42826a70bb7112455322e6d4f",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "u3rl49fgan2cyed3irvo9n7vgaxzya5r": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 30,
+   "tool_calls": 46,
+   "turns": 1,
+   "trajectory_sha256": "42f0d0a17070fc918047e5c015d27e4ad3c43301cf52ef12a449f1e67ce7bbed",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "u43jqirht2zhl5inrr0ulowgn51kldx1": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 5,
+   "tool_calls": 7,
+   "turns": 1,
+   "trajectory_sha256": "b821f23fd237509faf24b6316fda0a41f560941ac8992c56b8efbf187c8dd382",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "u4h0752tz5utylncojk8g6di7u0n2zai": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 22,
+   "turns": 2,
+   "trajectory_sha256": "ba90b67b75dcfdd647fd6aab7f9fc917027f4cc2d14b079645c73afe8fedd1da",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "u4towhdw873r2vxugnn9f7lkjfxiq3io": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 25,
+   "tool_calls": 73,
+   "turns": 1,
+   "trajectory_sha256": "f50e2ab1c147408066a655b6bebbac1b11c550e0cefc44e3eb0f566192dd4499",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "u5lm22nprtbah1ejy0krgt3h1gon53qk": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 32,
+   "turns": 1,
+   "trajectory_sha256": "f0b5778ee8120499ba11b6817d29942579145100e743778a83802164044e50f0",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "u6inklnf6te4i1te9111xbcsn4g5stdg": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 24,
+   "tool_calls": 32,
+   "turns": 2,
+   "trajectory_sha256": "ea603298dacf72ef0b1e7ecad74cf3428dbf199439737bed9514f710d0c3c322",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "u7p37sjp44m6u6aw614wqdoiak6321iz": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 18,
+   "turns": 2,
+   "trajectory_sha256": "1a75a9e669292e10a1b80f6bdf685125063456efc70c26d0fe0abbc0c8669b56",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ubj1353pus9tbeyo5y65um8ax6hi5tdr": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 27,
+   "tool_calls": 38,
+   "turns": 2,
+   "trajectory_sha256": "30fdcd9198a7cfd303bc757fae2e1ba3c9c0897ea0e8fc5f8c58b8a534ce69c2",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ue8rt8u2aamgurtgzbjq4eq0hmhs9x7p": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 30,
+   "tool_calls": 39,
+   "turns": 2,
+   "trajectory_sha256": "7cacb9b1c56101a2e9dfca8a93b554a9ccb5453d0adf2aec0dfa58d27b702bd8",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "uogj1uygokmhdwacq7c04dzjk84tyvcg": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 43,
+   "tool_calls": 63,
+   "turns": 1,
+   "trajectory_sha256": "3abb8861ac2b6691289ee13bdd3498957e8d78fa2ffac1aefe64793f1573f158",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "uovjgr7l0s88np56q1cbrr5y7eapmrfz": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 19,
+   "tool_calls": 22,
+   "turns": 2,
+   "trajectory_sha256": "674d519442182609b980b356cf68e79eb86a3fbde7dedfa32c02fa57ed4296ed",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "utwttb7yisr59c8zvh5l7prazp9hx4we": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 57,
+   "tool_calls": 116,
+   "turns": 1,
+   "trajectory_sha256": "44f6eca394ae0c5ab20265aee832d47ec9fd40cb69adb6335c5e2bf7818076c2",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "uu2s5d8f0ssiw6yekgyfj1oksy5mr66e": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 18,
+   "turns": 1,
+   "trajectory_sha256": "acddf359bbe750201e5dfe38d0f94f98588f6106d40c77992e358742373821ac",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "uwf84mrxqann4ciuviqulfsbrobxc9xd": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 27,
+   "tool_calls": 41,
+   "turns": 2,
+   "trajectory_sha256": "22bf013a176603e94b8273a1a08d80e10a350e80a1a9451cae2a4320b4b07333",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "uwpkvh8lklfkd775u60axja8gbm350y8": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 29,
+   "turns": 2,
+   "trajectory_sha256": "b40f1caca84f6427e31e6ed86b0f46b3669af06f282b195522fd3b478ad1ccdb",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "uxnhhs1hf3720ermufto0bzq1duieaeq": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 26,
+   "tool_calls": 32,
+   "turns": 2,
+   "trajectory_sha256": "86d2f79ef91da4b469cdba44d92a8fef253f7d874b7ef936aab90d1e7e32ce21",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "v41yrv19i540y5w6r48pss1228ig3r8t": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 8,
+   "tool_calls": 18,
+   "turns": 1,
+   "trajectory_sha256": "9cdc46234566358a47b48a9260a9f63dd36d551b785ed1c6f07c5795d292a7f8",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "v4o8ca4xrkdfwttivls8cosr5bzhs5ao": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 16,
+   "turns": 1,
+   "trajectory_sha256": "ec04f84514aadc2e514380be2c1b95b39b308246b0324263868e9e9591c92707",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "v6qz61xrcmf814f0jas1yl03iwp9vk8r": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 6,
+   "tool_calls": 24,
+   "turns": 1,
+   "trajectory_sha256": "be557aae2539bec4cacfb973be19cfa4533966a8788482ee2ce7801137782664",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "vbd9jp4al5p9qs55kd01efe7ogz71zhv": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 30,
+   "tool_calls": 54,
+   "turns": 1,
+   "trajectory_sha256": "50f5dbb1f5e0d0f81fe249c1af9c1ea8ab489c39e267e79f9bdfaede599c4487",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "vetsd801yvmlic02b05r78u0d6c1e2zj": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 23,
+   "turns": 1,
+   "trajectory_sha256": "259b1dc86c47a362d67bf5e58cf1a379a4cb9126c2be8efb91702f86429ca9f6",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "vkx4qyaxbjuj1jawo30koaksapnvkilu": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 25,
+   "tool_calls": 25,
+   "turns": 1,
+   "trajectory_sha256": "1fdc351cea72fca333438206d645bf294dad6ae9dd040696be3511d31f901dbc",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "vn8hp6qv4wvzl8dnt0g6k52f1n1jmwxb": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 9,
+   "tool_calls": 11,
+   "turns": 1,
+   "trajectory_sha256": "78403e2c8ca4624b765ec7cac362044adccf9fc186d78d15c40113cc72618eb2",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "vu3ntihthvu8r8nlllq8nwnbb3b7b1st": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 34,
+   "turns": 2,
+   "trajectory_sha256": "77e6ab92a9af7d787bab79877cf4c3f4cb40023aac014e916612e25e63ae086e",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "vvx7klh9z3h3t4zliwvp8zrant082wc5": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 26,
+   "tool_calls": 34,
+   "turns": 1,
+   "trajectory_sha256": "0273fbf93f0da7cf5df5cf583153148a9d7c7ed4abc8fc070d8308a346f4d5aa",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "vx7n7cc6veb0f1138lea8amwg5j97bah": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 28,
+   "turns": 2,
+   "trajectory_sha256": "ea814a1dad68b96e8afa716fb85ac13b3232b0a3b822053447fcc98f0ba9bd0c",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "vyfj9m7ocw0kyoyc2efotd0pf5i4aqfe": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 17,
+   "tool_calls": 18,
+   "turns": 2,
+   "trajectory_sha256": "9a2d1683084c9162e58177da65aa3cd9462605dc3b85f63d9647e8f5483200f6",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "vzumpdxa981y55dx66plmcdw6jweykks": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 19,
+   "turns": 2,
+   "trajectory_sha256": "717d295c000b0ce92a0a774a4bb077d7236c80bb9475acc00a32aee4780be90c",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "w9lg5rrtu65xbnv9mxslwhyj3ihxtbju": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 26,
+   "tool_calls": 42,
+   "turns": 2,
+   "trajectory_sha256": "fa6842aab2136883c7eaf8a22ffc059cb29f06014f3eeaf0a415c35546f6d4f7",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "w9w4qki3p9wd4qvzw2di7udp68arywys": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 8,
+   "tool_calls": 10,
+   "turns": 1,
+   "trajectory_sha256": "6d46d5499856eed9f094263d276671e1112e799264a0547faae9c522a53440fa",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "wfedqnjrgmpg3vcmxs97uix3fgqu5318": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 29,
+   "tool_calls": 45,
+   "turns": 3,
+   "trajectory_sha256": "336f3ac76ae3cbefe0497ce7b54f0d7cf115b22cb23d4d0a783c9c84347d6614",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "wkd4s0jnp4s0ikuquvsvuh7iqflfbs7f": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "output_limit",
+   "model_calls": 14,
+   "tool_calls": 29,
+   "turns": 1,
+   "trajectory_sha256": "9459cfa6546d5fb78d6a21f3372b00e9d67858d5009bed419e36545000851901",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "wm02z01pij11ezhfcqy0f9izpd5hjc5g": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 52,
+   "tool_calls": 61,
+   "turns": 2,
+   "trajectory_sha256": "1a5de0b96fdad200028ec95553afd39309f1f428a3f38fb2626bcdf90f7d4f92",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "wtd2tphdfrop0la2did60087wohck66y": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 50,
+   "tool_calls": 48,
+   "turns": 10,
+   "trajectory_sha256": "fd5985328f0843f64002c82f0a30ec3d2dab4db4ebe4cc74e5e24e52dc01302e",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "wte1qbhchaa7m119tf5jxd6sb1nlmp7k": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 24,
+   "turns": 2,
+   "trajectory_sha256": "f7bdf75d5a64d580463ac273a2ff6ec82d242b291b2d0625e94d92e2d2db5872",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ww93zkplzwf0qx9kzw38wetrg1mt6yns": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 17,
+   "tool_calls": 22,
+   "turns": 1,
+   "trajectory_sha256": "e40fce0e871b825a039956d745502527061e112e3361cd84650b1dd48588cdcc",
+   "attempts": {
+    "scored": 1,
+    "skipped": 1
+   }
+  },
+  "wwb9yxdto7jictw8kpy7i0942hoxv1js": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 15,
+   "turns": 2,
+   "trajectory_sha256": "14f8a5e837e7195e3b4feb8d95862a6f1da2246b62d41f939702d7b78c492798",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "wyn82cbunra0a38i5sg1apa6gpvrqx99": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 21,
+   "tool_calls": 29,
+   "turns": 1,
+   "trajectory_sha256": "b8e49e2193e37c3dba35d50ae0aea06dbb9665f0e7dc92ff36f17d9e5f483ad7",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "x0i6qtgd4acqwgy7qq5vp4quqtzikeje": {
+   "setting": "MT",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 17,
+   "tool_calls": 28,
+   "turns": 2,
+   "trajectory_sha256": "52bc577ccb5b38f5a827d01729a782359fd68622dafdccf32a06aafebeaa1aa3",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "x6crj6uypjvk2m9ncsjv6enfgrw9ti1x": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 25,
+   "tool_calls": 30,
+   "turns": 1,
+   "trajectory_sha256": "32903ad433c1a3ad76b2d15619fd449cc9be540b6516c8c4c060cb69d5e6a649",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "x6h9b7bt4n8ssz3bo1wkkrkm3uhxsjfc": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 17,
+   "tool_calls": 31,
+   "turns": 1,
+   "trajectory_sha256": "43504af76a4b2ac893a2e3054891b214544c8a5d8fe1b82e15672da48e902c75",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "x8w9w24bgldw0hwli53xbtuhb32st7ax": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 22,
+   "tool_calls": 27,
+   "turns": 2,
+   "trajectory_sha256": "0220b5def2497898648101556c7f4029b610182a5d41cc9484f5d2494167f53b",
+   "attempts": {
+    "scored": 2,
+    "skipped": 0
+   }
+  },
+  "xa75zta6rzc64vyruwebrtadv0tqn851": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 13,
+   "tool_calls": 20,
+   "turns": 1,
+   "trajectory_sha256": "35cd1b9f3415f9b43deabd1211b551acea21d4a28879b288bb9811856cb3bc92",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "xbo1h0qvu00913vwyvannkg6tr550r8y": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 21,
+   "tool_calls": 29,
+   "turns": 1,
+   "trajectory_sha256": "e36af891a2defd491f87a0e7ab4ec88ffbee577dbaea65889953672db35ed759",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "xed8zhm8ldn9kyr72ksyv4zhz0f45mpe": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 43,
+   "tool_calls": 54,
+   "turns": 2,
+   "trajectory_sha256": "cce95c8ab65685acc425df892c34c8ac072952039af98b96d380498db978bc73",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "xelmh6p5713u6d0ck53oko8zcnpgmmv0": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 20,
+   "tool_calls": 22,
+   "turns": 2,
+   "trajectory_sha256": "5d55f8f392e04d7aaf2dafef4e3f33efade1a89b6ef7084ea936ca297e6a1c00",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "xj132mu5dplng4mw71bs90bgkyxfl5ya": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 18,
+   "turns": 1,
+   "trajectory_sha256": "cfcae71f4164b0199729928fb9f149ffa1a62de973e8f87e5fd28f77e9293ea2",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "xljow51cvqc720ia2qhd582u13l5f1ya": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 6,
+   "tool_calls": 5,
+   "turns": 2,
+   "trajectory_sha256": "8f330323a91bff654a0b4b02cc5ac57d4d863e23d0ef1234a77c7a5b019f17ce",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "xqz00oylu870m7nifhkuvrjj5ls8fmso": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 5,
+   "tool_calls": 6,
+   "turns": 1,
+   "trajectory_sha256": "727938f78b3a7449758f195c59b43ff1401bf07e4cb3e2fe1c4b023613df93ab",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "xsv29rdr5v3g9w61pod5436fyd581dou": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 15,
+   "turns": 2,
+   "trajectory_sha256": "15c318ec5a35de674259262bfd79681560c21774566e5cd23d1e69888be2f85a",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "xx8pf34jpd7fcoplv5qima4dqtsm03yx": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 36,
+   "turns": 1,
+   "trajectory_sha256": "0ab2b987982677c6001d45126a89e0bace19b0f986453303c764149cd0a744e5",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "xykpo3edklim4uvo29bcofv22v1fz615": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 11,
+   "turns": 2,
+   "trajectory_sha256": "eb46dc861db692c6e48e95176dd4b65ad7a8698d0f4d35c7455977ac9b4fe078",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "xyr9wyqp6mk4njxbmzu7xshp2c20y77q": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 21,
+   "turns": 1,
+   "trajectory_sha256": "c613bc02c4397f505e50b4032f89c59af00818c735941030cd73e8c7f59a8a0b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "y06kp25i1l5zzxvsaetlynd9dp2h8tmy": {
+   "setting": "IF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 15,
+   "tool_calls": 21,
+   "turns": 1,
+   "trajectory_sha256": "4e076dadeb3cce8920c8570c4a59e4aa98e66c756ec4de628479a1423fddd8c5",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "y0hsyqpz0oarzalmv2rjb1zma9xvzbh2": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 41,
+   "tool_calls": 51,
+   "turns": 4,
+   "trajectory_sha256": "8315a7cdb165a24093698a43af958d486969092a8466904865966672a9f957b8",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "y215hrfkyruhi6o6wui3gzw0cxqzuuml": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 10,
+   "tool_calls": 26,
+   "turns": 1,
+   "trajectory_sha256": "f17d058e5f1f97185c8723e954513df1a37db92b62a2c0d9b83fa82cc679a4a2",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "y3mrgu9gm57m555e6jl0p1jeyokjx3nz": {
+   "setting": "ST",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 19,
+   "turns": 1,
+   "trajectory_sha256": "d0d9584b9d61bd96b10b93783f95d2a6f8135834b4765230e48466244d9a70ad",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ycv3ni1jhp2zvwetgfd3y67a68x5p5yh": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 25,
+   "tool_calls": 30,
+   "turns": 2,
+   "trajectory_sha256": "dac56f6288f2d90597f6e7002af7c28e772c2fe3b6c61f292bed07aa40db14a0",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "yex2uq76iluw8bfhtmkq64c4vubqm3uj": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "pass",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 7,
+   "tool_calls": 8,
+   "turns": 2,
+   "trajectory_sha256": "9ca77e16ee23d0ada2d93d120002b8e8e6242503343738f836a9ae8feb3fd845",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "yvqu1wym2eak3l698gttnmtdaxp87q1v": {
+   "setting": "MT",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 27,
+   "turns": 2,
+   "trajectory_sha256": "121f3d872fdd3d19a6e2d7206766d5c21e35154b5f7f646b7653d79b97639540",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "ywfup2glwry16dr8rbndat01jecij38b": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 25,
+   "turns": 1,
+   "trajectory_sha256": "b8801526091ba67bdca9c618525f0de40c305a4c3ab9b5273088ad4e29c09d3f",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "yzbtfs5mq7y0x8onangw0r4cyripbz3s": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "pass",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 13,
+   "tool_calls": 17,
+   "turns": 2,
+   "trajectory_sha256": "03a2b85aa63ebfd91d0a162067c4ee6b0730fffcaab2f4581290f069fc30ce2f",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "z6iofr8odctrakx2x6k4m1fzdklwd4a2": {
+   "setting": "IF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "fail",
+    "instruction": "fail"
+   },
+   "termination": "completed",
+   "model_calls": 16,
+   "tool_calls": 15,
+   "turns": 1,
+   "trajectory_sha256": "0ac3f1fced116246a3390f5b75b85f477558d79f13a7c629442b328e1aac5ba1",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "z97xx7rwjias0ck75dwgffze2pvl9kiu": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 12,
+   "tool_calls": 19,
+   "turns": 1,
+   "trajectory_sha256": "0aeef9cb13c93a1a6672481ee30466c535f96ec9b9335ce4a05dd945a037e568",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "zd8mi508fzah21uulrpsmfev64ei0a0o": {
+   "setting": "MTIF",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 28,
+   "tool_calls": 37,
+   "turns": 2,
+   "trajectory_sha256": "89a7f1808a043a3293e8ff2fbb028f626cefbc9df789c877478cb57000d5bff0",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "zdrsgw5vible54nsm86fvxeoitge0p5m": {
+   "setting": "MTIF",
+   "passed": true,
+   "checks": {
+    "final_assertion": "pass",
+    "dblevel": "pass",
+    "final_response": "not_applicable",
+    "instruction": "pass"
+   },
+   "termination": "completed",
+   "model_calls": 14,
+   "tool_calls": 27,
+   "turns": 2,
+   "trajectory_sha256": "b2fb831d91e9991a18913abb7d9d9a67ea6f2590d24bc89fd4f5662c52deaf30",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  },
+  "zewaikdjuis1hlh06x85e8e5bmnlve6g": {
+   "setting": "ST",
+   "passed": false,
+   "checks": {
+    "final_assertion": "fail",
+    "dblevel": "fail",
+    "final_response": "not_applicable",
+    "instruction": "not_applicable"
+   },
+   "termination": "completed",
+   "model_calls": 8,
+   "tool_calls": 9,
+   "turns": 1,
+   "trajectory_sha256": "0825aaf103dbc113335c69b675de971069ad6b50359e0ef6e69ed2a18ddbcb9b",
+   "attempts": {
+    "scored": 1,
+    "skipped": 0
+   }
+  }
+ },
+ "summary": {
+  "Average": {
+   "passed": 183,
+   "scored": 400
+  },
+  "ST": {
+   "passed": 51,
+   "scored": 100
+  },
+  "IF": {
+   "passed": 46,
+   "scored": 100
+  },
+  "MT": {
+   "passed": 49,
+   "scored": 100
+  },
+  "MTIF": {
+   "passed": 37,
+   "scored": 100
+  }
+ },
+ "trajectories": {
+  "sha256": "d50a5d6febf510f343c3c698b88bc2373dbd0d3572f33266f35a8d11528e4a0b",
+  "bytes": 14420632
+ }
+}
