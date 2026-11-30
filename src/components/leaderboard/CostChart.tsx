@@ -163,21 +163,20 @@ export function CostChart({ set, models }: CostChartProps): JSX.Element | null {
           </ResponsiveContainer>
         </div>
       </div>
-      {special && <p className="cost-note">* Introductory or promotional price on {PRICES_ON}.</p>}
       <p className="cost-note">
-        Prices from the providers&rsquo; pricing pages on {PRICES_ON}:{" "}
+        The x-axis shows model API costs for runs by the MultiVerse maintainers. Across 400 tasks,
+        the user simulator and verifiers add about $60 with one verifier vote or $115 with three votes.
+      </p>
+      <p className="cost-note">
+        Prices as of {PRICES_ON} from{" "}
         {costData.sources.map((source, at) => (
           <span key={source.provider}>
-            {at > 0 && ", "}
+            {at > 0 && (at === costData.sources.length - 1 ? ", and " : ", ")}
             <a className="mv-link" href={source.url} target="_blank" rel="noreferrer">{source.provider}</a>
           </span>
         ))}.
+        {special && " An asterisk (*) marks introductory or promotional prices."}
       </p>
-      <p className="cost-note">
-        The x-axis shows only the cost of running the evaluated model. Running the user simulator and
-        verifiers for all 400 tasks adds about $60 with one verifier vote or $115 with three votes.
-      </p>
-      <p className="cost-note">The plot shows models the MultiVerse maintainers evaluated via API.</p>
       {/* A table ignores the 1px width of the hidden style, so a hidden box holds it: it would widen a phone's page. */}
       <div className="mv-visually-hidden">
         <table>
