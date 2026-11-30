@@ -9,12 +9,12 @@
     "statementCoveragePercent": 89,
     "serviceCoverageRangePercent": [81, 98],
     "measurement": {
-      "date": "2026-11-28",
-      "fileListSha256": "274f0d33e19249654531bf6e15dce1ceb14d30a88a57ba9f1687873c78bb6fa6",
-      "method": "Statement coverage (coverage.py) of the Python code under APIs/, tests excluded, from `coverage run -m pytest` followed by `coverage report`, run in the release's folder (api_runtime/v1.1.0) with the folder's own coverage settings. `fileListSha256` is the SHA-256 of the folder's SHA256SUMS.",
-      "statements": 135135,
-      "missedStatements": 15051,
-      "statementCoverage": 88.86,
+      "date": "2026-11-30",
+      "fileListSha256": "6b8c4e3ad335913824d0e932b4c4456c690dd36f531791bf44524f5ad1d1691b",
+      "method": "Statement coverage (coverage.py) of the Python code under APIs/, tests excluded. The complete pytest suite ran in 13 groups on separate copies of api_runtime/v1.1.0 using its coverage settings. Results from the 13 groups were combined with `coverage combine`. `fileListSha256` is the SHA-256 of SHA256SUMS in the release folder.",
+      "statements": 135137,
+      "missedStatements": 14971,
+      "statementCoverage": 88.92,
       "lowestService": { "service": "sapspend", "statementCoverage": 80.65 },
       "highestService": { "service": "gridwell_meet", "statementCoverage": 98.37 }
     }
