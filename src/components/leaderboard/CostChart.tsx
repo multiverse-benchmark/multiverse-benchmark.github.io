@@ -10,13 +10,9 @@ import costData from "@/data/cost.v1.1.0.json";
 import type { MultiverseModel } from "@/types/platform";
 
 /*
- * Cost against success rate for the baselines of a v1.1.0 result set: one point
- * per model under the bare harness. The cost is that of the evaluated model's
- * tokens on the 400 tasks at list prices, with prompt caching; a self-hosted
- * model's cost is the GPU time of its run. The names, the model groups and the
- * rates come from the board, the costs from src/data/cost.v1.1.0.json. A
- * point's label is the name with the reasoning effort; the exact cost is shown
- * when the point is hovered.
+ * One point per API-priced bare-harness run. Token costs for the 400 tasks
+ * come from the cost export. Model names, groups and success rates come
+ * from the leaderboard.
  */
 
 type CostSet = keyof typeof costData.sets;
@@ -35,16 +31,10 @@ interface ApiCost {
   priceUntil?: string;
   detail?: string;
 }
-interface GpuCost { id: string; effort: string; cost: number; gpus: { gpu: string; hours: number; rate: number }[] }
-
-interface Point {
-  id: string;
+interface Point extends ApiCost {
   label: string;
-  cost: number;
   rate: number;
   open: boolean;
-  api?: ApiCost;
-  gpu?: GpuCost;
 }
 
 /** Where a label sits beside its point, in pixels: to the right (start) or the left (end), and how far up or down. */
@@ -57,7 +47,6 @@ const PLACE: Record<CostSet, Record<string, [anchor: "start" | "end", dy: number
     gemini_3_8_flash_thinking: ["start", 4],
     gemini_3_5_flash_thinking: ["end", -4],
     glm_5_3: ["end", 6],
-    qwen3_8_27b: ["start", 24],
   },
   test: {
     claude_fable_5_1: ["end", -10],
@@ -68,9 +57,8 @@ const PLACE: Record<CostSet, Record<string, [anchor: "start" | "end", dy: number
 
 const PRICES_ON = "29 November 2026";
 const X_TICKS = [10, 20, 50, 100, 200, 500, 1000, 2000];
-const dollars = (value: number, digits = 0) =>
-  `$${value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
-const hours = (value: number) => `${value.toFixed(1)} h`;
+const dollars = (value: number) =>
+  `$${value.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 
 function PointMark({ cx = 0, cy = 0, payload, place }: { cx?: number; cy?: number; payload?: Point; place: Record<string, [anchor: "start" | "end", dy: number]> }) {
   if (!payload) return null;
@@ -78,11 +66,7 @@ function PointMark({ cx = 0, cy = 0, payload, place }: { cx?: number; cy?: numbe
   const color = payload.open ? "var(--mv-open)" : "var(--mv-closed)";
   return (
     <g className="cost-point" data-cost-point={payload.id}>
-      {payload.gpu ? (
-        <rect x={cx - 5.5} y={cy - 5.5} width={11} height={11} transform={`rotate(45 ${cx} ${cy})`} fill={color} stroke="var(--mv-card)" strokeWidth={2} />
-      ) : (
-        <circle cx={cx} cy={cy} r={6.5} fill={color} stroke="var(--mv-card)" strokeWidth={2} />
-      )}
+      <circle cx={cx} cy={cy} r={6.5} fill={color} stroke="var(--mv-card)" strokeWidth={2} />
       <text x={cx + (anchor === "start" ? 11 : -11)} y={cy + dy} dy="0.35em" textAnchor={anchor} className="cost-label">
         {payload.label}
       </text>
@@ -97,18 +81,9 @@ function CostTip({ active, payload }: { active?: boolean; payload?: { payload: P
     <div className="lbch-tip cost-tip">
       <p className="lbch-tip-name">{point.label}</p>
       <p>Average success rate: <b>{point.rate.toFixed(1)}%</b></p>
-      {point.api && <>
-        <p>Cost: <b>{dollars(point.api.cost)}</b> with prompt caching ({dollars(point.api.costNoCache)} without)</p>
-        {/* The date of the prices and the meaning of the asterisk are in the notes under the chart. */}
-        <p className="lbch-tip-n">Cache reads {point.api.caching === "recorded" ? "recorded" : "estimated"} as {Math.round(point.api.cacheShare * 100)}% of the input</p>
-        {point.api.detail && <p className="lbch-tip-n">{point.api.detail}</p>}
-      </>}
-      {point.gpu && <>
-        <p>Cost: <b>{dollars(point.gpu.cost, 2)}</b> of RunPod GPU time</p>
-        {point.gpu.gpus.map((gpu) => (
-          <p key={gpu.gpu} className="lbch-tip-n">{hours(gpu.hours)} on {gpu.gpu} at {dollars(gpu.rate, 2)}/h</p>
-        ))}
-      </>}
+      <p>Cost: <b>{dollars(point.cost)}</b> with prompt caching ({dollars(point.costNoCache)} without)</p>
+      <p className="lbch-tip-n">Cache reads {point.caching === "recorded" ? "recorded" : "estimated"} as {Math.round(point.cacheShare * 100)}% of the input</p>
+      {point.detail && <p className="lbch-tip-n">{point.detail}</p>}
     </div>
   );
 }
@@ -124,39 +99,31 @@ export function CostChart({ set, models }: CostChartProps): JSX.Element | null {
   const costs = costData.sets[set];
   // The bare-harness entry of each model, by the model's id.
   const entries = new Map(models.filter((model) => !model.harnessType).map((model) => [model.modelKey?.split("/").pop() ?? model.name, model]));
-  const pointOf = (cost: ApiCost | GpuCost, kind: "api" | "gpu"): Point[] => {
+  const points = costs.models.flatMap((cost: ApiCost): Point[] => {
     const entry = entries.get(cost.id);
     if (!entry) return [];
-    const star = kind === "api" && (cost as ApiCost).price ? "*" : "";
     return [{
-      id: cost.id,
-      label: `${entry.name} (${cost.effort})${star}`,
-      cost: cost.cost,
+      ...cost,
+      label: `${entry.name} (${cost.effort})${cost.price ? "*" : ""}`,
       rate: entry.successRate * 100,
       open: entry.isOpenWeights,
-      ...(kind === "api" ? { api: cost as ApiCost } : { gpu: cost as GpuCost }),
     }];
-  };
-  const points = [...costs.models.flatMap((cost) => pointOf(cost, "api")), ...costs.selfHosted.flatMap((cost) => pointOf(cost as GpuCost, "gpu"))];
+  });
   if (points.length === 0) return null;
   const rates = points.map((point) => point.rate);
   const low = Math.floor((Math.min(...rates) - 3) / 5) * 5;
   const high = Math.ceil((Math.max(...rates) + 3) / 5) * 5;
   const yTicks = Array.from({ length: (high - low) / 5 + 1 }, (_, at) => low + at * 5);
-  const selfHosted = points.some((point) => point.gpu);
-  const special = points.some((point) => point.api?.price);
+  const special = points.some((point) => point.price);
   const place = PLACE[set];
 
   return (
     <section className="lbch mv-card cost-chart" data-cost-chart={set} aria-labelledby={titleId}>
       <div className="lbch-head">
         <h3 className="lbch-title" id={titleId}>Cost vs. success rate (bare harness)</h3>
-        {/* Two keys: the colour is the model group, the shape how the model was run, and so what its cost is. */}
         <ul className="lbch-legend" aria-label="Legend">
           <li><span className="lbch-swatch cost-swatch" style={{ background: "var(--mv-closed)" }} aria-hidden /><b>Proprietary</b></li>
           <li><span className="lbch-swatch cost-swatch" style={{ background: "var(--mv-open)" }} aria-hidden /><b>Open-weight</b></li>
-          <li className="cost-legend-run"><span className="lbch-swatch cost-swatch" style={{ background: "var(--mv-ink-3)" }} aria-hidden /><b>API</b><span>token prices</span></li>
-          {selfHosted && <li><span className="cost-swatch-diamond" style={{ background: "var(--mv-ink-3)" }} aria-hidden /><b>Self-hosted</b><span>GPU time</span></li>}
         </ul>
       </div>
       <div className="cost-scroll">
@@ -175,7 +142,7 @@ export function CostChart({ set, models }: CostChartProps): JSX.Element | null {
                 tick={{ fontSize: 12, fill: "var(--mv-ink-3)" }}
                 tickLine={false}
                 stroke="var(--mv-line-strong)"
-                label={{ value: `Cost of the evaluated model on the 400 ${set} tasks (log scale)`, position: "insideBottom", offset: 0, fontSize: 12, fill: "var(--mv-ink-2)" }}
+                label={{ value: `API cost on the 400 ${set} tasks (log scale)`, position: "insideBottom", offset: 0, fontSize: 12, fill: "var(--mv-ink-2)" }}
                 height={40}
               />
               <YAxis
@@ -210,7 +177,7 @@ export function CostChart({ set, models }: CostChartProps): JSX.Element | null {
         The x-axis shows only the cost of running the evaluated model. Running the user simulator and
         verifiers for all 400 tasks adds about $60 with one verifier vote or $115 with three votes.
       </p>
-      <p className="cost-note">The plot shows only the models that the MultiVerse maintainers evaluated.</p>
+      <p className="cost-note">The plot shows models the MultiVerse maintainers evaluated via API.</p>
       {/* A table ignores the 1px width of the hidden style, so a hidden box holds it: it would widen a phone's page. */}
       <div className="mv-visually-hidden">
         <table>
@@ -221,7 +188,7 @@ export function CostChart({ set, models }: CostChartProps): JSX.Element | null {
               <tr key={point.id}>
                 <th scope="row">{point.label}</th>
                 <td>{point.rate.toFixed(1)}%</td>
-                <td>{point.gpu ? dollars(point.cost, 2) : dollars(point.cost)}</td>
+                <td>{dollars(point.cost)}</td>
               </tr>
             ))}
           </tbody>

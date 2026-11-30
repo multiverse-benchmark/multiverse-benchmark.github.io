@@ -1475,25 +1475,6 @@
   border-radius: 50%;
 }
 
-/* The keys of how a model was run stand apart from those of the model groups. */
-.cost-legend-run {
-  margin-left: 12px;
-}
-
-.cost-legend-run span:last-child,
-.lbch-legend .cost-legend-run ~ li span:last-child {
-  color: var(--mv-ink-3);
-}
-
 .cost-tip p {
   text-align: left;
-}
-
-.cost-swatch-diamond {
-  flex: none;
-  width: 9px;
-  height: 9px;
-  margin: 0 1px;
-  transform: rotate(45deg);
-  forced-color-adjust: none;
 }
