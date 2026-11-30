@@ -57,6 +57,7 @@ const PLACE: Record<CostSet, Record<string, [anchor: "start" | "end", dy: number
     gemini_3_8_flash_thinking: ["start", 4],
     gemini_3_5_flash_thinking: ["end", -4],
     glm_5_3: ["end", 6],
+    qwen3_8_27b: ["start", 24],
   },
   test: {
     claude_fable_5_1: ["end", -10],
@@ -204,6 +205,10 @@ export function CostChart({ set, models }: CostChartProps): JSX.Element | null {
             <a className="mv-link" href={source.url} target="_blank" rel="noreferrer">{source.provider}</a>
           </span>
         ))}.
+      </p>
+      <p className="cost-note">
+        The x-axis shows only the cost of running the evaluated model. Running the user simulator and
+        verifiers for all 400 tasks adds about $60 with one verifier vote or $115 with three votes.
       </p>
       {/* A table ignores the 1px width of the hidden style, so a hidden box holds it: it would widen a phone's page. */}
       <div className="mv-visually-hidden">
