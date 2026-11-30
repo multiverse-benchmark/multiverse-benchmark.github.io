@@ -210,6 +210,7 @@ export function CostChart({ set, models }: CostChartProps): JSX.Element | null {
         The x-axis shows only the cost of running the evaluated model. Running the user simulator and
         verifiers for all 400 tasks adds about $60 with one verifier vote or $115 with three votes.
       </p>
+      <p className="cost-note">The plot shows only the models that the MultiVerse maintainers evaluated.</p>
       {/* A table ignores the 1px width of the hidden style, so a hidden box holds it: it would widen a phone's page. */}
       <div className="mv-visually-hidden">
         <table>
