@@ -200,12 +200,14 @@ try {
         const chart = document.querySelector('[data-leaderboard-chart]');
         const ticks = [...chart.querySelectorAll('.lbch-tick')];
         const i = ticks.findIndex(tick => tick.dataset.model === 'Kimi K3');
+        const row = document.querySelector(`[data-lb-row="${CSS.escape(ticks[i].dataset.chartModel)}"]`);
         const center = element => {
           const box = element.getBoundingClientRect();
           return box.x + box.width / 2;
         };
         return {
           tick: center(ticks[i]),
+          row: row.getBoundingClientRect().top - row.closest('tbody').getBoundingClientRect().top,
           bar: center(chart.querySelector('.recharts-bar').querySelectorAll('.recharts-bar-rectangle')[i]),
           interval: center(chart.querySelectorAll('[data-ci-series="all"]')[i]),
           label: center(chart.querySelectorAll('.lbch-value-label')[i]),
@@ -220,18 +222,20 @@ try {
       } while (performance.now() < until);
       return frames;
     });
-    const positions = samples.map(sample => sample.tick);
-    const [left, right] = [positions[0], positions.at(-1)].sort((a, b) => a - b);
-    assert(right - left > 100, 'Kimi changes rank by several chart positions');
-    const crossedIntermediatePosition = positions.some(x => left + 1 < x && x < right - 1);
-    assert.equal(crossedIntermediatePosition, reducedMotion === 'no-preference', `Model moves according to prefers-reduced-motion: ${reducedMotion}`);
+    for (const mark of ['tick', 'row']) {
+      const positions = samples.map(sample => sample[mark]);
+      const [min, max] = [positions[0], positions.at(-1)].sort((a, b) => a - b);
+      assert(max - min > 100, `Kimi's ${mark} changes rank by several positions`);
+      const movedThroughGap = positions.some(position => min + 1 < position && position < max - 1);
+      assert.equal(movedThroughGap, reducedMotion === 'no-preference', `${mark} respects prefers-reduced-motion: ${reducedMotion}`);
+    }
     const offset = samples[0].tick - samples[0].bar;
     for (const {tick, bar, interval, label} of samples) {
       assert(Math.abs(tick - bar - offset) < 1 && Math.abs(bar - interval) < 1 && Math.abs(bar - label) < 1,
         'Each moving bar stays aligned with its model name, confidence interval and value');
     }
   }
-  report.checks.push('Kimi and Sonnet swap positions across harnesses; model labels slide unless reduced motion is enabled');
+  report.checks.push('Kimi and Sonnet swap positions across harnesses; chart labels and table rows slide unless reduced motion is enabled');
   await group('Harness').getByRole('radio', { name: 'Best harness', exact: true }).click();
   await checkIntervals('settings', 'best', 'Average');
   assert.equal(await chart.locator('[data-chart-uncertainty]').innerText(), intervalNote);

@@ -13,6 +13,7 @@ import {
   type LabelProps,
 } from "recharts";
 import { effortLabel } from "@/lib/runDetails";
+import { rankSlide } from "./leaderboardMotion";
 import { HARNESS_COLORS, SETTING_COLORS } from "@/lib/taskSettingStyle";
 import {
   BEST_HARNESS,
@@ -221,9 +222,7 @@ function useRankMotion(scroller: RefObject<HTMLDivElement | null>, keys: string[
       shifts[i] = origins.get(key)! - i * groupWidth;
       element.style.setProperty(`--lbch-shift-${i}`, `${shifts[i]}px`);
     });
-    const animation = element.animate([{ "--lbch-rank-travel": 1 }, { "--lbch-rank-travel": 0 }], {
-      duration: 420, easing: "ease-in-out",
-    });
+    const animation = element.animate([{ "--lbch-rank-travel": 1 }, { "--lbch-rank-travel": 0 }], rankSlide);
     previous.current.animation = animation;
     // The axis tooltip targets the final slots while the marks are crossing.
     element.dataset.ranking = "moving";

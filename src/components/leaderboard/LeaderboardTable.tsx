@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { RankedTableBody } from "./leaderboardMotion";
 import { ArrowDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { AccessBadge, Segmented, type SegmentedOption } from "@/components/paper/shared";
 import {
@@ -700,7 +701,7 @@ export function LeaderboardTable({
                   })}
                 </tr>
               </thead>
-              <tbody>
+              <RankedTableBody scoreKey={JSON.stringify([selected?.setting, selected?.harness])}>
                 {entries.length === 0 ? (
                   <tr className="lb-none">
                     <td colSpan={columnCount}>No models match these filters.</td>
@@ -710,7 +711,7 @@ export function LeaderboardTable({
                     entry.row.key === markerKey ? [markerRow, ...renderRow(entry)] : renderRow(entry),
                   )
                 )}
-              </tbody>
+              </RankedTableBody>
             </table>
           </div>
         </div>
