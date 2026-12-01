@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import {
   Bar,
   BarChart,
   CartesianGrid,
-  ErrorBar,
+  Cell,
   LabelList,
   ResponsiveContainer,
   Tooltip,
@@ -98,13 +98,13 @@ function nameLines(name: string, limit: number): string[] {
 }
 
 /** What the chart knows of a model besides its bars: its row of the table, and the reasoning effort of its run. */
-interface TickModel { key: string; effort: string | null }
+interface TickModel { name: string; effort: string | null; slot: number }
 
 interface TickProps {
   x?: number;
   y?: number;
   payload?: { value: string };
-  /** By model name, as the axis has it. */
+  /** By stable table row key, as the axis has it. */
   models?: Map<string, TickModel>;
   /** Shows a model's row in the table. */
   onSelect?: (rowKey: string) => void;
@@ -118,12 +118,12 @@ interface TickProps {
  * control: it takes the reader to the model's row in the table.
  */
 function ModelTick({ x = 0, y = 0, payload, models, onSelect, lineLimit = LINE_LIMIT }: TickProps) {
-  const name = payload?.value ?? "";
-  // An empty place of a frame that is not full has no name.
-  if (isEmptyPlace(name)) return null;
+  const key = payload?.value ?? "";
+  const model = models?.get(key);
+  if (!model) return null;
+  const { name } = model;
   const lines = nameLines(name, lineLimit);
-  const model = models?.get(name);
-  const select = model && onSelect ? () => onSelect(model.key) : undefined;
+  const select = onSelect ? () => onSelect(key) : undefined;
   const onKeyDown = (event: KeyboardEvent<SVGGElement>) => {
     if (!select || (event.key !== "Enter" && event.key !== " ")) return;
     event.preventDefault();
@@ -133,8 +133,9 @@ function ModelTick({ x = 0, y = 0, payload, models, onSelect, lineLimit = LINE_L
     <g
       className="lbch-tick"
       data-model={name}
-      data-chart-model={model?.key}
+      data-chart-model={key}
       transform={`translate(${x},${y})`}
+      style={rankStyle(model.slot)}
       {...(select ? { role: "button", tabIndex: 0, "aria-label": `Show ${name} in the table`, onClick: select, onKeyDown } : {})}
     >
       {select && <title>Show {name} in the table</title>}
@@ -145,7 +146,7 @@ function ModelTick({ x = 0, y = 0, payload, models, onSelect, lineLimit = LINE_L
             {line}
           </tspan>
         ))}
-        {model?.effort && (
+        {model.effort && (
           <tspan className="lbch-tick-effort" data-chart-effort={model.effort} x={0} dy={13} fill="var(--mv-ink-3)">
             ({model.effort})
           </tspan>
@@ -156,11 +157,7 @@ function ModelTick({ x = 0, y = 0, payload, models, onSelect, lineLimit = LINE_L
 }
 
 interface LeaderboardChartProps {
-  /**
-   * The models in the chart's order. The order does not depend on what is
-   * selected, so a selection never moves a model: it changes which bars stand
-   * out, or which numbers the bars show.
-   */
+  /** Models in the table's selected-score order. */
   rows: ModelRow[];
   runCount: number;
   /** The table's columns; task-setting charts include Average, while harness charts omit Best. */
@@ -168,8 +165,6 @@ interface LeaderboardChartProps {
   /** The selected column. A series with this key is drawn in full, with its values, and the others recede. */
   selectedKey: string;
   axis: ColumnAxis;
-  /** One sentence on what the bars are, for the selected harness or task setting. */
-  subtitle: string;
   harnesses: HarnessOption[];
   /** Names the view on show; when it changes, the chart starts from its first model again. */
   viewKey: string;
@@ -192,24 +187,73 @@ type Datum = Record<string, string | number | [number, number] | undefined>;
 const EMPTY_PLACE = "\u200b";
 const isEmptyPlace = (name: unknown): boolean => typeof name === "string" && name.length > 0 && name.split(EMPTY_PLACE).join("") === "";
 const emptyPlaces = (filled: number): Datum[] =>
-  Array.from({ length: Math.max(0, MODELS_IN_FRAME - filled) }, (_, at) => ({ name: EMPTY_PLACE.repeat(at + 1) }));
+  Array.from({ length: Math.max(0, MODELS_IN_FRAME - filled) }, (_, at) => ({ modelKey: EMPTY_PLACE.repeat(at + 1) }));
 
 function intervalFor(datum: Datum, key: string): [number, number] | undefined {
   const interval = datum[`${key}:ci95`];
   return Array.isArray(interval) ? interval : undefined;
 }
 
-/** Selected means sit above their confidence interval, including on a resized plot. */
-function RateLabel({ value, viewBox, index, data, columnKey }: LabelProps & { data: Datum[]; columnKey: string }) {
+// Recharts renders bars, annotations and axis ticks in separate SVG layers. They all inherit
+// the same displacement for a given model, even when a selection creates a new SVG node.
+function rankStyle(slot: number): CSSProperties {
+  return { translate: `calc(var(--lbch-rank-travel) * var(--lbch-shift-${slot}, 0px)) 0px` };
+}
+
+function useRankMotion(scroller: RefObject<HTMLDivElement | null>, keys: string[], groupWidth: number) {
+  const previous = useRef<{ keys: string[]; width: number; shifts: number[]; animation?: Animation }>(undefined);
+  useLayoutEffect(() => {
+    const element = scroller.current;
+    const last = previous.current;
+    if (last && last.width === groupWidth && keys.length === last.keys.length && keys.every((key, i) => key === last.keys[i])) return;
+
+    // Sample the position on screen before interrupting a slide with another selection.
+    const remaining = element && last?.animation ? Number(getComputedStyle(element).getPropertyValue("--lbch-rank-travel")) : 0;
+    last?.animation?.cancel();
+    const shifts: number[] = [];
+    previous.current = { keys, width: groupWidth, shifts };
+    if (!element || !last || groupWidth !== last.width || keys.length !== last.keys.length ||
+        !window.CSS?.registerProperty || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const origins = new Map(last.keys.map((key, i) => [key, i * groupWidth + (last.shifts[i] ?? 0) * remaining]));
+    if (!keys.every(key => origins.has(key))) return;
+    keys.forEach((key, i) => {
+      shifts[i] = origins.get(key)! - i * groupWidth;
+      element.style.setProperty(`--lbch-shift-${i}`, `${shifts[i]}px`);
+    });
+    const animation = element.animate([{ "--lbch-rank-travel": 1 }, { "--lbch-rank-travel": 0 }], {
+      duration: 420, easing: "ease-in-out",
+    });
+    previous.current.animation = animation;
+    // The axis tooltip targets the final slots while the marks are crossing.
+    element.dataset.ranking = "moving";
+    animation.onfinish = animation.oncancel = () => {
+      if (previous.current?.animation === animation || !previous.current?.animation) delete element.dataset.ranking;
+    };
+  }, [scroller, keys, groupWidth]);
+}
+
+/** Put each interval and selected mean at the same moving position as its bar. */
+function BarAnnotation({ value, viewBox, index, data, columnKey, selected, emphasized }: LabelProps & {
+  data: Datum[]; columnKey: string; selected: boolean; emphasized: boolean;
+}) {
   const plot = usePlotArea();
   if (!plot || typeof value !== "number" || index === undefined || !viewBox || !("x" in viewBox) || !("width" in viewBox)) return null;
   const datum = data[index];
   if (!datum || typeof viewBox.x !== "number" || typeof viewBox.width !== "number") return null;
-  const upper = intervalFor(datum, columnKey)?.[1] ?? value;
-  const y = plot.y + plot.height * (1 - upper / 100) - 6;
-  return <text x={viewBox.x + viewBox.width / 2} y={y} textAnchor="middle" className="lbch-value-label">
-    {datum[`${columnKey}:label`] as string}
-  </text>;
+  const interval = intervalFor(datum, columnKey);
+  const x = viewBox.x + viewBox.width / 2;
+  const yFor = (rate: number) => plot.y + plot.height * (1 - rate / 100);
+  const top = yFor(interval?.[1] ?? value);
+  const bottom = yFor(interval?.[0] ?? value);
+  return <g style={rankStyle(Number(datum.slot))} pointerEvents="none">
+    {interval && <g className="lbch-error-bar" data-ci-series={columnKey} stroke="var(--mv-ink)" strokeWidth={1.1} strokeOpacity={emphasized ? 0.8 : 0.45}>
+      <line x1={x - 2} x2={x + 2} y1={top} y2={top} />
+      <line x1={x} x2={x} y1={top} y2={bottom} />
+      <line x1={x - 2} x2={x + 2} y1={bottom} y2={bottom} />
+    </g>}
+    {selected && <text x={x} y={top - 6} textAnchor="middle" className="lbch-value-label">{datum[`${columnKey}:label`] as string}</text>}
+  </g>;
 }
 
 const colorOf = (axis: ColumnAxis, key: string): string =>
@@ -219,12 +263,12 @@ const colorOf = (axis: ColumnAxis, key: string): string =>
 
 /**
  * The table's numbers as grouped bars: one group per model, one bar per column
- * (task setting or harness). The models keep one order whatever is selected.
+ * (task setting or harness), ordered by the selected setting and harness.
  * A framed chart holds MODELS_IN_FRAME of them and the rest scroll sideways
  * inside it, past the rate axis, which stays in place. An unframed chart
  * shows every model; only a frame too narrow for them (a phone) scrolls.
  */
-export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, subtitle, harnesses, viewKey, framed, onSelectModel }: LeaderboardChartProps) {
+export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, harnesses, viewKey, framed, onSelectModel }: LeaderboardChartProps) {
   const series = columns.filter((column) => !column.summary || (axis === "settings" && column.setting === "all"));
   const harnessLabel = (id: string) => harnesses.find((h) => h.id === id)?.label ?? id;
   // A model with no result in any of the columns has no bars and takes no place.
@@ -286,13 +330,13 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
   }, [empty]);
 
   // Under each group of bars: the model's name and the reasoning effort of the run the bars show.
-  const tickModels = new Map<string, TickModel>(shown.map((row) => {
+  const tickModels = new Map<string, TickModel>(shown.map((row, slot) => {
     const run = series.map((column) => scoreFor(row, column.harness, column.setting)?.run).find(Boolean) ?? row.best;
-    return [row.best.name, { key: row.key, effort: effortLabel(run.runDetails) }];
+    return [row.key, { name: row.best.name, effort: effortLabel(run.runDetails), slot }];
   }));
 
-  const data: Datum[] = shown.map((row) => {
-    const datum: Datum = { name: row.best.name };
+  const data: Datum[] = shown.map((row, slot) => {
+    const datum: Datum = { modelKey: row.key, name: row.best.name, slot };
     for (const column of series) {
       const score = scoreFor(row, column.harness, column.setting);
       if (!score) continue;
@@ -301,12 +345,7 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
       datum[`${column.key}:label`] = printedRate(score.results);
       datum[`${column.key}:n`] = score.results.samples;
       if (score.results.sdText != null) datum[`${column.key}:sd`] = score.results.sdText;
-      if (score.results.ci95) {
-        const [lower, upper] = score.results.ci95;
-        datum[`${column.key}:ci95`] = [lower, upper];
-        // Recharts takes distances from the mean. A tuple also preserves a real zero-width interval.
-        datum[`${column.key}:error`] = [Math.max(0, mean - Math.max(0, lower)), Math.max(0, Math.min(100, upper) - mean)];
-      }
+      if (score.results.ci95) datum[`${column.key}:ci95`] = score.results.ci95;
       if (column.harness === BEST_HARNESS) datum[`${column.key}:h`] = harnessLabel(score.run.harnessType || "none");
     }
     return datum;
@@ -315,6 +354,7 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
   const places = framed ? [...data, ...emptyPlaces(data.length)] : data;
   // The width of a group, by one rule for every chart; names wrap sooner in a narrower one.
   const groupWidth = Math.max(GROUP_MIN_WIDTH, (frameWidth - RATE_AXIS_WIDTH) / (framed ? MODELS_IN_FRAME : places.length));
+  useRankMotion(scroller, shown.map(row => row.key), groupWidth);
   const lineLimit = groupWidth >= WIDE_GROUP_WIDTH ? LINE_LIMIT : NARROW_LINE_LIMIT;
   // A chart wider than its frame scrolls sideways; the frame says so while it does.
   const scrollable = frameWidth > 0 && RATE_AXIS_WIDTH + places.length * groupWidth > frameWidth + 1;
@@ -324,20 +364,15 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
 
   const title = axis === "settings" ? "Success rate by task setting" : "Success rate by harness";
   const hasIntervals = data.some((datum) => series.some((column) => intervalFor(datum, column.key)));
-  const showsBestHarness = series.some((column) => column.harness === BEST_HARNESS);
 
   return (
     <div className="lbch mv-card" data-leaderboard-chart data-chart-axis={axis} style={{ "--lbch-scrollbar": `${scrollbar}px` } as CSSProperties}>
       <div className="lbch-head">
         <div>
           <h3 className="lbch-title">{title}</h3>
-          <p className="lbch-subtitle">
-            {subtitle}
+          <p className="lbch-uncertainty" data-chart-uncertainty title="10,000 bootstrap resamples within each task setting.">
+            Error bars show 95% task-bootstrap confidence intervals where available.
           </p>
-          {hasIntervals && <p className="lbch-uncertainty" data-chart-uncertainty>
-            Error bars: 95% task-bootstrap confidence intervals (10,000 resamples within task setting).
-            {showsBestHarness && " Each interval is conditional on the selected best harness; it does not include uncertainty from choosing the harness."}
-          </p>}
         </div>
         <ul className="lbch-legend" aria-label="Legend">
           {series.map((column) => (
@@ -382,7 +417,7 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
               <BarChart data={places} margin={{ ...PLOT_MARGIN, right: 0, left: 0 }} barCategoryGap="20%" barGap={2}>
                 <CartesianGrid vertical={false} stroke="var(--mv-line)" />
                 <XAxis
-                  dataKey="name"
+                  dataKey="modelKey"
                   tick={<ModelTick models={tickModels} onSelect={onSelectModel} lineLimit={lineLimit} />}
                   tickLine={false}
                   stroke="var(--mv-line-strong)"
@@ -404,7 +439,7 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
                   content={({ active, payload }) => {
                     if (!active || !payload?.length) return null;
                     const datum = payload[0].payload as Datum;
-                    if (isEmptyPlace(datum.name)) return null;
+                    if (isEmptyPlace(datum.modelKey)) return null;
                     const hasCi = series.some((column) => intervalFor(datum, column.key));
                     const hasSd = series.some((column) => datum[`${column.key}:sd`] !== undefined);
                     return (
@@ -450,21 +485,11 @@ export function LeaderboardChart({ rows, runCount, columns, selectedKey, axis, s
                       // A real 0% still draws a hairline; a column with no result draws nothing.
                       minPointSize={2}
                     >
-                      {hasColumnIntervals && <ErrorBar
-                        className="lbch-error-bar"
-                        data-ci-series={column.key}
-                        dataKey={`${column.key}:error`}
-                        width={2}
-                        stroke="var(--mv-ink)"
-                        strokeWidth={1.1}
-                        strokeOpacity={full ? 0.8 : 0.45}
-                        isAnimationActive={false}
-                        pointerEvents="none"
-                      />}
-                      {single && column.key === selectedKey && (
+                      {data.map((datum, slot) => <Cell key={String(datum.modelKey)} style={rankStyle(slot)} />)}
+                      {(hasColumnIntervals || (single && full)) && (
                         <LabelList
                           dataKey={column.key}
-                          content={<RateLabel data={columnData} columnKey={column.key} />}
+                          content={<BarAnnotation data={columnData} columnKey={column.key} selected={single && full} emphasized={full} />}
                         />
                       )}
                     </Bar>

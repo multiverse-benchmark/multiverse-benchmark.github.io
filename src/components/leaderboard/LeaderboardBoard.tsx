@@ -246,30 +246,13 @@ export function LeaderboardBoard({
         : `${rateIn(settingOption, " (%)")}, under each harness. Ranked by the rate ${underHarness(harnessOption, harness)}.`;
   const caption = metric ? `${metric} ${view}` : view;
 
-  // The chart keeps one order of the models whatever is selected: by the average under the
-  // board's first harness. A selection then changes which bars stand out, or which numbers the
-  // bars show, and never which model stands where. (The table is a ranking, and re-sorts.)
-  const orderHarness = harnessesWithResults[0];
-  const chartOrder = rankRows(rows, orderHarness?.id ?? BARE_HARNESS, "all");
-  const orderNote = `The models keep one order: by average success rate${severalHarnesses ? ` ${underHarness(orderHarness)}` : ""}.`;
-  const averageNote = `Average weights the four task settings equally.${
-    harness === BEST_HARNESS
-      ? " It uses each model’s best overall harness; task-setting bars may use different harnesses."
-      : harness === AVERAGE_HARNESS
-        ? " Each bar is the mean of a model’s rates under the harnesses; no confidence interval is shown for it."
-        : ""
-  }`;
-  const chartSubtitle =
-    axis === "settings"
-      ? `Task-setting and Average success rates ${underHarness(harnessOption, harness)}. ${averageNote} ${orderNote}`
-      : `${rateIn(settingOption)} under each harness. ${orderNote}`;
   const search = filters.search.trim().toLowerCase();
-  const charted = chartOrder
+  const charted = ranked
     .map(({ row }) => row)
     .filter((row) => !search || row.best.name.toLowerCase().includes(search) || row.best.provider.toLowerCase().includes(search));
 
-  // Names the view on show. The chart and the table scroll inside their frames, and a change of
-  // view sends both back to their start.
+  // The table starts at its first rank in every new view. Keep the chart's horizontal
+  // position when switching scores so readers on a narrow screen can follow the swap.
   const viewKey = `${boardKey}:${axis}:${harness}:${access}:${JSON.stringify(filters)}`;
 
   return (
@@ -290,14 +273,14 @@ export function LeaderboardBoard({
 
       <Suspense fallback={<div className="lbch lbch-loading mv-card" aria-hidden />}>
         <LeaderboardChart
+          key={boardKey}
           rows={charted}
           runCount={runCount}
           columns={columns}
           selectedKey={selectedKey}
           axis={axis}
-          subtitle={chartSubtitle}
           harnesses={harnessesWithResults}
-          viewKey={viewKey}
+          viewKey={JSON.stringify([access, filters.search, filters.parameters, filters.contextLength])}
           framed={framed}
           onSelectModel={(key) => setRevealed((last) => ({ key, nonce: (last?.nonce ?? 0) + 1 }))}
         />

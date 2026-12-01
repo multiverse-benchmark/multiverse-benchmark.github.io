@@ -12,20 +12,57 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:4173/';
 const output = process.env.QA_OUTPUT_DIR || 'artifacts/tests';
 const source = JSON.parse(await readFile('src/data/paper/leaderboard.json', 'utf8'));
 const latest = { ...JSON.parse(await readFile('src/data/leaderboard.v1.1.0.json', 'utf8')).sets, validation: await validationBoard() };
-/** How many models the first page of a view shows. */
 const settings = { all: 'Average', 'single-turn': 'ST', 'instruction-following': 'IF', 'multi-turn': 'MT', 'multi-turn-instruction-following': 'MTIF' };
-const models = [...source.models].sort((a, b) => source.results.Average[b.id].bare.mean - source.results.Average[a.id].bare.mean);
+const intervalNote = 'Error bars show 95% task-bootstrap confidence intervals where available.';
 const expectedCell = (model, setting, harness, dataset = source) => {
+  if (harness === 'average') return dataset.harnessAverage[setting][model];
   if (harness !== 'best') return dataset.results[setting][model][harness === 'none' ? 'bare' : harness];
   return dataset.harnesses.map(h => dataset.results[setting][model][h.id]).reduce((best, cell) => cell.mean > best.mean ? cell : best);
 };
-const orderedModels = dataset => [...dataset.models].sort((a, b) => dataset.results.Average[b.id].bare.mean - dataset.results.Average[a.id].bare.mean);
+const bareAverageOrder = dataset => [...dataset.models].sort((a, b) => dataset.results.Average[b.id].bare.mean - dataset.results.Average[a.id].bare.mean);
+const models = bareAverageOrder(source);
 const formatEndpoint = value => Number(value.toPrecision(12)).toFixed(1);
 // The tooltip has one line per bar, the interval in a column headed "95% CI".
 const intervalText = cell => `${formatEndpoint(cell.ci95[0])}–${formatEndpoint(cell.ci95[1])}`;
 const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE || undefined, headless: true, args: ['--no-sandbox'] });
-const report = { base, intervalsChecked: 0, averageBarsChecked: 0, tableIntervalsChecked: 0, csvIntervalsChecked: 0, checks: [], errors: [] };
+const report = { base, intervalsChecked: 0, averageBarsChecked: 0, tableIntervalsChecked: 0, csvIntervalsChecked: 0, layoutSelectionsChecked: 0, checks: [], errors: [] };
 await mkdir(output, { recursive: true });
+
+async function checkFilterLayout(page) {
+  const radios = name => page.getByRole('radiogroup', { name, exact: true }).getByRole('radio');
+  const harnesses = await radios('Harness').all();
+  const settings = await radios('Task setting').all();
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('[data-leaderboard-controls]').evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  // A real interaction hands scrolling over from the initial #results deep link to the reader.
+  await page.getByRole('radiogroup', { name: 'Harness', exact: true }).getByRole('radio', { checked: true }).click();
+  const positions = () => page.evaluate(async () => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const top = node => node.getBoundingClientRect().top;
+    const controls = document.querySelector('[data-leaderboard-controls]');
+    const chart = document.querySelector('[data-leaderboard-chart]');
+    return [
+      ...[...controls.querySelectorAll('[role="radio"]')].map(top),
+      top(chart.querySelector('.lbch-legend')),
+      top(chart.querySelector('.lbch-plot')),
+      Math.min(...[...chart.querySelectorAll('.recharts-cartesian-grid-horizontal line')].map(top)),
+    ];
+  });
+  for (const axis of await radios('Columns').all()) {
+    await axis.evaluate(button => button.click());
+    const baseline = await positions();
+    for (const setting of settings) {
+      await setting.evaluate(button => button.click());
+      for (const harness of harnesses) {
+        await harness.evaluate(button => button.click());
+        const actual = await positions();
+        assert(actual.every((y, i) => Math.abs(y - baseline[i]) < 1),
+          `${await setting.innerText()}/${await harness.innerText()} at ${page.viewportSize().width}px: controls, legend and plot keep their positions (${actual} vs ${baseline})`);
+        report.layoutSelectionsChecked++;
+      }
+    }
+  }
+}
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1100 }, reducedMotion: 'reduce' });
   page.on('pageerror', error => report.errors.push(error.message));
@@ -34,6 +71,25 @@ try {
   const board = page.locator('[data-leaderboard-board]');
   await chart.locator('[data-chart-uncertainty]').waitFor();
   const group = name => page.getByRole('radiogroup', { name, exact: true });
+
+  /** Read the visible left-to-right order, including when a model name wraps. */
+  async function chartOrder() {
+    return chart.locator('.lbch-tick').evaluateAll(ticks => ticks
+      .map(tick => ({ key: tick.dataset.chartModel, x: tick.getScreenCTM().e }))
+      .sort((a, b) => a.x - b.x)
+      .map(({ key }) => key));
+  }
+
+  async function checkOrder(harness, setting, dataset = source) {
+    const keys = await chartOrder();
+    const tableOrder = await board.locator('[data-lb-row]').evaluateAll(rows => rows.map(row => row.dataset.lbRow));
+    assert.deepEqual(keys, tableOrder, `${setting}/${harness}: chart follows the ranked table`);
+    const modelById = new Map(dataset.models.map(model => [model.id, model]));
+    const plotted = keys.map(key => modelById.get(key.split('/').at(-1)));
+    const means = plotted.map(model => expectedCell(model.id, setting, harness, dataset).mean);
+    assert.deepEqual(means, [...means].sort((a, b) => b - a), `${setting}/${harness}: models descend by the selected mean`);
+    return plotted;
+  }
 
   async function checkCsv(dataset, label, allModels = true) {
     const pending = page.waitForEvent('download');
@@ -60,9 +116,9 @@ try {
 
   /** Every model of the chart. */
   async function checkIntervals(axis, harness, setting, dataset = source) {
-    const currentModels = orderedModels(dataset);
     const series = axis === 'settings' ? Object.keys(settings) : dataset.harnesses.map(h => h.id === 'bare' ? 'none' : h.id);
-    await page.waitForFunction(count => document.querySelectorAll('[data-leaderboard-chart] .lbch-error-bar').length === count, series.length * currentModels.length);
+    await page.waitForFunction(count => document.querySelectorAll('[data-leaderboard-chart] .lbch-error-bar').length === count, series.length * dataset.models.length);
+    const currentModels = await checkOrder(harness, setting, dataset);
     assert.equal(await chart.locator('.recharts-bar-rectangle').count(), series.length * currentModels.length, `${axis}: one bar per series and model`);
     const geometry = await chart.evaluate(element => {
       const ys = [...element.querySelectorAll('.recharts-cartesian-grid-horizontal line')].map(line => Number(line.getAttribute('y1')));
@@ -130,20 +186,68 @@ try {
   for (const harness of source.harnesses.slice(1)) {
     await group('Harness').getByRole('radio', { name: harness.name, exact: true }).click();
     await checkIntervals('settings', harness.id, 'Average');
+    if (harness.id === 'hermes' || harness.id === 'openclaw') {
+      const positions = (await chartOrder()).map(key => key.split('/').at(-1));
+      const ranks = ['kimi_k3', 'claude_sonnet_5'].map(id => positions.indexOf(id) + 1);
+      assert.deepEqual(ranks, harness.id === 'hermes' ? [8, 7] : [5, 8], `Kimi K3 and Claude Sonnet 5 under ${harness.name}`);
+    }
   }
+  // Sample Kimi's on-screen position across the same three-place move in either direction.
+  for (const [harness, reducedMotion] of [['Hermes', 'no-preference'], ['OpenClaw', 'reduce']]) {
+    await page.emulateMedia({ reducedMotion });
+    const samples = await group('Harness').getByRole('radio', { name: harness, exact: true }).evaluate(async control => {
+      const readCenters = () => {
+        const chart = document.querySelector('[data-leaderboard-chart]');
+        const ticks = [...chart.querySelectorAll('.lbch-tick')];
+        const i = ticks.findIndex(tick => tick.dataset.model === 'Kimi K3');
+        const center = element => {
+          const box = element.getBoundingClientRect();
+          return box.x + box.width / 2;
+        };
+        return {
+          tick: center(ticks[i]),
+          bar: center(chart.querySelector('.recharts-bar').querySelectorAll('.recharts-bar-rectangle')[i]),
+          interval: center(chart.querySelectorAll('[data-ci-series="all"]')[i]),
+          label: center(chart.querySelectorAll('.lbch-value-label')[i]),
+        };
+      };
+      const frames = [readCenters()];
+      control.click();
+      const until = performance.now() + 800;
+      do {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        frames.push(readCenters());
+      } while (performance.now() < until);
+      return frames;
+    });
+    const positions = samples.map(sample => sample.tick);
+    const [left, right] = [positions[0], positions.at(-1)].sort((a, b) => a - b);
+    assert(right - left > 100, 'Kimi changes rank by several chart positions');
+    const crossedIntermediatePosition = positions.some(x => left + 1 < x && x < right - 1);
+    assert.equal(crossedIntermediatePosition, reducedMotion === 'no-preference', `Model moves according to prefers-reduced-motion: ${reducedMotion}`);
+    const offset = samples[0].tick - samples[0].bar;
+    for (const {tick, bar, interval, label} of samples) {
+      assert(Math.abs(tick - bar - offset) < 1 && Math.abs(bar - interval) < 1 && Math.abs(bar - label) < 1,
+        'Each moving bar stays aligned with its model name, confidence interval and value');
+    }
+  }
+  report.checks.push('Kimi and Sonnet swap positions across harnesses; model labels slide unless reduced motion is enabled');
   await group('Harness').getByRole('radio', { name: 'Best harness', exact: true }).click();
   await checkIntervals('settings', 'best', 'Average');
-  assert((await chart.locator('[data-chart-uncertainty]').innerText()).includes('conditional on the selected best harness'));
+  assert.equal(await chart.locator('[data-chart-uncertainty]').innerText(), intervalNote);
+  assert.match(await group('Harness').getByRole('radio', { name: 'Best harness', exact: true }).getAttribute('title'), /conditional/i);
   // "Average", before "Best harness": each model's rate averaged over the harnesses, as the result file gives it.
   const harnessOptions = (await group('Harness').getByRole('radio').allInnerTexts()).map(text => text.trim());
   assert.deepEqual(harnessOptions.slice(-2), ['Average', 'Best harness'], 'Average stands before Best harness');
   await group('Harness').getByRole('radio', { name: 'Average over the harnesses', exact: true }).click();
   assert.equal(await board.getAttribute('data-harness'), 'average');
+  await checkOrder('average', 'Average');
   const averaged = await board.locator('table tbody tr').evaluateAll(rows => rows.filter(row => row.querySelector('.lb-cell')).map(row => [...row.querySelectorAll('.lb-cell')].map(cell => cell.innerText.trim().split(/\s+/)[0])));
   const ranking = [...models].sort((a, b) => source.harnessAverage.Average[b.id].mean - source.harnessAverage.Average[a.id].mean);
   assert.deepEqual(averaged, ranking.map(model => ['Average', 'ST', 'IF', 'MT', 'MTIF'].map(setting => source.harnessAverage[setting][model.id].meanText)), 'every cell is the exported average over the harnesses, ranked by it');
-  assert.equal(await chart.locator('[data-chart-uncertainty]').count(), 0, 'the average over the harnesses has no confidence interval to show');
-  assert((await chart.locator('.lbch-subtitle').innerText()).includes('averaged over the harnesses'));
+  assert.equal(await chart.locator('.lbch-error-bar').count(), 0, 'the average over the harnesses has no confidence interval to show');
+  assert.equal(await chart.locator('[data-chart-uncertainty]').innerText(), intervalNote);
+  assert.match(await group('Harness').getByRole('radio', { name: 'Average over the harnesses', exact: true }).getAttribute('title'), /intervals are unavailable/i);
   report.checks.push('Average over the harnesses: before Best harness, every cell from the result file, no interval claimed');
   await group('Harness').getByRole('radio', { name: 'Bare', exact: true }).click();
   await group('Task setting').getByRole('radio', { name: /^ST,/ }).click();
@@ -154,7 +258,9 @@ try {
   });
   assert(labelGaps.every(gap => gap >= 5), 'Selected mean labels clear the upper whisker');
   await chart.screenshot({ path: `${output}/selected-setting-1440.png` });
+  const beforeColumns = await chartOrder();
   await group('Columns').getByRole('radio', { name: 'Harnesses', exact: true }).click();
+  assert.deepEqual(await chartOrder(), beforeColumns, 'Changing only Columns preserves the model positions');
   for (const setting of ['Average', 'ST', 'IF', 'MT', 'MTIF']) {
     await group('Task setting').getByRole('radio', { name: setting === 'Average' ? 'Average' : new RegExp(`^${setting},`) }).click();
     await checkIntervals('harnesses', 'none', setting);
@@ -162,6 +268,7 @@ try {
   await group('Task setting').getByRole('radio', { name: 'Average', exact: true }).click();
   await chart.screenshot({ path: `${output}/harnesses-1440.png` });
   await checkCsv(source, 'paper', false);
+  await checkFilterLayout(page);
   report.checks.push('All harness and setting views use the exact exported CI endpoints', 'Best harness uses its selected result CI', 'Tooltip separates task CI and run SD', 'Selected labels clear upper caps');
   await page.getByRole('group', { name: 'Benchmark release' }).getByRole('button', { name: 'v1.1.0', exact: true }).click();
   await page.locator('[data-result-set="validation"]').waitFor();
@@ -169,9 +276,7 @@ try {
     if (split === 'test') await page.getByRole('tab', { name: /Test set/ }).click();
     await page.locator(`[data-result-set="${split}"]`).waitFor();
     await chart.locator('[data-chart-uncertainty]').waitFor();
-    const explanation = await chart.locator('[data-chart-uncertainty]').innerText();
-    assert(explanation.includes('95% task-bootstrap confidence intervals (10,000 resamples within task setting).'), `${split}: method, resample count and setting stratification are explicit`);
-    assert.equal(explanation.trim(), 'Error bars: 95% task-bootstrap confidence intervals (10,000 resamples within task setting).', `${split}: the note names the intervals and says nothing else`);
+    assert.equal(await chart.locator('[data-chart-uncertainty]').innerText(), intervalNote);
     // Only Bare is available in this release, so Columns is absent and the chart uses task settings.
     assert.equal(await chart.getAttribute('data-chart-axis'), 'settings');
     assert.equal(await group('Columns').count(), 0);
@@ -208,7 +313,7 @@ try {
     await chart.locator('.recharts-bar-rectangle').first().hover();
     await chart.locator('.lbch-tip').waitFor();
     const tooltip = chart.locator('.lbch-tip');
-    const firstModel = orderedModels(latest[split])[0];
+    const firstModel = bareAverageOrder(latest[split])[0];
     assert.equal(await tooltip.locator('.lbch-tip-name').innerText(), firstModel.name, `${split}: tooltip belongs to the first plotted model`);
     const tooltipSeries = await tooltip.locator('.lbch-tip-series').allInnerTexts();
     assert.equal(tooltipSeries.length, Object.keys(settings).length);
@@ -229,6 +334,7 @@ try {
   assert(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert(await mobileChart.locator('.lbch-scroll').evaluate(node => node.scrollWidth > node.clientWidth));
   await mobileChart.screenshot({ path: `${output}/paper-bars-390.png` });
+  await checkFilterLayout(mobile);
   report.checks.push('Mobile chart scrolls without page overflow');
   await mobile.close();
   for (const [split, width, theme] of [['validation', 390, 'light'], ['test', 1440, 'dark']]) {

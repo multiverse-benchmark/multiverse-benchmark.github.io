@@ -105,7 +105,7 @@ export function LeaderboardControls({
             value: AVERAGE_HARNESS,
             label: "Average",
             ariaLabel: "Average over the harnesses",
-            title: "Each model’s success rate averaged over the harnesses",
+            title: "Each model’s success rate averaged over the harnesses. Confidence intervals are unavailable for this average.",
           },
         ]
       : []),
@@ -114,7 +114,7 @@ export function LeaderboardControls({
           {
             value: BEST_HARNESS,
             label: "Best harness",
-            title: "For each number, the harness under which the model has its highest success rate",
+            title: "Each score uses the model’s best harness for that setting or overall average. Its confidence interval is conditional on that choice.",
           },
         ]
       : []),

@@ -18,6 +18,21 @@
  * its own steps; adjacent bars stay apart for colour-blind readers too. Gray is
  * the bare harness, the neutral reference of the harness chart.
  */
+@property --lbch-rank-travel {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.lbch-scroll[data-ranking="moving"] .recharts-tooltip-wrapper,
+.lbch-scroll[data-ranking="moving"] .recharts-tooltip-cursor {
+  visibility: hidden !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lbch-scroll { --lbch-rank-travel: 0 !important; }
+}
+
 .lbch {
   --lbch-blue: #2b4fda;
   --lbch-teal: #008a7e;
@@ -200,14 +215,6 @@
   font-size: 16px;
   font-weight: 650;
   line-height: 1.4;
-}
-
-.lbch-subtitle {
-  max-width: 62ch;
-  margin: 2px 0 0;
-  color: var(--mv-ink-2);
-  font-size: 13px;
-  line-height: 1.55;
 }
 
 .lbch-uncertainty {
